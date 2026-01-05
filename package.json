@@ -53,10 +53,12 @@
     "jsdom": "^27.2.0",
     "office-addin-lint": "^3.0.3",
     "office-addin-mock": "^3.0.6",
+    "preload-webpack-plugin": "^2.3.0",
     "tslib": "^2.8.1",
     "typescript": "^5.5.3",
     "typescript-eslint": "^8.46.2",
     "vitest": "^4.0.14",
+    "webpack-bundle-analyzer": "^5.1.0",
     "yo": "^5.0.0"
   },
   "engines": {

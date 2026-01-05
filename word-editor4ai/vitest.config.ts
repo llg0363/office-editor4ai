@@ -12,9 +12,10 @@ import { defineConfig } from "vitest/config";
 import path from "path";
 // @ts-ignore
 import react from "@vitejs/plugin-react";
-
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+  ],
   test: {
     // 测试环境：使用 jsdom 模拟浏览器环境 | Test environment: use jsdom to simulate browser environment
     environment: "jsdom",
@@ -61,8 +62,11 @@ export default defineConfig({
 
   resolve: {
     alias: {
-      // 路径别名配置 | Path alias configuration
+      // 基础路径别名 | Base path alias
       "@": path.resolve(__dirname, "./src"),
+      "@/shared": path.resolve(__dirname, "./src/shared"),
+      "@/word-tools": path.resolve(__dirname, "./src/word-tools"),
+      "@/socketio": path.resolve(__dirname, "./src/socketio"),
       "@components": path.resolve(__dirname, "./src/taskpane/components"),
       "@commands": path.resolve(__dirname, "./src/commands"),
     },

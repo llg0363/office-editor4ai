@@ -1,9 +1,11 @@
 /* eslint-disable no-undef */
 
+const path = require("path");
 const devCerts = require("office-addin-dev-certs");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const webpack = require("webpack");
+const PreloadWebpackPlugin = require("preload-webpack-plugin");
 
 const urlDev = "https://localhost:3002/";
 const urlProd = "https://www.contoso.com/"; // CHANGE THIS TO YOUR PRODUCTION DEPLOYMENT LOCATION
@@ -18,33 +20,104 @@ module.exports = async (env, options) => {
   const config = {
     devtool: "source-map",
     entry: {
-      polyfill: ["core-js/stable", "regenerator-runtime/runtime"],
+      // 精简的 modern polyfill（针对现代浏览器优化）
+      'polyfill-modern': [
+        'core-js/features/promise/finally',
+        'core-js/features/string/match-all',
+        'core-js/features/array/flat',
+        'core-js/features/array/flat-map',
+      ],
       react: ["react", "react-dom"],
+      // Socket.IO 独立 entry（确保同步加载）
+      socketio: "./src/socketio/client.ts",
       taskpane: {
-        import: ["./src/taskpane/index.tsx", "./src/taskpane/taskpane.html"],
-        dependOn: "react",
+        import: ["./src/taskpane/index.tsx"],
+        dependOn: ["react", "socketio"],
       },
       commands: "./src/commands/commands.ts",
     },
     output: {
       clean: true,
     },
+    optimization: {
+      splitChunks: {
+        chunks: 'all',
+        maxInitialRequests: 20,
+        maxAsyncRequests: 20,
+        cacheGroups: {
+          // React 核心库
+          'react-vendor': {
+            test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            name: 'react-vendor',
+            priority: 40,
+            reuseExistingChunk: true,
+          },
+          // FluentUI 核心组件（不包括图标）
+          'fluentui-vendor': {
+            test: /[\\/]node_modules[\\/]@fluentui[\\/]react-components[\\/]/,
+            name: 'fluentui-vendor',
+            priority: 30,
+            reuseExistingChunk: true,
+          },
+          // Socket.IO 客户端（独立 chunk，确保同步加载）
+          'socketio-vendor': {
+            test: /[\\/]node_modules[\\/]socket\.io-client[\\/]/,
+            name: 'socketio-vendor',
+            priority: 35,
+            enforce: true,
+          },
+          // 常用图标（预加载）
+          'icons-common': {
+            test: /[\\/]node_modules[\\/]@fluentui[\\/]react-icons[\\/].*\/(Home|Add|Delete|Edit|Search|Navigation|Dismiss|ChevronDown)\d+Regular/,
+            name: 'icons-common',
+            priority: 25,
+            enforce: true,
+          },
+          // 其他图标（懒加载）
+          'icons-lazy': {
+            test: /[\\/]node_modules[\\/]@fluentui[\\/]react-icons[\\/]/,
+            name: 'icons-lazy',
+            priority: 20,
+            reuseExistingChunk: true,
+          },
+          // 其他第三方库
+          'vendor': {
+            test: /[\\/]node_modules[\\/]/,
+            name: 'vendor',
+            priority: 10,
+            reuseExistingChunk: true,
+            minChunks: 2,
+          },
+          // 共享代码
+          'common': {
+            minChunks: 2,
+            priority: 5,
+            reuseExistingChunk: true,
+          },
+        },
+      },
+    },
     resolve: {
       extensions: [".ts", ".tsx", ".html", ".js"],
+      alias: {
+        '@': path.resolve(__dirname, 'src'),
+        '@/shared': path.resolve(__dirname, 'src/shared'),
+      },
     },
     module: {
       rules: [
         {
-          test: /\.ts$/,
-          exclude: /node_modules/,
-          use: {
-            loader: "babel-loader",
-          },
-        },
-        {
           test: /\.tsx?$/,
           exclude: /node_modules/,
-          use: ["ts-loader"],
+          use: [
+            {
+              loader: "ts-loader",
+              options: {
+                configFile: "tsconfig.json",
+                transpileOnly: false,
+              },
+            },
+          ],
         },
         {
           test: /\.html$/,
@@ -64,7 +137,7 @@ module.exports = async (env, options) => {
       new HtmlWebpackPlugin({
         filename: "taskpane.html",
         template: "./src/taskpane/taskpane.html",
-        chunks: ["polyfill", "taskpane", "react"],
+        chunks: ["polyfill-modern", "react", "socketio", "taskpane"],
       }),
       new CopyWebpackPlugin({
         patterns: [
@@ -88,7 +161,7 @@ module.exports = async (env, options) => {
       new HtmlWebpackPlugin({
         filename: "commands.html",
         template: "./src/commands/commands.html",
-        chunks: ["polyfill", "commands"],
+        chunks: ["polyfill-modern", "commands"],
       }),
       new webpack.ProvidePlugin({
         Promise: ["es6-promise", "Promise"],
