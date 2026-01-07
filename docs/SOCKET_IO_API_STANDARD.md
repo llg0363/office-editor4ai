@@ -1,7 +1,7 @@
 # Office Editor4AI - Socket.IO API 标准规范
 
 > **版本**: 2.0.0
-> **最后更新**: 2026-01-04
+> **最后更新**: 2026-01-07
 > **状态**: 实现阶段
 
 ---
@@ -187,15 +187,21 @@ class ErrorCode:
     # 认证错误 (2xxx)
     UNAUTHORIZED = "2000"
     TOKEN_EXPIRED = "2001"
+    TOKEN_INVALID = "2002"
 
     # Office API 错误 (3xxx)
     OFFICE_API_ERROR = "3000"
     DOCUMENT_NOT_FOUND = "3001"
     SELECTION_EMPTY = "3002"
+    DOCUMENT_READ_ONLY = "3003"
+    OPERATION_NOT_SUPPORTED = "3004"
+    RESOURCE_LOCKED = "3005"
 
     # 验证错误 (4xxx)
     VALIDATION_ERROR = "4000"
     MISSING_PARAM = "4001"
+    INVALID_PARAM_VALUE = "4002"
+    INVALID_PARAM_TYPE = "4003"
 ```
 
 ### 4.2 基础结构 (TypeScript)

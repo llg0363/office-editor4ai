@@ -57,6 +57,18 @@ vi.mock('socket.io-client', () => ({
         return this;
       }),
 
+      off: vi.fn(function(this: any, event: string, callback?: Function) {
+        // Remove callback from event listeners
+        if (callback && mockSocketCallbacks.has(event)) {
+          const callbacks = mockSocketCallbacks.get(event)!;
+          const index = callbacks.indexOf(callback);
+          if (index > -1) {
+            callbacks.splice(index, 1);
+          }
+        }
+        return this;
+      }),
+
       removeAllListeners: vi.fn(),
     };
 
@@ -70,7 +82,14 @@ describe('WordSocketClient', () => {
 
   // Helper function to trigger connection:established event
   const triggerConnectionEstablished = (data = { sessionId: 'test-session', status: 'connected', serverTime: Date.now() }) => {
-    // Trigger the 'once' callback (from waitForConnection)
+    if (!mockSocketInstance) {
+      throw new Error('Mock socket not initialized');
+    }
+
+    // Set socket as connected
+    mockSocketInstance.connected = true;
+
+    // Trigger the 'once' callback (from waitForConnection) - this resolves the connection promise
     const onceCallback = mockOnceCallbacks.get('connection:established');
     if (onceCallback) {
       onceCallback(data);
@@ -84,7 +103,12 @@ describe('WordSocketClient', () => {
   // Helper to complete connection
   const completeConnection = async (documentUri = 'file:///test.docx') => {
     const connectPromise = client.connect(documentUri);
-    setTimeout(() => triggerConnectionEstablished(), 10);
+
+    // Wait a bit for the client to set up event listeners, then trigger connection established
+    await new Promise(resolve => setTimeout(resolve, 10));
+    triggerConnectionEstablished();
+
+    // Wait for the connection promise to resolve
     await connectPromise;
   };
 
@@ -139,59 +163,36 @@ describe('WordSocketClient', () => {
       const documentUri = 'file:///tmp/test.docx';
 
       // Start connection
-      const connectPromise = client.connect(documentUri).then(() => {
-        // After connection established, trigger the event
-        const callbacks = mockSocketCallbacks.get('connection:established') || [];
-        callbacks.forEach(cb => {
-          cb({ sessionId: 'test-session', status: 'connected', serverTime: Date.now() });
-        });
-      });
+      const connectPromise = client.connect(documentUri);
 
-      // Get socket instance
+      // Wait for client to set up listeners, then trigger connection established
+      await new Promise(resolve => setTimeout(resolve, 10));
+
+      // Get socket instance before triggering connection
       const socket = mockSocketInstance;
+      expect(socket).toBeDefined();
 
-      // Wait for handshake to be sent, then trigger connection:established
-      setTimeout(() => {
-        // First trigger the handshake callback to complete connection
-        const onceCallback = mockOnceCallbacks.get('connection:established');
-        if (onceCallback) {
-          onceCallback({ sessionId: 'test-session', status: 'connected', serverTime: Date.now() });
-        }
-      }, 10);
+      // Trigger connection established
+      triggerConnectionEstablished();
 
+      // Wait for connection promise to resolve
       await connectPromise;
 
-      expect(io).toHaveBeenCalledWith('http://127.0.0.1:3000/word', expect.any(Object));
-      expect(socket._emits).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            event: 'handshake',
-            data: expect.objectContaining({
-              clientId: client.getClientId(),
-              documentUri,
-            }),
-          }),
-        ])
-      );
+      // Verify socket.io was called with correct URL and config
+      expect(io).toHaveBeenCalledWith('https://127.0.0.1:4443/word', expect.objectContaining({
+        auth: expect.objectContaining({
+          clientId: client.getClientId(),
+          documentUri,
+        }),
+      }));
     });
 
     it('should update connection state after successful connection', async () => {
       const connectPromise = client.connect('file:///test.docx');
 
-      // Simulate connection established - need to trigger both 'once' and 'on' callbacks
-      setTimeout(() => {
-        const data = { sessionId: 'test-session', status: 'connected', serverTime: Date.now() };
-
-        // Trigger the 'once' callback (from waitForConnection)
-        const onceCallback = mockOnceCallbacks.get('connection:established');
-        if (onceCallback) {
-          onceCallback(data);
-        }
-
-        // Trigger the 'on' callback (from setupSocketListeners) - this updates state
-        const onCallbacks = mockSocketCallbacks.get('connection:established') || [];
-        onCallbacks.forEach(cb => cb(data));
-      }, 10);
+      // Wait and trigger connection established
+      await new Promise(resolve => setTimeout(resolve, 10));
+      triggerConnectionEstablished();
 
       await connectPromise;
 
