@@ -6,6 +6,7 @@ const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const webpack = require("webpack");
 const PreloadWebpackPlugin = require("preload-webpack-plugin");
+const Dotenv = require("dotenv-webpack");
 
 const urlDev = "https://localhost:3002/";
 const urlProd = "https://www.contoso.com/"; // CHANGE THIS TO YOUR PRODUCTION DEPLOYMENT LOCATION
@@ -134,6 +135,13 @@ module.exports = async (env, options) => {
       ],
     },
     plugins: [
+      // ✅ 环境变量加载（类似 Next.js）
+      new Dotenv({
+        path: `.env.${options.mode || 'development'}`,  // .env.development, .env.production 等
+        safe: '.env.example',  // 使用固定的 .env.example 验证所有环境
+        systemvars: true,  // 读取系统环境变量
+        silent: false,  // 显示加载日志
+      }),
       new HtmlWebpackPlugin({
         filename: "taskpane.html",
         template: "./src/taskpane/taskpane.html",

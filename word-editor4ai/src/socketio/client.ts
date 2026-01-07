@@ -378,40 +378,60 @@ export class WordSocketClient {
         return;
       }
 
+      const handshakeData = {
+        clientId: this.clientId,
+        documentUri: this.documentUri || 'unknown',
+      };
+
       this.log('info', '[Phase 2] Sending handshake...', {
         clientId: this.clientId,
         documentUri: this.documentUri || 'unknown',
         socketId: this.socket.id,
       });
 
+      this.log('debug', '[Phase 2] Handshake data:', JSON.stringify(handshakeData, null, 2));
+
       // Set timeout for handshake confirmation
       const handshakeTimeout = setTimeout(() => {
+        this.log('error', '[Phase 2] Handshake timeout - no response from server');
         reject(new Error('Handshake confirmation timeout'));
       }, this.config.connectionTimeout);
 
       // Listen for handshake confirmation
-      this.socket.once('connection:established', (data: {
-        sessionId: string;
-        status: string;
-        serverTime: number;
-      }) => {
+      this.socket.once('connection:established', (data: unknown) => {
         clearTimeout(handshakeTimeout);
 
+        this.log('info', '[Phase 2] Handshake confirmation received');
+        this.log('debug', '[Phase 2] Confirmation data:', JSON.stringify(data, null, 2));
+
+        const response = data as {
+          sessionId?: string;
+          status?: string;
+          serverTime?: number;
+        };
+
         this.log('info', '[Phase 2] Handshake confirmed', {
-          sessionId: data.sessionId,
-          status: data.status,
-          serverTime: data.serverTime,
+          sessionId: response.sessionId,
+          status: response.status,
+          serverTime: response.serverTime,
           clientTime: Date.now(),
         });
 
         resolve();
       });
 
-      // Send handshake
-      this.socket.emit('handshake', {
-        clientId: this.clientId,
-        documentUri: this.documentUri || 'unknown',
+      // Listen for handshake error (if server sends error event)
+      this.socket.once('connection:error', (error: unknown) => {
+        clearTimeout(handshakeTimeout);
+        this.log('error', '[Phase 2] Server rejected handshake:', error);
+        reject(new Error(`Server rejected handshake: ${JSON.stringify(error)}`));
       });
+
+      // Send handshake
+      this.log('debug', `[Phase 2] Emitting 'handshake' event to namespace '${this.config.namespace}'`);
+      this.socket.emit('handshake', handshakeData);
+
+      this.log('debug', '[Phase 2] Handshake emitted, waiting for response...');
     });
   }
 

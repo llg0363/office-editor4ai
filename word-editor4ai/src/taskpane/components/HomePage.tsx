@@ -26,7 +26,7 @@ import {
   Checkmark24Regular,
   Dismiss24Regular,
 } from "@fluentui/react-icons";
-import { socketClient } from "../socket-instance";
+import { useSocketClient } from "../SocketContext";
 
 const useStyles = makeStyles({
   container: {
@@ -140,6 +140,7 @@ const useStyles = makeStyles({
 
 const HomePage: React.FC = () => {
   const styles = useStyles();
+  const { socketClient } = useSocketClient();
   const [connectionStatus, setConnectionStatus] = useState<string>('disconnected');
   const [selectedText, setSelectedText] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
@@ -157,7 +158,7 @@ const HomePage: React.FC = () => {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [socketClient]);
 
   // Test get selected content
   const handleTestGetSelectedContent = async () => {

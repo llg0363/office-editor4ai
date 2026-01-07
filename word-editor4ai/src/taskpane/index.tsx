@@ -2,7 +2,9 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./components/App";
 import { FluentProvider, webLightTheme } from "@fluentui/react-components";
+import { WordSocketClient } from "../socketio/client";
 import { socketLogger, setSocketClient, getSocketClient } from "./socket-instance";
+import { SocketProvider } from "./SocketContext";
 
 /* global document, Office, HTMLElement, window */
 
@@ -48,10 +50,7 @@ async function initializeSocketClient(): Promise<void> {
     const documentUri = await getDocumentUri();
     console.log('[Socket.IO] Document URI:', documentUri);
 
-    // Dynamic import to break circular dependency
-    const { WordSocketClient } = await import("../socketio/client");
-
-    // Create Socket.IO client instance
+    // Create Socket.IO client instance (static import - no dynamic import needed!)
     const client = new WordSocketClient(
       {
         enableLogging: typeof process !== 'undefined' && process.env.NODE_ENV === 'development',
@@ -108,7 +107,9 @@ Office.onReady(async () => {
   // Render React app immediately (don't wait for Socket.IO)
   root?.render(
     <FluentProvider theme={webLightTheme}>
-      <App />
+      <SocketProvider>
+        <App />
+      </SocketProvider>
     </FluentProvider>
   );
 });
