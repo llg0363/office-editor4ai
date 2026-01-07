@@ -76,6 +76,8 @@ export class WordSocketClient {
 
     try {
       // Create Socket.IO client
+      // 通过auth参数传递握手数据，服务端在on_connect时可以获取
+      // Pass handshake data via auth parameter, server can access it in on_connect
       const socketUrl = `${this.config.serverUrl}${this.config.namespace}`;
       this.socket = io(socketUrl, {
         reconnection: this.config.autoReconnect,
@@ -86,13 +88,23 @@ export class WordSocketClient {
         // HTTPS options for development (self-signed certificates)
         transports: ['websocket', 'polling'],
         rejectUnauthorized: false,
+        // 握手数据：clientId和documentUri
+        // Handshake data: clientId and documentUri
+        auth: {
+          clientId: this.clientId,
+          documentUri: this.documentUri || 'unknown',
+        },
       });
+
+      // Wait for connection (must be called before setupSocketListeners to catch connection:established)
+      // 必须先设置waitForConnection的监听器，再设置其他监听器，否则会错过connection:established事件
+      const connectionPromise = this.waitForConnection();
 
       // Setup event listeners
       this.setupSocketListeners();
 
-      // Wait for connection
-      await this.waitForConnection();
+      // Wait for connection to complete
+      await connectionPromise;
 
       this.log('info', 'Connected successfully');
     } catch (error) {
@@ -322,8 +334,10 @@ export class WordSocketClient {
 
   /**
    * Wait for connection to be established
+   * 等待Socket.IO连接和服务端握手确认
+   * Wait for Socket.IO connection and server handshake confirmation
    *
-   * @returns Promise that resolves when connected
+   * @returns Promise that resolves when connected and handshake confirmed
    */
   private waitForConnection(): Promise<void> {
     return new Promise((resolve, reject) => {
@@ -332,77 +346,31 @@ export class WordSocketClient {
         return;
       }
 
-      this.log('info', '[Phase 1] Waiting for Socket.IO connection...');
+      this.log('info', 'Waiting for connection and handshake confirmation...');
 
-      // Phase 1: Wait for Socket.IO 'connect' event
-      // This ensures the underlying WebSocket/HTTP connection is established
-      const connectTimeout = setTimeout(() => {
-        reject(new Error('Socket.IO connection timeout'));
+      // 设置超时
+      // Set timeout for entire connection process
+      const connectionTimeout = setTimeout(() => {
+        this.log('error', 'Connection timeout - no handshake confirmation from server');
+        reject(new Error('Connection timeout'));
       }, this.config.connectionTimeout);
 
-      this.socket.once('connect', () => {
-        clearTimeout(connectTimeout);
-
-        const socketId = this.socket!.id;
-        this.log('info', `[Phase 1] Socket.IO connected (socketId: ${socketId})`);
-
-        // Phase 2: Send handshake and wait for confirmation
-        this.performHandshake()
-          .then(() => {
-            this.log('info', '[Phase 2] Handshake completed successfully');
-            resolve();
-          })
-          .catch((error) => {
-            this.log('error', '[Phase 2] Handshake failed', error);
-            reject(error);
-          });
-      });
-
-      this.socket.once('connect_error', (error) => {
-        clearTimeout(connectTimeout);
-        this.log('error', '[Phase 1] Socket.IO connection failed', error);
+      // 监听连接错误
+      // Listen for connection error
+      const onConnectError = (error: Error) => {
+        clearTimeout(connectionTimeout);
+        this.log('error', 'Socket.IO connection failed', error);
         reject(new Error(`Socket.IO connection error: ${error.message}`));
-      });
-    });
-  }
-
-  /**
-   * Perform application-level handshake
-   *
-   * @returns Promise that resolves when handshake is confirmed
-   */
-  private performHandshake(): Promise<void> {
-    return new Promise((resolve, reject) => {
-      if (!this.socket) {
-        reject(new Error('Socket not initialized'));
-        return;
-      }
-
-      const handshakeData = {
-        clientId: this.clientId,
-        documentUri: this.documentUri || 'unknown',
       };
+      this.socket.once('connect_error', onConnectError);
 
-      this.log('info', '[Phase 2] Sending handshake...', {
-        clientId: this.clientId,
-        documentUri: this.documentUri || 'unknown',
-        socketId: this.socket.id,
-      });
-
-      this.log('debug', '[Phase 2] Handshake data:', JSON.stringify(handshakeData, null, 2));
-
-      // Set timeout for handshake confirmation
-      const handshakeTimeout = setTimeout(() => {
-        this.log('error', '[Phase 2] Handshake timeout - no response from server');
-        reject(new Error('Handshake confirmation timeout'));
-      }, this.config.connectionTimeout);
-
-      // Listen for handshake confirmation
+      // 监听服务端握手确认（这是连接成功的最终标志）
+      // Listen for server handshake confirmation (this is the final success signal)
+      // 注意：必须在connect事件之前设置监听器，因为服务端可能在on_connect中立即发送
+      // Note: Must set listener before connect event, as server may send immediately in on_connect
       this.socket.once('connection:established', (data: unknown) => {
-        clearTimeout(handshakeTimeout);
-
-        this.log('info', '[Phase 2] Handshake confirmation received');
-        this.log('debug', '[Phase 2] Confirmation data:', JSON.stringify(data, null, 2));
+        clearTimeout(connectionTimeout);
+        this.socket?.off('connect_error', onConnectError);
 
         const response = data as {
           sessionId?: string;
@@ -410,28 +378,23 @@ export class WordSocketClient {
           serverTime?: number;
         };
 
-        this.log('info', '[Phase 2] Handshake confirmed', {
+        this.log('info', 'Handshake confirmed', {
           sessionId: response.sessionId,
           status: response.status,
           serverTime: response.serverTime,
-          clientTime: Date.now(),
         });
 
         resolve();
       });
 
-      // Listen for handshake error (if server sends error event)
+      // 监听握手错误
+      // Listen for handshake error
       this.socket.once('connection:error', (error: unknown) => {
-        clearTimeout(handshakeTimeout);
-        this.log('error', '[Phase 2] Server rejected handshake:', error);
+        clearTimeout(connectionTimeout);
+        this.socket?.off('connect_error', onConnectError);
+        this.log('error', 'Server rejected handshake:', error);
         reject(new Error(`Server rejected handshake: ${JSON.stringify(error)}`));
       });
-
-      // Send handshake
-      this.log('debug', `[Phase 2] Emitting 'handshake' event to namespace '${this.config.namespace}'`);
-      this.socket.emit('handshake', handshakeData);
-
-      this.log('debug', '[Phase 2] Handshake emitted, waiting for response...');
     });
   }
 
