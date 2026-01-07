@@ -15,6 +15,7 @@ import type {
   RequestHandler,
   Logger,
   HandlerRegistration,
+  StatusChangeListener,
 } from './types';
 import {
   mergeConfig,
@@ -36,6 +37,7 @@ export class WordSocketClient {
   private clientId: string;
   private documentUri: string | null = null;
   private reconnectTimer: NodeJS.Timeout | null = null;
+  private statusListeners: Set<StatusChangeListener> = new Set();
 
   constructor(config?: Partial<SocketIOConfig>, logger?: Logger) {
     this.config = mergeConfig(config);
@@ -214,6 +216,33 @@ export class WordSocketClient {
    */
   getDocumentUri(): string | null {
     return this.documentUri;
+  }
+
+  /**
+   * Register a status change listener
+   *
+   * @param callback - Callback function to be called on status changes
+   * @returns Unsubscribe function
+   */
+  onStatusChange(callback: StatusChangeListener): () => void {
+    this.statusListeners.add(callback);
+
+    // Immediately call with current state
+    callback(this.getConnectionState());
+
+    // Return unsubscribe function
+    return () => {
+      this.statusListeners.delete(callback);
+    };
+  }
+
+  /**
+   * Remove a status change listener
+   *
+   * @param callback - Callback function to remove
+   */
+  offStatusChange(callback: StatusChangeListener): void {
+    this.statusListeners.delete(callback);
   }
 
   // ==========================================================================
@@ -428,6 +457,24 @@ export class WordSocketClient {
     this.state.lastError = error;
 
     this.log('debug', `State updated: ${status}`);
+
+    // Notify all listeners
+    this.notifyStatusChange();
+  }
+
+  /**
+   * Notify all status change listeners
+   */
+  private notifyStatusChange(): void {
+    const stateSnapshot = this.getConnectionState();
+
+    this.statusListeners.forEach((listener) => {
+      try {
+        listener(stateSnapshot);
+      } catch (error) {
+        this.log('error', 'Status listener error:', error);
+      }
+    });
   }
 
   /**

@@ -140,29 +140,14 @@ const useStyles = makeStyles({
 
 const HomePage: React.FC = () => {
   const styles = useStyles();
-  const { socketClient } = useSocketClient();
-  const [connectionStatus, setConnectionStatus] = useState<string>('disconnected');
+  const { socketClient, connectionState } = useSocketClient();
   const [selectedText, setSelectedText] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const loadingRef = React.useRef<boolean>(false);
 
-  // Update connection status every second
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (socketClient) {
-        const status = socketClient.getConnectionStatus();
-        setConnectionStatus(status);
-      } else {
-        setConnectionStatus('disconnected');
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [socketClient]);
-
   // Test get selected content
   const handleTestGetSelectedContent = async () => {
-    if (!socketClient || !socketClient.isConnected()) {
+    if (!socketClient || connectionState.status !== 'connected') {
       alert('Not connected to workspace');
       return;
     }
@@ -225,7 +210,7 @@ const HomePage: React.FC = () => {
     }
   };
 
-  const isConnected = connectionStatus === 'connected';
+  const isConnected = connectionState.status === 'connected';
 
   return (
     <div className={styles.container}>
@@ -248,6 +233,9 @@ const HomePage: React.FC = () => {
           </i>
           <Text className={styles.statusText}>
             Socket.IO: {isConnected ? 'Connected' : 'Disconnected'}
+            {connectionState.status === 'connecting' && ' (Connecting...)'}
+            {connectionState.status === 'reconnecting' && ` (Reconnecting... ${connectionState.reconnectAttempts || 0})`}
+            {connectionState.status === 'failed' && ' (Connection Failed)'}
           </Text>
         </div>
 

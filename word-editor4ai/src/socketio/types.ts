@@ -105,3 +105,17 @@ export interface ConnectionOptions {
   clientId: string;
   documentUri: string;
 }
+
+/**
+ * Status change listener callback
+ */
+export type StatusChangeListener = (state: ConnectionState) => void;
+
+/**
+ * Listener management
+ */
+export interface ListenerManager {
+  addListener(callback: StatusChangeListener): () => void;
+  removeListener(callback: StatusChangeListener): void;
+  notifyListeners(state: ConnectionState): void;
+}

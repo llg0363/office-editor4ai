@@ -32,6 +32,8 @@ async function getDocumentUri(): Promise<string> {
       // Note: Word.js Document doesn't have a 'url' property in the type definition
       // We'll use a generated URI based on timestamp and a random ID
       documentUri = `word:doc-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      // CRITICAL: Must sync context to complete Word.run() properly
+      await context.sync();
     });
 
     return documentUri;
