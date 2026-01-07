@@ -2,7 +2,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./components/App";
 import { FluentProvider, webLightTheme } from "@fluentui/react-components";
-import { WordSocketClient } from "../socketio/client";
+import { socketLogger, setSocketClient, getSocketClient } from "./socket-instance";
 
 /* global document, Office, HTMLElement, window */
 
@@ -18,44 +18,24 @@ declare const module: WebpackHotModule;
 const rootElement: HTMLElement | null = document.getElementById("container");
 const root = rootElement ? createRoot(rootElement) : undefined;
 
-// ============================================================================
-// Socket.IO Client Initialization
-// ============================================================================
-
-/**
- * Simple logger for Socket.IO client
- */
-const socketLogger = {
-  debug: (...args: unknown[]) => console.log('[Socket.IO Debug]', ...args),
-  info: (...args: unknown[]) => console.info('[Socket.IO Info]', ...args),
-  warn: (...args: unknown[]) => console.warn('[Socket.IO Warn]', ...args),
-  error: (...args: unknown[]) => console.error('[Socket.IO Error]', ...args),
-};
-
-/**
- * Global Socket.IO client instance
- * Export for access from other modules
- */
-export let socketClient: WordSocketClient | null = null;
-
 /**
  * Get document URI from Word API
  */
 async function getDocumentUri(): Promise<string> {
   try {
-    return await Word.run(async (context) => {
+    let documentUri: string = '';
+
+    await Word.run(async (context) => {
       const document = context.document;
-      context.load(document, 'url');
-
-      await context.sync();
-
-      // Use document URL as URI
-      // In production, you might want to use a more stable identifier
-      return document.url || `word:${Date.now()}`;
+      // Note: Word.js Document doesn't have a 'url' property in the type definition
+      // We'll use a generated URI based on timestamp and a random ID
+      documentUri = `word:doc-${Date.now()}-${Math.random().toString(36).substring(7)}`;
     });
+
+    return documentUri;
   } catch (error) {
     console.warn('[Socket.IO] Could not get document URI, using fallback:', error);
-    return `word:${Date.now()}`;
+    return `word:doc-${Date.now()}`;
   }
 }
 
@@ -68,25 +48,31 @@ async function initializeSocketClient(): Promise<void> {
     const documentUri = await getDocumentUri();
     console.log('[Socket.IO] Document URI:', documentUri);
 
+    // Dynamic import to break circular dependency
+    const { WordSocketClient } = await import("../socketio/client");
+
     // Create Socket.IO client instance
-    socketClient = new WordSocketClient(
+    const client = new WordSocketClient(
       {
-        enableLogging: process.env.NODE_ENV === 'development',
+        enableLogging: typeof process !== 'undefined' && process.env.NODE_ENV === 'development',
       },
       socketLogger
     );
 
     // Connect to server with document URI
-    await socketClient.connect(documentUri);
+    await client.connect(documentUri);
+
+    // Store in shared instance
+    setSocketClient(client);
 
     console.log('[Socket.IO] ✅ Connected successfully to office4ai workspace');
-    console.log('[Socket.IO] Client ID:', socketClient.getClientId());
-    console.log('[Socket.IO] Connection status:', socketClient.getConnectionStatus());
+    console.log('[Socket.IO] Client ID:', client.getClientId());
+    console.log('[Socket.IO] Connection status:', client.getConnectionStatus());
   } catch (error) {
     // Graceful degradation: log error but don't block React initialization
     console.error('[Socket.IO] ❌ Failed to connect to office4ai workspace:', error);
     console.warn('[Socket.IO] Continuing without Socket.IO connection. Some features may be limited.');
-    socketClient = null;
+    setSocketClient(null);
   }
 }
 
@@ -94,14 +80,15 @@ async function initializeSocketClient(): Promise<void> {
  * Cleanup Socket.IO client
  */
 async function cleanupSocketClient(): Promise<void> {
-  if (socketClient) {
+  const client = getSocketClient();
+  if (client) {
     try {
-      await socketClient.disconnect();
+      await client.disconnect();
       console.log('[Socket.IO] Disconnected gracefully');
     } catch (error) {
       console.error('[Socket.IO] Error during disconnect:', error);
     }
-    socketClient = null;
+    setSocketClient(null);
   }
 }
 

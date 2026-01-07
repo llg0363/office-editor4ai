@@ -29,7 +29,7 @@ import { generateClientId } from './utils';
  */
 export class WordSocketClient {
   private config: SocketIOConfig;
-  private socket: Socket | null = null;
+  public socket: Socket | null = null; // Changed to public for testing
   private state: ConnectionState;
   private registry: HandlerRegistry;
   private logger?: Logger;
@@ -83,6 +83,9 @@ export class WordSocketClient {
         reconnectionDelay: this.config.reconnectionDelay,
         reconnectionDelayMax: this.config.reconnectionDelayMax,
         timeout: this.config.connectionTimeout,
+        // HTTPS options for development (self-signed certificates)
+        transports: ['websocket', 'polling'],
+        rejectUnauthorized: false,
       });
 
       // Setup event listeners
@@ -329,18 +332,79 @@ export class WordSocketClient {
         return;
       }
 
-      const timeout = setTimeout(() => {
-        reject(new Error('Connection timeout'));
+      this.log('info', '[Phase 1] Waiting for Socket.IO connection...');
+
+      // Phase 1: Wait for Socket.IO 'connect' event
+      // This ensures the underlying WebSocket/HTTP connection is established
+      const connectTimeout = setTimeout(() => {
+        reject(new Error('Socket.IO connection timeout'));
       }, this.config.connectionTimeout);
 
-      this.socket.once('connection:established', () => {
-        clearTimeout(timeout);
-        resolve();
+      this.socket.once('connect', () => {
+        clearTimeout(connectTimeout);
+
+        const socketId = this.socket!.id;
+        this.log('info', `[Phase 1] Socket.IO connected (socketId: ${socketId})`);
+
+        // Phase 2: Send handshake and wait for confirmation
+        this.performHandshake()
+          .then(() => {
+            this.log('info', '[Phase 2] Handshake completed successfully');
+            resolve();
+          })
+          .catch((error) => {
+            this.log('error', '[Phase 2] Handshake failed', error);
+            reject(error);
+          });
       });
 
       this.socket.once('connect_error', (error) => {
-        clearTimeout(timeout);
-        reject(error);
+        clearTimeout(connectTimeout);
+        this.log('error', '[Phase 1] Socket.IO connection failed', error);
+        reject(new Error(`Socket.IO connection error: ${error.message}`));
+      });
+    });
+  }
+
+  /**
+   * Perform application-level handshake
+   *
+   * @returns Promise that resolves when handshake is confirmed
+   */
+  private performHandshake(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (!this.socket) {
+        reject(new Error('Socket not initialized'));
+        return;
+      }
+
+      this.log('info', '[Phase 2] Sending handshake...', {
+        clientId: this.clientId,
+        documentUri: this.documentUri || 'unknown',
+        socketId: this.socket.id,
+      });
+
+      // Set timeout for handshake confirmation
+      const handshakeTimeout = setTimeout(() => {
+        reject(new Error('Handshake confirmation timeout'));
+      }, this.config.connectionTimeout);
+
+      // Listen for handshake confirmation
+      this.socket.once('connection:established', (data: {
+        sessionId: string;
+        status: string;
+        serverTime: number;
+      }) => {
+        clearTimeout(handshakeTimeout);
+
+        this.log('info', '[Phase 2] Handshake confirmed', {
+          sessionId: data.sessionId,
+          status: data.status,
+          serverTime: data.serverTime,
+          clientTime: Date.now(),
+        });
+
+        resolve();
       });
 
       // Send handshake
