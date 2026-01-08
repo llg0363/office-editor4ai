@@ -1,0 +1,185 @@
+/**
+ * Word Protocol Types
+ *
+ * 所有协议类型通过命名空间统一导出，避免与 Office.js/浏览器全局类型冲突
+ *
+ * @module socketio/types/protocol
+ */
+
+import { z } from 'zod';
+import {
+  BaseRequestSchema,
+  BaseResponseSchema,
+  ErrorResponseSchema,
+  GetContentOptionsSchema,
+  ContentInfoSchema,
+  ContentMetadataSchema,
+  ParagraphElementSchema,
+  InlinePictureElementSchema,
+  TableElementSchema,
+  TableCellInfoSchema,
+  ContentControlElementSchema,
+  AnyContentElementSchema,
+  GetSelectedContentRequestSchema,
+  GetSelectedContentResponseSchema,
+  TextFormatSchema,
+  InsertTextRequestSchema,
+  InsertTextResponseSchema,
+  ImageDataSchema,
+  ReplaceContentSchema,
+  ReplaceSelectionRequestSchema,
+  ReplaceSelectionResponseSchema,
+  ReplaceOptionsSchema,
+  ReplaceTextRequestSchema,
+  ReplaceTextResponseSchema,
+  AppendTextRequestSchema,
+  AppendTextResponseSchema,
+  InsertLocationDetailSchema,
+  InsertImageRequestSchema,
+  InsertImageResponseSchema,
+  TableInsertOptionsSchema,
+  InsertTableRequestSchema,
+  InsertTableResponseSchema,
+  EquationOptionsSchema,
+  InsertEquationRequestSchema,
+  InsertEquationResponseSchema,
+  TOCOptionsSchema,
+  InsertTOCRequestSchema,
+  InsertTOCResponseSchema,
+  ExportOptionsSchema,
+  ExportContentRequestSchema,
+  ExportContentResponseSchema,
+  GetVisibleContentRequestSchema,
+  GetVisibleContentResponseSchema,
+  GetDocumentStructureRequestSchema,
+  GetDocumentStructureResponseSchema,
+  GetDocumentStatsRequestSchema,
+  GetDocumentStatsResponseSchema,
+} from '../schemas/word-schemas';
+
+/**
+ * Word Protocol Types Namespace
+ *
+ * 所有 Socket.IO 协议类型通过 z.infer 从 Zod schemas 推断
+ * 确保运行时验证（Zod）和编译时类型（TypeScript）始终同步
+ */
+export namespace WordProtocol {
+  // ============================================================================
+  // Base Types
+  // ============================================================================
+
+  export type BaseRequest = z.infer<typeof BaseRequestSchema>;
+  export type BaseResponse<T = unknown> = z.infer<typeof BaseResponseSchema> & { data?: T };
+  export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+
+  // ============================================================================
+  // Content Types
+  // ============================================================================
+
+  export type GetContentOptions = z.infer<typeof GetContentOptionsSchema>;
+  export type ContentInfo = z.infer<typeof ContentInfoSchema>;
+  export type ContentMetadata = z.infer<typeof ContentMetadataSchema>;
+  export type ParagraphElement = z.infer<typeof ParagraphElementSchema>;
+  export type InlinePictureElement = z.infer<typeof InlinePictureElementSchema>;
+  export type TableElement = z.infer<typeof TableElementSchema>;
+  export type TableCellInfo = z.infer<typeof TableCellInfoSchema>;
+  export type ContentControlElement = z.infer<typeof ContentControlElementSchema>;
+  export type AnyContentElement = z.infer<typeof AnyContentElementSchema>;
+
+  // ============================================================================
+  // Event Types
+  // ============================================================================
+
+  // word:get:selectedContent
+  export type GetSelectedContentRequest = z.infer<typeof GetSelectedContentRequestSchema>;
+  export type GetSelectedContentResponse = z.infer<typeof GetSelectedContentResponseSchema>;
+
+  // word:insert:text
+  export type TextFormat = z.infer<typeof TextFormatSchema>;
+  export type InsertTextRequest = z.infer<typeof InsertTextRequestSchema>;
+  export type InsertTextResponse = z.infer<typeof InsertTextResponseSchema>;
+
+  // word:replace:selection
+  /**
+   * ProtocolImageData - 图片数据类型
+   * 注意：使用 ProtocolImageData 名称避免与浏览器全局 ImageData 接口冲突
+   */
+  export type ProtocolImageData = z.infer<typeof ImageDataSchema>;
+  export type ReplaceContent = z.infer<typeof ReplaceContentSchema>;
+  export type ReplaceSelectionRequest = z.infer<typeof ReplaceSelectionRequestSchema>;
+  export type ReplaceSelectionResponse = z.infer<typeof ReplaceSelectionResponseSchema>;
+
+  // word:replace:text
+  export type ReplaceOptions = z.infer<typeof ReplaceOptionsSchema>;
+  export type ReplaceTextRequest = z.infer<typeof ReplaceTextRequestSchema>;
+  export type ReplaceTextResponse = z.infer<typeof ReplaceTextResponseSchema>;
+
+  // word:append:text
+  export type AppendTextRequest = z.infer<typeof AppendTextRequestSchema>;
+  export type AppendTextResponse = z.infer<typeof AppendTextResponseSchema>;
+
+  // word:insert:image
+  export type InsertLocationDetail = z.infer<typeof InsertLocationDetailSchema>;
+  export type InsertImageRequest = z.infer<typeof InsertImageRequestSchema>;
+  export type InsertImageResponse = z.infer<typeof InsertImageResponseSchema>;
+
+  // word:insert:table
+  export type TableInsertOptions = z.infer<typeof TableInsertOptionsSchema>;
+  export type InsertTableRequest = z.infer<typeof InsertTableRequestSchema>;
+  export type InsertTableResponse = z.infer<typeof InsertTableResponseSchema>;
+
+  // word:insert:equation
+  export type EquationOptions = z.infer<typeof EquationOptionsSchema>;
+  export type InsertEquationRequest = z.infer<typeof InsertEquationRequestSchema>;
+  export type InsertEquationResponse = z.infer<typeof InsertEquationResponseSchema>;
+
+  // word:insert:toc
+  export type TOCOptions = z.infer<typeof TOCOptionsSchema>;
+  export type InsertTOCRequest = z.infer<typeof InsertTOCRequestSchema>;
+  export type InsertTOCResponse = z.infer<typeof InsertTOCResponseSchema>;
+
+  // word:export:content
+  export type ExportOptions = z.infer<typeof ExportOptionsSchema>;
+  export type ExportContentRequest = z.infer<typeof ExportContentRequestSchema>;
+  export type ExportContentResponse = z.infer<typeof ExportContentResponseSchema>;
+
+  // word:get:visibleContent
+  export type GetVisibleContentRequest = z.infer<typeof GetVisibleContentRequestSchema>;
+  export type GetVisibleContentResponse = z.infer<typeof GetVisibleContentResponseSchema>;
+
+  // word:get:documentStructure
+  export type GetDocumentStructureRequest = z.infer<typeof GetDocumentStructureRequestSchema>;
+  export type GetDocumentStructureResponse = z.infer<typeof GetDocumentStructureResponseSchema>;
+
+  // word:get:documentStats
+  export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;
+  export type GetDocumentStatsResponse = z.infer<typeof GetDocumentStatsResponseSchema>;
+}
+
+// ============================================================================
+// Direct type exports for convenience (can be imported without WordProtocol prefix)
+// ============================================================================
+
+export type BaseRequest = z.infer<typeof BaseRequestSchema>;
+export type BaseResponse<T = unknown> = z.infer<typeof BaseResponseSchema> & { data?: T };
+export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+export type GetContentOptions = z.infer<typeof GetContentOptionsSchema>;
+export type ContentInfo = z.infer<typeof ContentInfoSchema>;
+export type ContentMetadata = z.infer<typeof ContentMetadataSchema>;
+export type ParagraphElement = z.infer<typeof ParagraphElementSchema>;
+export type InlinePictureElement = z.infer<typeof InlinePictureElementSchema>;
+export type TableElement = z.infer<typeof TableElementSchema>;
+export type TableCellInfo = z.infer<typeof TableCellInfoSchema>;
+export type ContentControlElement = z.infer<typeof ContentControlElementSchema>;
+export type AnyContentElement = z.infer<typeof AnyContentElementSchema>;
+export type GetSelectedContentRequest = z.infer<typeof GetSelectedContentRequestSchema>;
+export type GetSelectedContentResponse = z.infer<typeof GetSelectedContentResponseSchema>;
+export type TextFormat = z.infer<typeof TextFormatSchema>;
+export type InsertTextRequest = z.infer<typeof InsertTextRequestSchema>;
+export type InsertTextResponse = z.infer<typeof InsertTextResponseSchema>;
+export type ProtocolImageData = z.infer<typeof ImageDataSchema>;
+export type ReplaceContent = z.infer<typeof ReplaceContentSchema>;
+export type ReplaceSelectionRequest = z.infer<typeof ReplaceSelectionRequestSchema>;
+export type ReplaceSelectionResponse = z.infer<typeof ReplaceSelectionResponseSchema>;
+
+export default WordProtocol;

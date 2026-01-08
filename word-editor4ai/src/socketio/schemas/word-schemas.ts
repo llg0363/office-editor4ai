@@ -1,0 +1,605 @@
+/**
+ * Zod v4 Schemas for Word Socket.IO Events
+ *
+ * This file defines Zod schemas for validating Socket.IO event payloads.
+ * All event types are inferred from these schemas using z.infer.
+ *
+ * @module socketio/schemas/word-schemas
+ */
+
+import { z } from 'zod';
+
+// ============================================================================
+// Base Schemas
+// ============================================================================
+
+/**
+ * Base request schema for all Word events
+ */
+export const BaseRequestSchema = z.object({
+  requestId: z.string().min(1, 'requestId is required'),
+  documentUri: z.string().url('documentUri must be a valid URI'),
+  timestamp: z.number().int().positive().optional(),
+});
+
+/**
+ * Base response schema for all Word events
+ */
+export const BaseResponseSchema = z.object({
+  requestId: z.string(),
+  success: z.boolean(),
+  data: z.unknown().optional(),
+  error: z
+    .object({
+      code: z.string(),
+      message: z.string(),
+      details: z.unknown().optional(),
+    })
+    .optional(),
+  timestamp: z.number(),
+  duration: z.number().optional(),
+});
+
+/**
+ * Error response schema
+ */
+export const ErrorResponseSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  details: z.unknown().optional(),
+});
+
+// ============================================================================
+// Content Type Schemas
+// ============================================================================
+
+/**
+ * Content options schema
+ */
+export const GetContentOptionsSchema = z.object({
+  includeText: z.boolean().optional().default(true),
+  includeImages: z.boolean().optional().default(true),
+  includeTables: z.boolean().optional().default(true),
+  includeContentControls: z.boolean().optional().default(true),
+  detailedMetadata: z.boolean().optional().default(false),
+  maxTextLength: z.number().int().positive().optional(),
+});
+
+/**
+ * Content metadata schema
+ */
+export const ContentMetadataSchema = z.object({
+  isEmpty: z.boolean(),
+  characterCount: z.number().int().nonnegative(),
+  paragraphCount: z.number().int().nonnegative(),
+  tableCount: z.number().int().nonnegative().optional(),
+  imageCount: z.number().int().nonnegative().optional(),
+});
+
+/**
+ * Paragraph element schema
+ */
+export const ParagraphElementSchema = z.object({
+  id: z.string(),
+  type: z.literal('Paragraph'),
+  text: z.string().optional(),
+  style: z.string().optional(),
+  alignment: z.string().optional(),
+  firstLineIndent: z.number().optional(),
+  leftIndent: z.number().optional(),
+  rightIndent: z.number().optional(),
+  lineSpacing: z.number().optional(),
+  spaceAfter: z.number().optional(),
+  spaceBefore: z.number().optional(),
+  isListItem: z.boolean().optional(),
+});
+
+/**
+ * Inline picture element schema
+ */
+export const InlinePictureElementSchema = z.object({
+  id: z.string(),
+  type: z.literal('InlinePicture'),
+  width: z.number().optional(),
+  height: z.number().optional(),
+  altText: z.string().optional(),
+  hyperlink: z.string().optional(),
+});
+
+/**
+ * Table cell info schema
+ */
+export const TableCellInfoSchema = z.object({
+  text: z.string().optional(),
+  rowIndex: z.number().int().nonnegative(),
+  columnIndex: z.number().int().nonnegative(),
+  width: z.number().optional(),
+});
+
+/**
+ * Table element schema
+ */
+export const TableElementSchema = z.object({
+  id: z.string(),
+  type: z.literal('Table'),
+  rowCount: z.number().int().nonnegative(),
+  columnCount: z.number().int().nonnegative(),
+  cells: z.array(z.array(TableCellInfoSchema)).optional(),
+});
+
+/**
+ * Content control element schema
+ */
+export const ContentControlElementSchema = z.object({
+  id: z.string(),
+  type: z.literal('ContentControl'),
+  text: z.string().optional(),
+  title: z.string().optional(),
+  tag: z.string().optional(),
+  controlType: z.string().optional(),
+  cannotDelete: z.boolean().optional(),
+  cannotEdit: z.boolean().optional(),
+  placeholderText: z.string().optional(),
+});
+
+/**
+ * Any content element schema (discriminated union)
+ */
+export const AnyContentElementSchema = z.discriminatedUnion('type', [
+  ParagraphElementSchema,
+  InlinePictureElementSchema,
+  TableElementSchema,
+  ContentControlElementSchema,
+]);
+
+/**
+ * Content info schema
+ */
+export const ContentInfoSchema = z.object({
+  text: z.string(),
+  elements: z.array(AnyContentElementSchema),
+  metadata: ContentMetadataSchema.optional(),
+});
+
+// ============================================================================
+// Word Event Schemas
+// ============================================================================
+
+/**
+ * Request schema for word:get:selectedContent
+ */
+export const GetSelectedContentRequestSchema = BaseRequestSchema.extend({
+  options: GetContentOptionsSchema.optional(),
+});
+
+/**
+ * Response schema for word:get:selectedContent
+ */
+export const GetSelectedContentResponseSchema = BaseResponseSchema.extend({
+  data: ContentInfoSchema.optional(),
+});
+
+/**
+ * Text format schema
+ */
+export const TextFormatSchema = z.object({
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  fontSize: z.number().positive().optional(),
+  fontName: z.string().optional(),
+  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Color must be hex format (#RRGGBB)').optional(),
+  underline: z.string().optional(),
+});
+
+/**
+ * Request schema for word:insert:text
+ */
+export const InsertTextRequestSchema = BaseRequestSchema.extend({
+  text: z.string().min(1, 'text is required'),
+  location: z.enum(['Cursor', 'Start', 'End']).optional().default('Cursor'),
+  format: TextFormatSchema.optional(),
+});
+
+/**
+ * Insert text result schema
+ */
+export const InsertTextResultSchema = z.object({
+  inserted: z.boolean(),
+});
+
+/**
+ * Response schema for word:insert:text
+ */
+export const InsertTextResponseSchema = BaseResponseSchema.extend({
+  data: InsertTextResultSchema.optional(),
+});
+
+/**
+ * Image data schema
+ */
+export const ImageDataSchema = z.object({
+  base64: z.string().min(1, 'base64 is required'),
+  width: z.number().positive().optional(),
+  height: z.number().positive().optional(),
+  altText: z.string().optional(),
+});
+
+/**
+ * Replace content schema
+ */
+export const ReplaceContentSchema = z.object({
+  text: z.string().optional(),
+  images: z.array(ImageDataSchema).optional(),
+  format: TextFormatSchema.optional(),
+});
+
+/**
+ * Request schema for word:replace:selection
+ */
+export const ReplaceSelectionRequestSchema = BaseRequestSchema.extend({
+  content: ReplaceContentSchema,
+});
+
+/**
+ * Replace selection result schema
+ */
+export const ReplaceSelectionResultSchema = z.object({
+  replaced: z.boolean(),
+  characterCount: z.number().int().nonnegative(),
+});
+
+/**
+ * Response schema for word:replace:selection
+ */
+export const ReplaceSelectionResponseSchema = BaseResponseSchema.extend({
+  data: ReplaceSelectionResultSchema.optional(),
+});
+
+// ============================================================================
+// Type Exports (using z.infer)
+// ============================================================================
+
+/**
+ * Infer types from schemas
+ */
+export type BaseRequest = z.infer<typeof BaseRequestSchema>;
+export type BaseResponse<T = unknown> = z.infer<typeof BaseResponseSchema> & { data?: T };
+export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+
+export type GetContentOptions = z.infer<typeof GetContentOptionsSchema>;
+export type ContentMetadata = z.infer<typeof ContentMetadataSchema>;
+export type ParagraphElement = z.infer<typeof ParagraphElementSchema>;
+export type InlinePictureElement = z.infer<typeof InlinePictureElementSchema>;
+export type TableCellInfo = z.infer<typeof TableCellInfoSchema>;
+export type TableElement = z.infer<typeof TableElementSchema>;
+export type ContentControlElement = z.infer<typeof ContentControlElementSchema>;
+export type AnyContentElement = z.infer<typeof AnyContentElementSchema>;
+export type ContentInfo = z.infer<typeof ContentInfoSchema>;
+
+export type GetSelectedContentRequest = z.infer<typeof GetSelectedContentRequestSchema>;
+export type GetSelectedContentResponse = z.infer<typeof GetSelectedContentResponseSchema>;
+
+export type TextFormat = z.infer<typeof TextFormatSchema>;
+export type InsertTextRequest = z.infer<typeof InsertTextRequestSchema>;
+export type InsertTextResult = z.infer<typeof InsertTextResultSchema>;
+export type InsertTextResponse = z.infer<typeof InsertTextResponseSchema>;
+
+export type ImageData = z.infer<typeof ImageDataSchema>;
+export type ReplaceContent = z.infer<typeof ReplaceContentSchema>;
+export type ReplaceSelectionRequest = z.infer<typeof ReplaceSelectionRequestSchema>;
+export type ReplaceSelectionResult = z.infer<typeof ReplaceSelectionResultSchema>;
+export type ReplaceSelectionResponse = z.infer<typeof ReplaceSelectionResponseSchema>;
+
+// ============================================================================
+// Additional Word Event Schemas
+// ============================================================================
+
+/**
+ * Replace options schema
+ */
+export const ReplaceOptionsSchema = z.object({
+  matchCase: z.boolean().optional(),
+  matchWholeWord: z.boolean().optional(),
+  replaceAll: z.boolean().optional(),
+});
+
+/**
+ * Request schema for word:replace:text
+ */
+export const ReplaceTextRequestSchema = BaseRequestSchema.extend({
+  searchText: z.string().min(1, 'searchText is required'),
+  replaceText: z.string(),
+  options: ReplaceOptionsSchema.optional(),
+});
+
+/**
+ * Replace text result schema
+ */
+export const ReplaceTextResultSchema = z.object({
+  replaceCount: z.number().int().nonnegative(),
+});
+
+/**
+ * Response schema for word:replace:text
+ */
+export const ReplaceTextResponseSchema = BaseResponseSchema.extend({
+  data: ReplaceTextResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:append:text
+ */
+export const AppendTextRequestSchema = BaseRequestSchema.extend({
+  text: z.string().min(1, 'text is required'),
+  location: z.enum(['Start', 'End']).optional().default('End'),
+  format: TextFormatSchema.optional(),
+});
+
+/**
+ * Append text result schema
+ */
+export const AppendTextResultSchema = z.object({
+  appended: z.boolean(),
+  length: z.number().int().nonnegative(),
+});
+
+/**
+ * Response schema for word:append:text
+ */
+export const AppendTextResponseSchema = BaseResponseSchema.extend({
+  data: AppendTextResultSchema.optional(),
+});
+
+/**
+ * Insert location detail schema
+ */
+export const InsertLocationDetailSchema = z.object({
+  type: z.enum(['Cursor', 'Start', 'End', 'BeforeBookmark', 'AfterBookmark']),
+  bookmarkName: z.string().optional(),
+});
+
+/**
+ * Request schema for word:insert:image
+ */
+export const InsertImageRequestSchema = BaseRequestSchema.extend({
+  image: ImageDataSchema,
+  location: InsertLocationDetailSchema.optional(),
+  wrapType: z.enum(['Inline', 'Square', 'Tight', 'Behind', 'InFront']).optional(),
+});
+
+/**
+ * Insert image result schema
+ */
+export const InsertImageResultSchema = z.object({
+  inserted: z.boolean(),
+  imageId: z.string(),
+});
+
+/**
+ * Response schema for word:insert:image
+ */
+export const InsertImageResponseSchema = BaseResponseSchema.extend({
+  data: InsertImageResultSchema.optional(),
+});
+
+/**
+ * Table insert options schema
+ */
+export const TableInsertOptionsSchema = z.object({
+  rows: z.number().int().positive(),
+  columns: z.number().int().positive(),
+  data: z.array(z.array(z.string())).optional(),
+  style: z.string().optional(),
+});
+
+/**
+ * Request schema for word:insert:table
+ */
+export const InsertTableRequestSchema = BaseRequestSchema.extend({
+  options: TableInsertOptionsSchema,
+});
+
+/**
+ * Insert table result schema
+ */
+export const InsertTableResultSchema = z.object({
+  tableId: z.string(),
+  rowCount: z.number().int().nonnegative(),
+  columnCount: z.number().int().nonnegative(),
+});
+
+/**
+ * Response schema for word:insert:table
+ */
+export const InsertTableResponseSchema = BaseResponseSchema.extend({
+  data: InsertTableResultSchema.optional(),
+});
+
+/**
+ * Equation options schema
+ */
+export const EquationOptionsSchema = z.object({
+  inline: z.boolean().optional(),
+});
+
+/**
+ * Request schema for word:insert:equation
+ */
+export const InsertEquationRequestSchema = BaseRequestSchema.extend({
+  latex: z.string().min(1, 'latex is required'),
+  options: EquationOptionsSchema.optional(),
+});
+
+/**
+ * Insert equation result schema
+ */
+export const InsertEquationResultSchema = z.object({
+  equationId: z.string(),
+});
+
+/**
+ * Response schema for word:insert:equation
+ */
+export const InsertEquationResponseSchema = BaseResponseSchema.extend({
+  data: InsertEquationResultSchema.optional(),
+});
+
+/**
+ * Table of contents options schema
+ */
+export const TOCOptionsSchema = z.object({
+  maxLevel: z.number().int().positive().optional(),
+  styles: z.array(z.string()).optional(),
+});
+
+/**
+ * Request schema for word:insert:toc
+ */
+export const InsertTOCRequestSchema = BaseRequestSchema.extend({
+  options: TOCOptionsSchema.optional(),
+});
+
+/**
+ * TOC result schema
+ */
+export const TOCResultSchema = z.object({
+  inserted: z.boolean(),
+});
+
+/**
+ * Response schema for word:insert:toc
+ */
+export const InsertTOCResponseSchema = BaseResponseSchema.extend({
+  data: TOCResultSchema.optional(),
+});
+
+/**
+ * Export options schema
+ */
+export const ExportOptionsSchema = z.object({
+  includeImages: z.boolean().optional(),
+  includeTables: z.boolean().optional(),
+});
+
+/**
+ * Request schema for word:export:content
+ */
+export const ExportContentRequestSchema = BaseRequestSchema.extend({
+  format: z.enum(['text', 'html', 'markdown']),
+  options: ExportOptionsSchema.optional(),
+});
+
+/**
+ * Export content result schema
+ */
+export const ExportContentResultSchema = z.object({
+  content: z.string(),
+  format: z.string(),
+});
+
+/**
+ * Response schema for word:export:content
+ */
+export const ExportContentResponseSchema = BaseResponseSchema.extend({
+  data: ExportContentResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:get:visibleContent
+ */
+export const GetVisibleContentRequestSchema = BaseRequestSchema.extend({
+  options: GetContentOptionsSchema.optional(),
+});
+
+/**
+ * Response schema for word:get:visibleContent
+ */
+export const GetVisibleContentResponseSchema = BaseResponseSchema.extend({
+  data: ContentInfoSchema.optional(),
+});
+
+/**
+ * Request schema for word:get:documentStructure
+ */
+export const GetDocumentStructureRequestSchema = BaseRequestSchema;
+
+/**
+ * Document structure result schema
+ */
+export const DocumentStructureResultSchema = z.object({
+  sections: z.number().int().nonnegative(),
+  paragraphs: z.number().int().nonnegative(),
+  tables: z.number().int().nonnegative(),
+  images: z.number().int().nonnegative(),
+});
+
+/**
+ * Response schema for word:get:documentStructure
+ */
+export const GetDocumentStructureResponseSchema = BaseResponseSchema.extend({
+  data: DocumentStructureResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:get:documentStats
+ */
+export const GetDocumentStatsRequestSchema = BaseRequestSchema;
+
+/**
+ * Document statistics result schema
+ */
+export const DocumentStatsResultSchema = z.object({
+  characterCount: z.number().int().nonnegative(),
+  characterCountWithSpaces: z.number().int().nonnegative(),
+  wordCount: z.number().int().nonnegative(),
+  paragraphCount: z.number().int().nonnegative(),
+  pageCount: z.number().int().nonnegative().optional(),
+});
+
+/**
+ * Response schema for word:get:documentStats
+ */
+export const GetDocumentStatsResponseSchema = BaseResponseSchema.extend({
+  data: DocumentStatsResultSchema.optional(),
+});
+
+// ============================================================================
+// Additional Type Exports (using z.infer)
+// ============================================================================
+
+export type ReplaceOptions = z.infer<typeof ReplaceOptionsSchema>;
+export type ReplaceTextRequest = z.infer<typeof ReplaceTextRequestSchema>;
+export type ReplaceTextResult = z.infer<typeof ReplaceTextResultSchema>;
+export type ReplaceTextResponse = z.infer<typeof ReplaceTextResponseSchema>;
+export type AppendTextRequest = z.infer<typeof AppendTextRequestSchema>;
+export type AppendTextResult = z.infer<typeof AppendTextResultSchema>;
+export type AppendTextResponse = z.infer<typeof AppendTextResponseSchema>;
+export type InsertLocationDetail = z.infer<typeof InsertLocationDetailSchema>;
+export type InsertImageRequest = z.infer<typeof InsertImageRequestSchema>;
+export type InsertImageResult = z.infer<typeof InsertImageResultSchema>;
+export type InsertImageResponse = z.infer<typeof InsertImageResponseSchema>;
+export type TableInsertOptions = z.infer<typeof TableInsertOptionsSchema>;
+export type InsertTableRequest = z.infer<typeof InsertTableRequestSchema>;
+export type InsertTableResult = z.infer<typeof InsertTableResultSchema>;
+export type InsertTableResponse = z.infer<typeof InsertTableResponseSchema>;
+export type EquationOptions = z.infer<typeof EquationOptionsSchema>;
+export type InsertEquationRequest = z.infer<typeof InsertEquationRequestSchema>;
+export type InsertEquationResult = z.infer<typeof InsertEquationResultSchema>;
+export type InsertEquationResponse = z.infer<typeof InsertEquationResponseSchema>;
+export type TOCOptions = z.infer<typeof TOCOptionsSchema>;
+export type InsertTOCRequest = z.infer<typeof InsertTOCRequestSchema>;
+export type TOCResult = z.infer<typeof TOCResultSchema>;
+export type InsertTOCResponse = z.infer<typeof InsertTOCResponseSchema>;
+export type ExportOptions = z.infer<typeof ExportOptionsSchema>;
+export type ExportContentRequest = z.infer<typeof ExportContentRequestSchema>;
+export type ExportContentResult = z.infer<typeof ExportContentResultSchema>;
+export type ExportContentResponse = z.infer<typeof ExportContentResponseSchema>;
+export type GetVisibleContentRequest = z.infer<typeof GetVisibleContentRequestSchema>;
+export type GetVisibleContentResponse = z.infer<typeof GetVisibleContentResponseSchema>;
+export type GetDocumentStructureRequest = z.infer<typeof GetDocumentStructureRequestSchema>;
+export type DocumentStructureResult = z.infer<typeof DocumentStructureResultSchema>;
+export type GetDocumentStructureResponse = z.infer<typeof GetDocumentStructureResponseSchema>;
+export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;
+export type DocumentStatsResult = z.infer<typeof DocumentStatsResultSchema>;
+export type GetDocumentStatsResponse = z.infer<typeof GetDocumentStatsResponseSchema>;
+
