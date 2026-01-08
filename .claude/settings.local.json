@@ -6,7 +6,9 @@
       "mcp__atlassian__updateConfluencePage",
       "mcp__atlassian__createConfluencePage",
       "mcp__atlassian__getConfluencePageDescendants",
-      "mcp__atlassian__search"
+      "mcp__atlassian__search",
+      "mcp__atlassian__getConfluenceSpaces",
+      "WebSearch"
     ]
   }
 }
