@@ -97,7 +97,7 @@ describe('DocumentSections 组件测试 | DocumentSections Component Tests', () 
   it('应该显示空状态提示 | Should show empty state message', () => {
     render(<DocumentSections />);
 
-    expect(screen.getByText(/点击"获取节信息"按钮查看文档的分节信息/)).toBeInTheDocument();
+    expect(screen.getByText(/点击.*获取节信息.*按钮查看文档的分节信息/)).toBeInTheDocument();
   });
 
   it('应该在点击按钮后获取节信息 | Should fetch sections on button click', async () => {

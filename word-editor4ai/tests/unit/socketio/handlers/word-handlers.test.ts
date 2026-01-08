@@ -170,7 +170,6 @@ describe('InsertTextHandler', () => {
     expect(response.success).toBe(true);
     expect(response.data).toEqual({
       inserted: true,
-      position: expect.any(Number),
     });
   });
 

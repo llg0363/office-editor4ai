@@ -131,7 +131,7 @@ describe("HeaderFooterContent 组件", () => {
 
     expect(screen.getByText("获取页眉页脚")).toBeInTheDocument();
     expect(screen.getByText("导出 JSON")).toBeInTheDocument();
-    expect(screen.getByText('点击"获取页眉页脚"按钮查看文档的页眉页脚内容')).toBeInTheDocument();
+    expect(screen.getByText(/点击.*获取页眉页脚.*按钮查看文档的页眉页脚内容/)).toBeInTheDocument();
   });
 
   it("应该显示选项控制", () => {

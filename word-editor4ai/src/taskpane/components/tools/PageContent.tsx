@@ -454,6 +454,14 @@ const PageContent: React.FC = () => {
                   </div>
                 )}
 
+                {element.type === "ContentControl" && (element as ContentControlElement).text && (
+                  <div className={styles.elementText}>
+                    {(element as ContentControlElement).text!.length > 200
+                      ? `${(element as ContentControlElement).text!.substring(0, 200)}...`
+                      : (element as ContentControlElement).text}
+                  </div>
+                )}
+
                 {detailedMetadata && renderElementMetadata(element).length > 0 && (
                   <div className={styles.elementMetadata}>
                     {renderElementMetadata(element).map((meta, idx) => (
