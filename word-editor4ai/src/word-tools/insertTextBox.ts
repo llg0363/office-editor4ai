@@ -9,7 +9,7 @@
 
 /* global Word, console */
 
-import type { InsertLocation, TextFormat } from "./types";
+import type { InsertLocation, TextFormatExtended } from "./types";
 
 // 重新导出以保持向后兼容性 / Re-export for backward compatibility
 export type { InsertLocation };
@@ -25,7 +25,7 @@ export interface TextBoxOptions {
   /** 文本框名称 / Text box name */
   name?: string;
   /** 文本格式 / Text format */
-  format?: TextFormat;
+  format?: TextFormatExtended;
   /** 是否锁定纵横比，默认为 false / Lock aspect ratio, default false */
   lockAspectRatio?: boolean;
   /** 是否可见，默认为 true / Visible, default true */

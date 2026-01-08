@@ -7,14 +7,14 @@
  */
 
 // Import types for use in this file
-import type { BaseRequest, BaseResponse } from '@/shared';
-import { ClientEvents } from '@/shared';
+import type { BaseRequest, BaseResponse } from "@/shared";
+import { ClientEvents } from "@/shared";
 
 // Re-export all shared types
-export * from '@/shared';
+export * from "@/shared";
 
 // Re-export SocketIOConfig from config
-export type { SocketIOConfig } from './config';
+export type { SocketIOConfig } from "./config";
 
 // ============================================================================
 // Local Type Definitions
@@ -24,11 +24,11 @@ export type { SocketIOConfig } from './config';
  * Connection status
  */
 export type ConnectionStatus =
-  | 'disconnected'
-  | 'connecting'
-  | 'connected'
-  | 'reconnecting'
-  | 'failed';
+  | "disconnected"
+  | "connecting"
+  | "connected"
+  | "reconnecting"
+  | "failed";
 
 /**
  * Connection state information
@@ -70,13 +70,13 @@ export interface HandlerRegistration {
  * Socket.IO client event names
  */
 export type SocketClientEvent =
-  | 'connect'
-  | 'disconnect'
-  | 'error'
-  | 'reconnect'
-  | 'reconnect_attempt'
-  | 'reconnect_failed'
-  | 'connection:established';
+  | "connect"
+  | "disconnect"
+  | "error"
+  | "reconnect"
+  | "reconnect_attempt"
+  | "reconnect_failed"
+  | "connection:established";
 
 /**
  * Log levels

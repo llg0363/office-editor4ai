@@ -23,8 +23,10 @@ import type {
 
 /**
  * 获取范围内容的选项 / Get Range Content Options
+ * 所有属性都是可选的，有默认值
+ * All properties are optional with default values
  */
-export type GetRangeContentOptions = GetContentOptions;
+export type GetRangeContentOptions = Partial<GetContentOptions>;
 
 /**
  * 获取指定范围的内容
@@ -355,7 +357,6 @@ export async function getRangeContent(
           case "Table":
             tableCount++;
             break;
-          case "Image":
           case "InlinePicture":
             imageCount++;
             break;

@@ -9,10 +9,10 @@
 
 /* global Word, console */
 
-import type { ReplaceSelectionOptions, TextFormat, ImageData } from "./types";
+import type { ReplaceSelectionOptions, TextFormatExtended, ProtocolImageData } from "./types";
 
 // 重新导出类型供外部使用 / Re-export types for external use
-export type { ReplaceSelectionOptions, TextFormat, ImageData };
+export type { ReplaceSelectionOptions, TextFormatExtended, ProtocolImageData };
 
 /**
  * 应用文本格式到范围 / Apply text format to range
@@ -24,7 +24,7 @@ export type { ReplaceSelectionOptions, TextFormat, ImageData };
  * 此函数将指定的文本格式应用到给定的范围
  * This function applies the specified text format to the given range
  */
-function applyTextFormat(range: Word.Range, format: TextFormat): void {
+function applyTextFormat(range: Word.Range, format: TextFormatExtended): void {
   const font = range.font;
 
   if (format.fontName !== undefined) {
@@ -69,7 +69,7 @@ function applyTextFormat(range: Word.Range, format: TextFormat): void {
  * 此函数获取选中范围的原始文本格式
  * This function gets the original text format of the selection
  */
-async function getOriginalFormat(range: Word.Range): Promise<TextFormat> {
+async function getOriginalFormat(range: Word.Range): Promise<TextFormatExtended> {
   const font = range.font;
 
   font.load([
@@ -174,7 +174,7 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
       await context.sync();
 
       // 保存原始格式（如果需要）/ Save original format (if needed)
-      let originalFormat: TextFormat | undefined;
+      let originalFormat: TextFormatExtended | undefined;
       if (!format && !selection.isEmpty) {
         originalFormat = await getOriginalFormat(selection);
         await context.sync();
@@ -301,7 +301,10 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
  * });
  * ```
  */
-export async function replaceTextAtSelection(text: string, format?: TextFormat): Promise<void> {
+export async function replaceTextAtSelection(
+  text: string,
+  format?: TextFormatExtended
+): Promise<void> {
   return replaceSelection({
     text,
     format,

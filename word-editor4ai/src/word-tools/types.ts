@@ -2,12 +2,66 @@
  * 文件名: types.ts
  * 作者: JQQ
  * 创建日期: 2025/12/02
- * 最后修改日期: 2025/12/02
+ * 最后修改日期: 2025/01/08
  * 版权: 2023 JQQ. All rights reserved.
  * 描述: Word 工具集公共类型定义
  */
 
 /* global Word */
+
+// ============================================================================
+// 从 Zod schemas 推断的类型（通过 protocol.ts 重导出）
+// Types inferred from Zod schemas (re-exported via protocol.ts)
+// ============================================================================
+
+// 直接重导出所有 protocol 类型
+// Directly re-export all protocol types
+export {
+  // Content types
+  type ParagraphElement,
+  type InlinePictureElement,
+  type TableCellInfo,
+  type TableElement,
+  type ContentControlElement,
+  type AnyContentElement,
+  type ContentInfo,
+  type ContentMetadata,
+  type GetContentOptions,
+  // Socket.IO event types
+  type GetSelectedContentRequest,
+  type GetSelectedContentResponse,
+  type InsertTextRequest,
+  type InsertTextResponse,
+  type TextFormat,
+  type ReplaceContent,
+  type ReplaceSelectionRequest,
+  type ReplaceSelectionResponse,
+  // Base types
+  type BaseRequest,
+  type BaseResponse,
+  type ErrorResponse,
+  // ImageData - 使用 ProtocolImageData 避免与浏览器全局 ImageData 冲突
+  type ProtocolImageData,
+} from "../socketio/types/protocol";
+
+// 为了向后兼容，将 ProtocolImageData 重导出为 ImageData
+// For backward compatibility, re-export ProtocolImageData as ImageData
+export { type ProtocolImageData as ImageData } from "../socketio/types/protocol";
+
+// 为内部扩展类型导入基础类型
+// Import base types for internal extension types
+import type {
+  ParagraphElement,
+  TableElement,
+  ContentControlElement,
+  InlinePictureElement,
+  AnyContentElement,
+  ProtocolImageData,
+} from "../socketio/types/protocol";
+
+// ============================================================================
+// Additional types not covered by Zod schemas (Office-specific, enums, etc.)
+// ============================================================================
 
 /**
  * 内容元素基础信息 / Base Content Element Info
@@ -24,57 +78,11 @@ export interface ContentElement {
 }
 
 /**
- * 段落元素 / Paragraph Element
+ * 段落元素扩展（包含 listLevel） / Paragraph Element with listLevel
  */
-export interface ParagraphElement extends ContentElement {
-  type: "Paragraph";
-  /** 样式名称 / Style name */
-  style?: string;
-  /** 对齐方式 / Alignment */
-  alignment?: string;
-  /** 首行缩进（磅）/ First line indent in points */
-  firstLineIndent?: number;
-  /** 左缩进（磅）/ Left indent in points */
-  leftIndent?: number;
-  /** 右缩进（磅）/ Right indent in points */
-  rightIndent?: number;
-  /** 行间距 / Line spacing */
-  lineSpacing?: number;
-  /** 段后间距（磅）/ Space after in points */
-  spaceAfter?: number;
-  /** 段前间距（磅）/ Space before in points */
-  spaceBefore?: number;
-  /** 是否为列表项 / Is list item */
-  isListItem?: boolean;
+export interface ParagraphElementWithListLevel extends ParagraphElement {
   /** 列表级别 / List level */
   listLevel?: number;
-}
-
-/**
- * 表格单元格信息 / Table Cell Info
- */
-export interface TableCellInfo {
-  /** 单元格文本 / Cell text */
-  text: string;
-  /** 行索引 / Row index */
-  rowIndex: number;
-  /** 列索引 / Column index */
-  columnIndex: number;
-  /** 单元格宽度（磅）/ Cell width in points */
-  width?: number;
-}
-
-/**
- * 表格元素 / Table Element
- */
-export interface TableElement extends ContentElement {
-  type: "Table";
-  /** 行数 / Row count */
-  rowCount?: number;
-  /** 列数 / Column count */
-  columnCount?: number;
-  /** 单元格数据 / Cell data */
-  cells?: TableCellInfo[][];
 }
 
 /**
@@ -92,40 +100,6 @@ export interface ImageElement extends ContentElement {
   hyperlink?: string;
   /** Base64 编码（可选）/ Base64 encoding (optional) */
   base64?: string;
-}
-
-/**
- * 内联图片元素 / Inline Picture Element
- */
-export interface InlinePictureElement extends ContentElement {
-  type: "InlinePicture";
-  /** 宽度（磅）/ Width in points */
-  width?: number;
-  /** 高度（磅）/ Height in points */
-  height?: number;
-  /** 替代文本 / Alt text */
-  altText?: string;
-  /** 超链接 / Hyperlink */
-  hyperlink?: string;
-}
-
-/**
- * 内容控件元素 / Content Control Element
- */
-export interface ContentControlElement extends ContentElement {
-  type: "ContentControl";
-  /** 标题 / Title */
-  title?: string;
-  /** 标签 / Tag */
-  tag?: string;
-  /** 控件类型 / Control type */
-  controlType?: string;
-  /** 是否不可删除 / Cannot delete */
-  cannotDelete?: boolean;
-  /** 是否不可编辑 / Cannot edit */
-  cannotEdit?: boolean;
-  /** 占位符文本 / Placeholder text */
-  placeholderText?: string;
 }
 
 /**
@@ -166,10 +140,10 @@ export type ContentElementType =
   | "Unknown";
 
 /**
- * 所有内容元素的联合类型 / Union type of all content elements
+ * 所有内容元素的联合类型（包含扩展类型）/ Union type with extended types
  */
-export type AnyContentElement =
-  | ParagraphElement
+export type AnyContentElementExtended =
+  | ParagraphElementWithListLevel
   | TableElement
   | ImageElement
   | ContentControlElement
@@ -258,49 +232,6 @@ export type RangeLocator =
   | ParagraphLocator
   | SectionLocator
   | ContentControlLocator;
-
-/**
- * 内容信息 / Content Info
- */
-export interface ContentInfo {
-  /** 文本内容 / Text content */
-  text: string;
-  /** 内容的元素列表 / List of elements in content */
-  elements: AnyContentElement[];
-  /** 内容的元数据 / Content metadata */
-  metadata?: {
-    /** 是否为空 / Is empty */
-    isEmpty: boolean;
-    /** 字符数 / Character count */
-    characterCount: number;
-    /** 段落数 / Paragraph count */
-    paragraphCount: number;
-    /** 表格数 / Table count */
-    tableCount: number;
-    /** 图片数 / Image count */
-    imageCount: number;
-    /** 定位器类型（仅用于范围内容）/ Locator type (only for range content) */
-    locatorType?: string;
-  };
-}
-
-/**
- * 获取内容的选项 / Get Content Options
- */
-export interface GetContentOptions {
-  /** 是否包含文本内容，默认为 true / Include text content, default true */
-  includeText?: boolean;
-  /** 是否包含图片信息，默认为 true / Include image info, default true */
-  includeImages?: boolean;
-  /** 是否包含表格信息，默认为 true / Include table info, default true */
-  includeTables?: boolean;
-  /** 是否包含内容控件，默认为 true / Include content controls, default true */
-  includeContentControls?: boolean;
-  /** 是否包含详细的元数据，默认为 false / Include detailed metadata, default false */
-  detailedMetadata?: boolean;
-  /** 文本内容的最大长度，默认不限制 / Max text length, default unlimited */
-  maxTextLength?: number;
-}
 
 /**
  * 页眉页脚类型 / Header Footer Type
@@ -520,21 +451,27 @@ export interface GetCommentsOptions {
 }
 
 /**
- * 文本格式 / Text Format
+ * 文本格式扩展（包含 Office 特定属性）/ Text Format with Office-specific properties
+ *
+ * 注意：此接口包含 TextFormat 的所有属性，并添加了 Office 特定的扩展属性
+ * Note: This interface includes all TextFormat properties plus Office-specific extensions
  */
-export interface TextFormat {
+export interface TextFormatExtended {
+  // 基础属性（来自 TextFormat）/ Base properties (from TextFormat)
+  /** 是否加粗 / Bold */
+  bold?: boolean;
+  /** 是否斜体 / Italic */
+  italic?: boolean;
+  /** 字体大小 / Font size */
+  fontSize?: number;
   /** 字体名称 / Font name */
   fontName?: string;
-  /** 字体大小（磅）/ Font size in points */
-  fontSize?: number;
-  /** 是否加粗 / Is bold */
-  bold?: boolean;
-  /** 是否斜体 / Is italic */
-  italic?: boolean;
-  /** 下划线类型 / Underline type */
-  underline?: Word.UnderlineType | string;
-  /** 字体颜色 / Font color */
+  /** 颜色（十六进制格式）/ Color (hex format) */
   color?: string;
+  /** 下划线类型 / Underline type */
+  underline?: string;
+
+  // Office 特定扩展属性 / Office-specific extension properties
   /** 高亮颜色 / Highlight color */
   highlightColor?: string;
   /** 删除线 / Strikethrough */
@@ -546,29 +483,15 @@ export interface TextFormat {
 }
 
 /**
- * 图片数据 / Image Data
- */
-export interface ImageData {
-  /** Base64 编码的图片数据 / Base64 encoded image data */
-  base64: string;
-  /** 图片宽度（磅），可选 / Image width in points, optional */
-  width?: number;
-  /** 图片高度（磅），可选 / Image height in points, optional */
-  height?: number;
-  /** 替代文本，可选 / Alt text, optional */
-  altText?: string;
-}
-
-/**
  * 替换选中内容的选项 / Replace Selection Options
  */
 export interface ReplaceSelectionOptions {
   /** 文本内容 / Text content */
   text?: string;
   /** 文本格式（可选，不指定则使用原格式）/ Text format (optional, use original format if not specified) */
-  format?: TextFormat;
+  format?: TextFormatExtended;
   /** 图片列表（可选，按顺序插入）/ Image list (optional, insert in order) */
-  images?: ImageData[];
+  images?: ProtocolImageData[];
   /** 是否替换选中内容（默认为 true）/ Replace selection (default true) */
   replaceSelection?: boolean;
 }

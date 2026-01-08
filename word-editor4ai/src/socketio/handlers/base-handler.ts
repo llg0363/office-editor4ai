@@ -7,12 +7,16 @@
  * @module socketio/handlers/base-handler
  */
 
-import type { BaseRequest, BaseResponse } from '@/shared';
+import type { WordProtocol } from '../types/protocol';
 import {
   createSuccessResponse,
   createErrorResponse,
 } from '@/shared';
 import type { ErrorCode } from '@/shared';
+
+// Type aliases for backward compatibility
+type BaseRequest = WordProtocol.BaseRequest;
+type BaseResponse = WordProtocol.BaseResponse;
 import type { Logger } from '../types';
 import { ValidationError } from '../utils/validators';
 

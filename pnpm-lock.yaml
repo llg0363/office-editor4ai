@@ -71,6 +71,9 @@ importers:
       yo:
         specifier: ^5.0.0
         version: 5.1.0(@types/node@24.10.1)(@yeoman/types@1.8.0(@types/node@24.10.1)(@yeoman/adapter@1.6.0(@types/node@24.10.1))(mem-fs-editor@11.1.4(mem-fs@4.1.2))(mem-fs@4.1.2))(mem-fs@4.1.2)
+      zod:
+        specifier: ^4.3.5
+        version: 4.3.5
 
   excel-editor4ai:
     dependencies:
@@ -8229,6 +8232,9 @@ packages:
     resolution: {integrity: sha512-avX6nz2esp7IMXGag4gu6OyQBsMh/SEn+ZybGu3yKPlOTE6z9qJrzG/0X5vCq/e0rPFy0CUYCze0G5hL310ibA==}
     engines: {node: '>=4'}
     hasBin: true
+
+  zod@4.3.5:
+    resolution: {integrity: sha512-k7Nwx6vuWx1IJ9Bjuf4Zt1PEllcwe7cls3VNzm4CQ1/hgtFUK2bRNG3rvnpPUhFjmqJKAKtjV576KnUkHocg/g==}
 
 snapshots:
 
@@ -17865,3 +17871,5 @@ snapshots:
       strip-ansi: 3.0.1
       taketalk: 1.0.0
       wrap-ansi: 2.1.0
+
+  zod@4.3.5: {}

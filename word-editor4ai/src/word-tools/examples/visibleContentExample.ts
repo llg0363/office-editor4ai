@@ -12,7 +12,7 @@ import {
   getVisibleText,
   getVisibleContentStats,
 } from "../visibleContent";
-import type { PageInfo, AnyContentElement } from "../types";
+import type { PageInfo, AnyContentElement, ParagraphElement } from "../types";
 
 /**
  * 示例 1: 获取可见内容的基本用法
@@ -108,7 +108,7 @@ export async function example4_DetailedMetadata() {
           const table = element as any;
           console.log(`- 行数: ${table.rowCount}`);
           console.log(`- 列数: ${table.columnCount}`);
-        } else if (element.type === "Image" || element.type === "InlinePicture") {
+        } else if (element.type === "InlinePicture") {
           const img = element as any;
           console.log(`- 尺寸: ${img.width}×${img.height}`);
           console.log(`- 替代文本: ${img.altText || "无"}`);
@@ -141,8 +141,11 @@ export async function example5_LimitTextLength() {
       console.log(`\n页面 ${page.index + 1}:`);
 
       for (const element of page.elements) {
-        if (element.text) {
-          console.log(`- ${element.type}: ${element.text}`);
+        if (element.type === "Paragraph") {
+          const para = element as ParagraphElement;
+          if (para.text) {
+            console.log(`- ${element.type}: ${para.text}`);
+          }
         }
       }
     }
@@ -182,9 +185,13 @@ export async function example6_GroupByType() {
 
       // 显示前 3 个元素的摘要
       elements.slice(0, 3).forEach((element, index) => {
-        const preview = element.text
-          ? element.text.substring(0, 50) + (element.text.length > 50 ? "..." : "")
-          : "(无文本)";
+        let preview = "(无文本)";
+        if (element.type === "Paragraph") {
+          const para = element as ParagraphElement;
+          if (para.text) {
+            preview = para.text.substring(0, 50) + (para.text.length > 50 ? "..." : "");
+          }
+        }
         console.log(`  ${index + 1}. ${preview}`);
       });
 
@@ -255,10 +262,13 @@ export async function example8_SearchContent() {
 
     for (const page of pages) {
       for (const element of page.elements) {
-        if (element.text && element.text.includes(searchTerm)) {
-          foundCount++;
-          console.log(`\n找到匹配 (页面 ${page.index + 1}, ${element.type}):`);
-          console.log(`  ${element.text.substring(0, 100)}...`);
+        if (element.type === "Paragraph") {
+          const para = element as ParagraphElement;
+          if (para.text && para.text.includes(searchTerm)) {
+            foundCount++;
+            console.log(`\n找到匹配 (页面 ${page.index + 1}, ${element.type}):`);
+            console.log(`  ${para.text.substring(0, 100)}...`);
+          }
         }
       }
     }

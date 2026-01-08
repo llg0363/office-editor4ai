@@ -26,7 +26,7 @@ import {
   Divider,
 } from "@fluentui/react-components";
 import { Delete24Regular, Image24Regular } from "@fluentui/react-icons";
-import { replaceSelection, replaceTextAtSelection, type TextFormat, type ImageData } from "../../../word-tools";
+import { replaceSelection, replaceTextAtSelection, type TextFormatExtended, type ProtocolImageData } from "../../../word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -132,7 +132,7 @@ export const ReplaceSelection: React.FC = () => {
   const [bold, setBold] = useState(false);
   const [italic, setItalic] = useState(false);
   const [color, setColor] = useState("#000000");
-  const [images, setImages] = useState<ImageData[]>([]);
+  const [images, setImages] = useState<ProtocolImageData[]>([]);
   const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
 
   /**
@@ -191,7 +191,7 @@ export const ReplaceSelection: React.FC = () => {
 
     try {
       // 构建格式对象 / Build format object
-      const format: TextFormat | undefined = applyFormat
+      const format: TextFormatExtended | undefined = applyFormat
         ? {
             fontName,
             fontSize: parseFloat(fontSize),

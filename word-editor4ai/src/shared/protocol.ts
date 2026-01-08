@@ -16,10 +16,7 @@ import { ErrorCode, getErrorMessage } from "./error-codes";
  * @param data - Response data
  * @returns Formatted success response
  */
-export function createSuccessResponse<T>(
-  requestId: string,
-  data?: T
-): BaseResponse<T> {
+export function createSuccessResponse<T>(requestId: string, data?: T): BaseResponse<T> {
   return {
     requestId,
     success: true,
@@ -73,9 +70,10 @@ export function createTimeoutResponse(requestId: string): BaseResponse<never> {
  * @param request - Request to validate
  * @returns True if valid, error message if invalid
  */
-export function validateRequest(
-  request: { requestId?: string; documentUri?: string }
-): true | string {
+export function validateRequest(request: {
+  requestId?: string;
+  documentUri?: string;
+}): true | string {
   if (!request.requestId) {
     return "Missing requestId";
   }
@@ -84,9 +82,11 @@ export function validateRequest(
     return "Missing documentUri";
   }
 
-  if (!request.documentUri.startsWith("file:///") &&
-      !request.documentUri.startsWith("http://") &&
-      !request.documentUri.startsWith("https://")) {
+  if (
+    !request.documentUri.startsWith("file:///") &&
+    !request.documentUri.startsWith("http://") &&
+    !request.documentUri.startsWith("https://")
+  ) {
     return "Invalid documentUri format";
   }
 
@@ -130,10 +130,7 @@ export function getResponseErrorMessage(response: BaseResponse): string | null {
  * @param responseTimestamp - Response timestamp
  * @returns Duration in milliseconds
  */
-export function calculateDuration(
-  requestTimestamp: number,
-  responseTimestamp: number
-): number {
+export function calculateDuration(requestTimestamp: number, responseTimestamp: number): number {
   return responseTimestamp - requestTimestamp;
 }
 

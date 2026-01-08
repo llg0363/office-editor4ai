@@ -7,32 +7,54 @@
  */
 
 import type {
-  BaseRequest,
-  WordEvents,
   ErrorCode,
 } from '@/shared';
 import { ErrorCodes } from '@/shared';
+import type { WordProtocol } from '../types/protocol';
 import type { Logger } from '../types';
 import { BaseHandler } from './base-handler';
 import { getSelectedContent } from '../../word-tools/selectedContent';
 import { replaceSelection } from '../../word-tools/replaceSelection';
-import type { ContentInfo } from '../../word-tools/selectedContent';
+import type { ContentInfo, TextFormatExtended, ProtocolImageData } from '../../word-tools/types';
+import {
+  GetSelectedContentRequestSchema,
+  InsertTextRequestSchema,
+  ReplaceSelectionRequestSchema,
+} from '../schemas/word-schemas';
+import type { ZodError } from 'zod';
 
 /**
  * Handler for word:get:selectedContent event
  */
-export class GetSelectedContentHandler extends BaseHandler<WordEvents.GetSelectedContentRequest> {
+export class GetSelectedContentHandler extends BaseHandler<WordProtocol.GetSelectedContentRequest> {
   constructor(logger?: Logger) {
     super('GetSelectedContent', logger);
   }
 
-  protected async execute(request: WordEvents.GetSelectedContentRequest): Promise<ContentInfo> {
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.GetSelectedContentRequest {
+    try {
+      return GetSelectedContentRequestSchema.parse(request);
+    } catch (error) {
+      // Re-throw as ValidationError for BaseHandler to catch
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.GetSelectedContentRequest): Promise<WordProtocol.ContentInfo> {
     this.log('debug', `Getting selected content (requestId: ${request.requestId})`);
 
     // Call word-tools function
     const result = await getSelectedContent(request.options);
 
-    this.log('debug', `Selected content retrieved: ${result.metadata.characterCount} chars`);
+    this.log('debug', `Selected content retrieved: ${result.metadata?.characterCount || 0} chars`);
 
     return result;
   }
@@ -45,6 +67,11 @@ export class GetSelectedContentHandler extends BaseHandler<WordEvents.GetSelecte
       if (message.includes('selection') && message.includes('empty')) {
         return ErrorCodes.SELECTION_EMPTY;
       }
+
+      // Handle validation errors
+      if (message.includes('validation failed')) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
     }
 
     return ErrorCodes.OFFICE_API_ERROR;
@@ -54,14 +81,29 @@ export class GetSelectedContentHandler extends BaseHandler<WordEvents.GetSelecte
 /**
  * Handler for word:insert:text event
  */
-export class InsertTextHandler extends BaseHandler<WordEvents.InsertTextRequest> {
+export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextRequest> {
   constructor(logger?: Logger) {
     super('InsertText', logger);
   }
 
-  protected async execute(request: WordEvents.InsertTextRequest): Promise<{
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.InsertTextRequest {
+    try {
+      return InsertTextRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.InsertTextRequest): Promise<{
     inserted: boolean;
-    position: number;
   }> {
     const { text, location = 'Cursor', format } = request;
 
@@ -83,7 +125,6 @@ export class InsertTextHandler extends BaseHandler<WordEvents.InsertTextRequest>
     }
 
     let inserted = false;
-    let position = 0;
 
     await Word.run(async (context) => {
       let targetRange: Word.Range;
@@ -121,20 +162,24 @@ export class InsertTextHandler extends BaseHandler<WordEvents.InsertTextRequest>
 
       await context.sync();
 
-      // Get position
-      insertedRange.load('text');
-      await context.sync();
-
       inserted = true;
-      position = insertedRange.text.length;
     });
 
-    this.log('debug', `Text inserted successfully at position ${position}`);
+    this.log('debug', `Text inserted successfully`);
 
-    return { inserted, position };
+    return { inserted };
   }
 
-  protected getErrorCode(_error: unknown): ErrorCode {
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors
+      if (message.includes('validation failed')) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+
     return ErrorCodes.OFFICE_API_ERROR;
   }
 }
@@ -142,12 +187,28 @@ export class InsertTextHandler extends BaseHandler<WordEvents.InsertTextRequest>
 /**
  * Handler for word:replace:selection event
  */
-export class ReplaceSelectionHandler extends BaseHandler<WordEvents.ReplaceSelectionRequest> {
+export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSelectionRequest> {
   constructor(logger?: Logger) {
     super('ReplaceSelection', logger);
   }
 
-  protected async execute(request: WordEvents.ReplaceSelectionRequest): Promise<{
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.ReplaceSelectionRequest {
+    try {
+      return ReplaceSelectionRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join('.'),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.ReplaceSelectionRequest): Promise<{
     replaced: boolean;
     characterCount: number;
   }> {
@@ -156,10 +217,12 @@ export class ReplaceSelectionHandler extends BaseHandler<WordEvents.ReplaceSelec
     this.log('debug', `Replacing selection (requestId: ${request.requestId})`);
 
     // Call word-tools replaceSelection function
+    // 类型转换：WordProtocol.TextFormat 是 TextFormatExtended 的子集，可以安全转换
+    // Type conversion: WordProtocol.TextFormat is a subset of TextFormatExtended, safe to convert
     await replaceSelection({
       text: content.text,
-      images: content.images,
-      format: content.format,
+      images: content.images as ProtocolImageData[] | undefined,
+      format: content.format as TextFormatExtended | undefined,
       replaceSelection: true,
     });
 
@@ -181,6 +244,11 @@ export class ReplaceSelectionHandler extends BaseHandler<WordEvents.ReplaceSelec
 
       if (message.includes('selection') && message.includes('empty')) {
         return ErrorCodes.SELECTION_EMPTY;
+      }
+
+      // Handle validation errors
+      if (message.includes('validation failed')) {
+        return ErrorCodes.VALIDATION_ERROR;
       }
     }
 

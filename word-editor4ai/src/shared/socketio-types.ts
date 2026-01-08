@@ -100,6 +100,14 @@ export type ErrorCodeValue = (typeof ErrorCode)[keyof typeof ErrorCode];
 
 /**
  * Word Namespace Events
+ *
+ * @deprecated 使用 WordProtocol 命名空间替代
+ * @see ../socketio/types/protocol.ts
+ *
+ * 迁移指南：
+ * 1. 将 `import { WordEvents } from '@/shared'` 改为 `import { WordProtocol } from '@/socketio/types/protocol'`
+ * 2. 将 `WordEvents.SomeType` 改为 `WordProtocol.SomeType`
+ * 3. 将 `WordEvents.ImageData` 改为 `WordProtocol.ProtocolImageData`（避免与浏览器全局冲突）
  */
 export namespace WordEvents {
   // ------------------------------------------------------------------------
@@ -156,10 +164,11 @@ export namespace WordEvents {
   /**
    * Response: Insert text
    */
-  export interface InsertTextResponse extends BaseResponse<{
-    inserted: boolean;
-    position: number;
-  }> {}
+  export interface InsertTextResponse
+    extends BaseResponse<{
+      inserted: boolean;
+      position: number;
+    }> {}
 
   /**
    * Request: Replace selection
@@ -172,10 +181,11 @@ export namespace WordEvents {
   /**
    * Response: Replace selection
    */
-  export interface ReplaceSelectionResponse extends BaseResponse<{
-    replaced: boolean;
-    characterCount: number;
-  }> {}
+  export interface ReplaceSelectionResponse
+    extends BaseResponse<{
+      replaced: boolean;
+      characterCount: number;
+    }> {}
 
   /**
    * Request: Replace text (find and replace)
@@ -190,9 +200,10 @@ export namespace WordEvents {
   /**
    * Response: Replace text
    */
-  export interface ReplaceTextResponse extends BaseResponse<{
-    replaceCount: number;
-  }> {}
+  export interface ReplaceTextResponse
+    extends BaseResponse<{
+      replaceCount: number;
+    }> {}
 
   /**
    * Request: Append text
@@ -221,10 +232,11 @@ export namespace WordEvents {
   /**
    * Response: Insert image
    */
-  export interface InsertImageResponse extends BaseResponse<{
-    inserted: boolean;
-    imageId: string;
-  }> {}
+  export interface InsertImageResponse
+    extends BaseResponse<{
+      inserted: boolean;
+      imageId: string;
+    }> {}
 
   /**
    * Request: Insert table
@@ -237,11 +249,12 @@ export namespace WordEvents {
   /**
    * Response: Insert table
    */
-  export interface InsertTableResponse extends BaseResponse<{
-    tableId: string;
-    rowCount: number;
-    columnCount: number;
-  }> {}
+  export interface InsertTableResponse
+    extends BaseResponse<{
+      tableId: string;
+      rowCount: number;
+      columnCount: number;
+    }> {}
 
   /**
    * Request: Insert equation
@@ -255,9 +268,10 @@ export namespace WordEvents {
   /**
    * Response: Insert equation
    */
-  export interface InsertEquationResponse extends BaseResponse<{
-    equationId: string;
-  }> {}
+  export interface InsertEquationResponse
+    extends BaseResponse<{
+      equationId: string;
+    }> {}
 
   // ------------------------------------------------------------------------
   // Advanced Features
@@ -283,10 +297,11 @@ export namespace WordEvents {
   /**
    * Response: Export content
    */
-  export interface ExportContentResponse extends BaseResponse<{
-    content: string;
-    format: string;
-  }> {}
+  export interface ExportContentResponse
+    extends BaseResponse<{
+      content: string;
+      format: string;
+    }> {}
 }
 
 // ============================================================================
@@ -430,10 +445,11 @@ export namespace PptEvents {
   /**
    * Response: Get current slide elements
    */
-  export interface GetCurrentSlideElementsResponse extends BaseResponse<{
-    slideIndex: number;
-    elements: SlideElement[];
-  }> {}
+  export interface GetCurrentSlideElementsResponse
+    extends BaseResponse<{
+      slideIndex: number;
+      elements: SlideElement[];
+    }> {}
 
   /**
    * Request: Get slide elements
@@ -447,10 +463,11 @@ export namespace PptEvents {
   /**
    * Response: Get slide elements
    */
-  export interface GetSlideElementsResponse extends BaseResponse<{
-    slideIndex: number;
-    elements: SlideElement[];
-  }> {}
+  export interface GetSlideElementsResponse
+    extends BaseResponse<{
+      slideIndex: number;
+      elements: SlideElement[];
+    }> {}
 
   /**
    * Request: Get slide screenshot
@@ -464,10 +481,11 @@ export namespace PptEvents {
   /**
    * Response: Get slide screenshot
    */
-  export interface GetSlideScreenshotResponse extends BaseResponse<{
-    base64: string;
-    format: string;
-  }> {}
+  export interface GetSlideScreenshotResponse
+    extends BaseResponse<{
+      base64: string;
+      format: string;
+    }> {}
 
   // ------------------------------------------------------------------------
   // Content Insertion
@@ -485,10 +503,11 @@ export namespace PptEvents {
   /**
    * Response: Insert text
    */
-  export interface InsertTextResponse extends BaseResponse<{
-    elementId: string;
-    slideIndex: number;
-  }> {}
+  export interface InsertTextResponse
+    extends BaseResponse<{
+      elementId: string;
+      slideIndex: number;
+    }> {}
 
   /**
    * Request: Insert image
@@ -502,10 +521,11 @@ export namespace PptEvents {
   /**
    * Response: Insert image
    */
-  export interface InsertImageResponse extends BaseResponse<{
-    imageId: string;
-    slideIndex: number;
-  }> {}
+  export interface InsertImageResponse
+    extends BaseResponse<{
+      imageId: string;
+      slideIndex: number;
+    }> {}
 
   /**
    * Request: Insert table
@@ -536,10 +556,11 @@ export namespace PptEvents {
   /**
    * Response: Insert shape
    */
-  export interface InsertShapeResponse extends BaseResponse<{
-    shapeId: string;
-    slideIndex: number;
-  }> {}
+  export interface InsertShapeResponse
+    extends BaseResponse<{
+      shapeId: string;
+      slideIndex: number;
+    }> {}
 
   // ------------------------------------------------------------------------
   // Slide Management
@@ -698,12 +719,13 @@ export namespace ExcelEvents {
   /**
    * Response: Get selected range
    */
-  export interface GetSelectedRangeResponse extends BaseResponse<{
-    address: string;
-    values: unknown[][];
-    rowCount: number;
-    columnCount: number;
-  }> {}
+  export interface GetSelectedRangeResponse
+    extends BaseResponse<{
+      address: string;
+      values: unknown[][];
+      rowCount: number;
+      columnCount: number;
+    }> {}
 
   /**
    * Request: Set cell value
@@ -718,9 +740,10 @@ export namespace ExcelEvents {
   /**
    * Response: Set cell value
    */
-  export interface SetCellValueResponse extends BaseResponse<{
-    updated: boolean;
-  }> {}
+  export interface SetCellValueResponse
+    extends BaseResponse<{
+      updated: boolean;
+    }> {}
 
   /**
    * Request: Insert table
@@ -733,11 +756,12 @@ export namespace ExcelEvents {
   /**
    * Response: Insert table
    */
-  export interface InsertTableResponse extends BaseResponse<{
-    tableId: string;
-    rowCount: number;
-    columnCount: number;
-  }> {}
+  export interface InsertTableResponse
+    extends BaseResponse<{
+      tableId: string;
+      rowCount: number;
+      columnCount: number;
+    }> {}
 
   /**
    * Request: Get used range
@@ -750,11 +774,12 @@ export namespace ExcelEvents {
   /**
    * Response: Get used range
    */
-  export interface GetUsedRangeResponse extends BaseResponse<{
-    address: string;
-    rowCount: number;
-    columnCount: number;
-  }> {}
+  export interface GetUsedRangeResponse
+    extends BaseResponse<{
+      address: string;
+      rowCount: number;
+      columnCount: number;
+    }> {}
 }
 
 /**
@@ -882,10 +907,10 @@ export interface ConnectionEstablished {
 export type EventToRequest<T extends string> = T extends `word:get:${infer _}`
   ? BaseRequest
   : T extends `word:insert:${infer _}`
-  ? BaseRequest
-  : T extends `word:replace:${infer _}`
-  ? BaseRequest
-  : BaseRequest;
+    ? BaseRequest
+    : T extends `word:replace:${infer _}`
+      ? BaseRequest
+      : BaseRequest;
 
 /**
  * Request handler type

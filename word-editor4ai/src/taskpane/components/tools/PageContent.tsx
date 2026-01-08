@@ -30,6 +30,10 @@ import {
   type PageInfo,
   type AnyContentElement,
   type GetPageContentOptions,
+  type ParagraphElement,
+  type TableElement,
+  type InlinePictureElement,
+  type ContentControlElement,
 } from "../../../word-tools";
 
 /**
@@ -301,20 +305,20 @@ const PageContent: React.FC = () => {
     const metadata: string[] = [];
 
     if (element.type === "Paragraph") {
-      const para = element as any;
+      const para = element as ParagraphElement;
       if (para.style) metadata.push(`样式: ${para.style}`);
       if (para.alignment) metadata.push(`对齐: ${para.alignment}`);
       if (para.isListItem) metadata.push("列表项");
     } else if (element.type === "Table") {
-      const table = element as any;
+      const table = element as TableElement;
       if (table.rowCount) metadata.push(`${table.rowCount} 行`);
       if (table.columnCount) metadata.push(`${table.columnCount} 列`);
-    } else if (element.type === "Image" || element.type === "InlinePicture") {
-      const img = element as any;
+    } else if (element.type === "InlinePicture") {
+      const img = element as InlinePictureElement;
       if (img.width && img.height) metadata.push(`${img.width}×${img.height}`);
       if (img.altText) metadata.push(`描述: ${img.altText}`);
     } else if (element.type === "ContentControl") {
-      const ctrl = element as any;
+      const ctrl = element as ContentControlElement;
       if (ctrl.title) metadata.push(`标题: ${ctrl.title}`);
       if (ctrl.tag) metadata.push(`标签: ${ctrl.tag}`);
       if (ctrl.controlType) metadata.push(`类型: ${ctrl.controlType}`);
@@ -439,9 +443,11 @@ const PageContent: React.FC = () => {
                   <span className={styles.elementId}>#{elementIndex + 1}</span>
                 </div>
 
-                {element.text && (
+                {element.type === "Paragraph" && (element as ParagraphElement).text && (
                   <div className={styles.elementText}>
-                    {element.text.length > 200 ? `${element.text.substring(0, 200)}...` : element.text}
+                    {(element as ParagraphElement).text!.length > 200 
+                      ? `${(element as ParagraphElement).text!.substring(0, 200)}...` 
+                      : (element as ParagraphElement).text}
                   </div>
                 )}
 

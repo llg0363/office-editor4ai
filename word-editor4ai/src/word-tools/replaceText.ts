@@ -9,7 +9,7 @@
 
 /* global Word, console */
 
-import type { TextFormat, RangeLocator } from "./types";
+import type { TextFormatExtended, RangeLocator } from "./types";
 
 /**
  * 查找选项 / Search Options
@@ -55,7 +55,7 @@ export interface ReplaceTextOptions {
   /** 新文本内容 / New text content */
   newText: string;
   /** 文本格式（可选）/ Text format (optional) */
-  format?: TextFormat;
+  format?: TextFormatExtended;
   /** 是否替换所有匹配项（仅 search 模式）/ Replace all matches (search mode only) */
   replaceAll?: boolean;
 }
@@ -75,7 +75,7 @@ export interface ReplaceResult {
 /**
  * 应用文本格式到范围 / Apply text format to range
  */
-function applyTextFormat(range: Word.Range, format: TextFormat): void {
+function applyTextFormat(range: Word.Range, format: TextFormatExtended): void {
   const font = range.font;
 
   if (format.fontName !== undefined) {

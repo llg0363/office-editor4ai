@@ -422,7 +422,6 @@ export async function getPageStats(pageNumber: number): Promise<{
         case "Table":
           tableCount++;
           break;
-        case "Image":
         case "InlinePicture":
           imageCount++;
           break;

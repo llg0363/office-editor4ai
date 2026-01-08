@@ -32,6 +32,10 @@ import {
   type AnyContentElement,
   type GetRangeContentOptions,
   type RangeLocator,
+  type ParagraphElement,
+  type TableElement,
+  type InlinePictureElement,
+  type ContentControlElement,
 } from "../../../word-tools";
 
 /**
@@ -330,32 +334,25 @@ export const RangeContent: React.FC = () => {
   const renderElementDetails = (element: AnyContentElement) => {
     const details: string[] = [];
 
-    if (element.text) {
-      details.push(`文本: ${element.text.substring(0, 100)}${element.text.length > 100 ? "..." : ""}`);
-    }
-
     if (element.type === "Paragraph") {
-      const para = element as any;
+      const para = element as ParagraphElement;
+      if (para.text) {
+        details.push(`文本: ${para.text.substring(0, 100)}${para.text.length > 100 ? "..." : ""}`);
+      }
       if (para.style) details.push(`样式: ${para.style}`);
       if (para.alignment) details.push(`对齐: ${para.alignment}`);
       if (para.isListItem) details.push(`列表项: 是`);
-    }
-
-    if (element.type === "Table") {
-      const table = element as any;
+    } else if (element.type === "Table") {
+      const table = element as TableElement;
       details.push(`行数: ${table.rowCount || 0}`);
       details.push(`列数: ${table.columnCount || 0}`);
-    }
-
-    if (element.type === "Image" || element.type === "InlinePicture") {
-      const img = element as any;
+    } else if (element.type === "InlinePicture") {
+      const img = element as InlinePictureElement;
       if (img.width) details.push(`宽度: ${img.width.toFixed(1)} pt`);
       if (img.height) details.push(`高度: ${img.height.toFixed(1)} pt`);
       if (img.altText) details.push(`替代文本: ${img.altText}`);
-    }
-
-    if (element.type === "ContentControl") {
-      const ctrl = element as any;
+    } else if (element.type === "ContentControl") {
+      const ctrl = element as ContentControlElement;
       if (ctrl.title) details.push(`标题: ${ctrl.title}`);
       if (ctrl.tag) details.push(`标签: ${ctrl.tag}`);
       if (ctrl.controlType) details.push(`类型: ${ctrl.controlType}`);
@@ -557,7 +554,7 @@ export const RangeContent: React.FC = () => {
           <div className={styles.statsGrid}>
             <div className={styles.statItem}>
               <span className={styles.statLabel}>定位方式</span>
-              <span className={styles.statValue}>{contentInfo.metadata.locatorType}</span>
+              <span className={styles.statValue}>{locatorType}</span>
             </div>
             <div className={styles.statItem}>
               <span className={styles.statLabel}>字符数</span>

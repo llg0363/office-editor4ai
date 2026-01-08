@@ -383,7 +383,6 @@ export async function getVisibleContentStats(): Promise<{
           case "Table":
             tableCount++;
             break;
-          case "Image":
           case "InlinePicture":
             imageCount++;
             break;

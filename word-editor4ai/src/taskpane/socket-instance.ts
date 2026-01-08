@@ -16,10 +16,10 @@ import { WordSocketClient } from "../socketio/client";
  * Socket.IO 客户端的简单日志记录器
  */
 export const socketLogger = {
-  debug: (...args: unknown[]) => console.log('[Socket.IO Debug]', ...args),
-  info: (...args: unknown[]) => console.info('[Socket.IO Info]', ...args),
-  warn: (...args: unknown[]) => console.warn('[Socket.IO Warn]', ...args),
-  error: (...args: unknown[]) => console.error('[Socket.IO Error]', ...args),
+  debug: (...args: unknown[]) => console.log("[Socket.IO Debug]", ...args),
+  info: (...args: unknown[]) => console.info("[Socket.IO Info]", ...args),
+  warn: (...args: unknown[]) => console.warn("[Socket.IO Warn]", ...args),
+  error: (...args: unknown[]) => console.error("[Socket.IO Error]", ...args),
 };
 
 /**

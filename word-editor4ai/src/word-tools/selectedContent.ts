@@ -25,8 +25,10 @@ export type { ContentInfo };
 
 /**
  * 获取选中内容的选项 / Get Selected Content Options
+ * 所有属性都是可选的，有默认值
+ * All properties are optional with default values
  */
-export type GetSelectedContentOptions = GetContentOptions;
+export type GetSelectedContentOptions = Partial<GetContentOptions>;
 
 /**
  * 获取当前选中的内容
@@ -327,7 +329,6 @@ export async function getSelectedContent(
           case "Table":
             tableCount++;
             break;
-          case "Image":
           case "InlinePicture":
             imageCount++;
             break;

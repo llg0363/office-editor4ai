@@ -45,9 +45,10 @@ export interface SocketIOConfig {
  * Default configuration for development environment
  */
 export const defaultConfig: SocketIOConfig = {
-  serverUrl: (typeof process !== 'undefined' && process.env.SOCKET_IO_URL) || 'https://127.0.0.1:4443',
-  namespace: '/word',
-  enableLogging: typeof process !== 'undefined' && process.env.NODE_ENV === 'development',
+  serverUrl:
+    (typeof process !== "undefined" && process.env.SOCKET_IO_URL) || "https://127.0.0.1:4443",
+  namespace: "/word",
+  enableLogging: typeof process !== "undefined" && process.env.NODE_ENV === "development",
   connectionTimeout: 10000,
   reconnectionAttempts: 5,
   reconnectionDelay: 1000,
@@ -68,11 +69,9 @@ export const productionConfig: SocketIOConfig = {
 /**
  * Merge user config with defaults
  */
-export function mergeConfig(
-  userConfig?: Partial<SocketIOConfig>
-): SocketIOConfig {
+export function mergeConfig(userConfig?: Partial<SocketIOConfig>): SocketIOConfig {
   const baseConfig =
-    (typeof process !== 'undefined' && process.env.NODE_ENV === 'production')
+    typeof process !== "undefined" && process.env.NODE_ENV === "production"
       ? productionConfig
       : defaultConfig;
 
