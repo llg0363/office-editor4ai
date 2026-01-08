@@ -8,8 +8,6 @@
  * 描述: 文档结构获取工具，用于获取并显示文档大纲结构
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {

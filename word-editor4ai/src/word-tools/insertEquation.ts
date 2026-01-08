@@ -8,8 +8,6 @@
  * 描述: 插入公式工具核心逻辑（支持 LaTeX 格式）
  */
 
-/* global Word, console */
-
 import type { InsertLocation } from "./types";
 
 export type { InsertLocation };

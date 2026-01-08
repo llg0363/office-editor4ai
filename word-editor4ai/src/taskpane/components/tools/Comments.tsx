@@ -8,8 +8,6 @@
  * 描述: 获取批注内容的工具组件
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -278,7 +276,7 @@ const Comments: React.FC = () => {
             <>
               <Label weight="semibold">关联文本:</Label>
               <div className={styles.associatedText}>{comment.associatedText}</div>
-              
+
               {/* 位置信息和元数据 / Location info and metadata */}
               {comment.rangeLocation && (
                 <div className={styles.metadataGrid} style={{ marginTop: "8px" }}>
@@ -286,20 +284,25 @@ const Comments: React.FC = () => {
                     <>
                       <span className={styles.metadataLabel}>位置:</span>
                       <span className={styles.metadataValue}>
-                        字符 {comment.rangeLocation.start} - {comment.rangeLocation.end || comment.rangeLocation.start}
+                        字符 {comment.rangeLocation.start} -{" "}
+                        {comment.rangeLocation.end || comment.rangeLocation.start}
                       </span>
                     </>
                   )}
                   {comment.rangeLocation.paragraphIndex !== undefined && (
                     <>
                       <span className={styles.metadataLabel}>段落:</span>
-                      <span className={styles.metadataValue}>第 {comment.rangeLocation.paragraphIndex + 1} 段</span>
+                      <span className={styles.metadataValue}>
+                        第 {comment.rangeLocation.paragraphIndex + 1} 段
+                      </span>
                     </>
                   )}
                   {comment.rangeLocation.storyType && (
                     <>
                       <span className={styles.metadataLabel}>区域:</span>
-                      <span className={styles.metadataValue}>{comment.rangeLocation.storyType}</span>
+                      <span className={styles.metadataValue}>
+                        {comment.rangeLocation.storyType}
+                      </span>
                     </>
                   )}
                   {comment.rangeLocation.style && (
@@ -317,14 +320,19 @@ const Comments: React.FC = () => {
                   {comment.rangeLocation.textLength !== undefined && (
                     <>
                       <span className={styles.metadataLabel}>文本长度:</span>
-                      <span className={styles.metadataValue}>{comment.rangeLocation.textLength} 字符</span>
+                      <span className={styles.metadataValue}>
+                        {comment.rangeLocation.textLength} 字符
+                      </span>
                     </>
                   )}
                   {comment.rangeLocation.isListItem && (
                     <>
                       <span className={styles.metadataLabel}>列表项:</span>
                       <span className={styles.metadataValue}>
-                        是{comment.rangeLocation.listLevel !== undefined ? ` (级别 ${comment.rangeLocation.listLevel})` : ""}
+                        是
+                        {comment.rangeLocation.listLevel !== undefined
+                          ? ` (级别 ${comment.rangeLocation.listLevel})`
+                          : ""}
                       </span>
                     </>
                   )}
@@ -333,11 +341,15 @@ const Comments: React.FC = () => {
                       <span className={styles.metadataLabel}>字体:</span>
                       <span className={styles.metadataValue}>
                         {comment.rangeLocation.font}
-                        {comment.rangeLocation.fontSize ? ` (${comment.rangeLocation.fontSize}pt)` : ""}
+                        {comment.rangeLocation.fontSize
+                          ? ` (${comment.rangeLocation.fontSize}pt)`
+                          : ""}
                       </span>
                     </>
                   )}
-                  {(comment.rangeLocation.isBold || comment.rangeLocation.isItalic || comment.rangeLocation.isUnderlined) && (
+                  {(comment.rangeLocation.isBold ||
+                    comment.rangeLocation.isItalic ||
+                    comment.rangeLocation.isUnderlined) && (
                     <>
                       <span className={styles.metadataLabel}>格式:</span>
                       <span className={styles.metadataValue}>
@@ -351,12 +363,15 @@ const Comments: React.FC = () => {
                       </span>
                     </>
                   )}
-                  {comment.rangeLocation.highlightColor && comment.rangeLocation.highlightColor !== "None" && (
-                    <>
-                      <span className={styles.metadataLabel}>高亮:</span>
-                      <span className={styles.metadataValue}>{comment.rangeLocation.highlightColor}</span>
-                    </>
-                  )}
+                  {comment.rangeLocation.highlightColor &&
+                    comment.rangeLocation.highlightColor !== "None" && (
+                      <>
+                        <span className={styles.metadataLabel}>高亮:</span>
+                        <span className={styles.metadataValue}>
+                          {comment.rangeLocation.highlightColor}
+                        </span>
+                      </>
+                    )}
                 </div>
               )}
             </>

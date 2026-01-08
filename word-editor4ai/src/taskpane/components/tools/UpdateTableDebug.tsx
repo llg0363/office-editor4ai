@@ -100,10 +100,10 @@ export const UpdateTableDebug: React.FC = () => {
   // 更新表格选项 / Update table options
   const [updateTableIndex, setUpdateTableIndex] = useState<string>("0");
   const [updateData, setUpdateData] = useState<string>("");
-  const [alignment, setAlignment] = useState<TableAlignment>("Left");
-  const [styleType, setStyleType] = useState<TableStyleType>(Word.BuiltInStyleName.tableGrid);
-  const [firstRow, setFirstRow] = useState(true);
-  const [bandedRows, setBandedRows] = useState(false);
+  const [alignment, _setAlignment] = useState<TableAlignment>("Left");
+  const [styleType, _setStyleType] = useState<TableStyleType>(Word.BuiltInStyleName.tableGrid);
+  const [firstRow, _setFirstRow] = useState(true);
+  const [bandedRows, _setBandedRows] = useState(false);
 
   // 更新单元格选项 / Update cell options
   const [cellTableIndex, setCellTableIndex] = useState<string>("0");
@@ -231,11 +231,7 @@ export const UpdateTableDebug: React.FC = () => {
     try {
       // 如果索引为空，传递 undefined 以使用选中的表格 / If index is empty, pass undefined to use selected table
       const index = rowColTableIndex.trim() === "" ? undefined : parseInt(rowColTableIndex);
-      const addResult = await addTableRows(
-        index,
-        parseInt(rowColCount),
-        "End"
-      );
+      const addResult = await addTableRows(index, parseInt(rowColCount), "End");
 
       if (addResult.success) {
         setResult({
@@ -266,11 +262,7 @@ export const UpdateTableDebug: React.FC = () => {
     try {
       // 如果索引为空，传递 undefined 以使用选中的表格 / If index is empty, pass undefined to use selected table
       const index = rowColTableIndex.trim() === "" ? undefined : parseInt(rowColTableIndex);
-      const addResult = await addTableColumns(
-        index,
-        parseInt(rowColCount),
-        "End"
-      );
+      const addResult = await addTableColumns(index, parseInt(rowColCount), "End");
 
       if (addResult.success) {
         setResult({

@@ -14,10 +14,41 @@ import officeAddins from "eslint-plugin-office-addins";
 export default tseslint.config(
   {
     files: ["src/**/*.{ts,tsx}"],
+    languageOptions: {
+      globals: {
+        // Browser globals
+        console: "readonly",
+        document: "readonly",
+        window: "readonly",
+        navigator: "readonly",
+        setTimeout: "readonly",
+        setInterval: "readonly",
+        clearTimeout: "readonly",
+        clearInterval: "readonly",
+        alert: "readonly",
+        Blob: "readonly",
+        URL: "readonly",
+        FileReader: "readonly",
+        HTMLElement: "readonly",
+        HTMLInputElement: "readonly",
+        HTMLTextAreaElement: "readonly",
+        Image: "readonly",
+        File: "readonly",
+        NodeJS: "readonly",
+        JSX: "readonly",
+        // Office API globals
+        Office: "readonly",
+        Word: "readonly",
+        Excel: "readonly",
+        PowerPoint: "readonly",
+        // Node.js globals (for polyfill/modern)
+        process: "readonly",
+      },
+    },
   },
   ...tseslint.configs.recommended,
-  ...(Array.isArray(officeAddins.configs.react) 
-    ? officeAddins.configs.react 
+  ...(Array.isArray(officeAddins.configs.react)
+    ? officeAddins.configs.react
     : [officeAddins.configs.react]
   ),
   {

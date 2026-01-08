@@ -97,7 +97,7 @@ export const InsertImageDebug: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [imageBase64, setImageBase64] = useState<string>("");
   const [imageFile, setImageFile] = useState<File | null>(null);
-  
+
   // 基本选项 / Basic options
   const [width, setWidth] = useState<string>("300");
   const [height, setHeight] = useState<string>("200");
@@ -107,14 +107,14 @@ export const InsertImageDebug: React.FC = () => {
   const [layoutType, setLayoutType] = useState<ImageLayoutType>("inline");
   const [keepAspectRatio, setKeepAspectRatio] = useState(true);
   const [hyperlink, setHyperlink] = useState<string>("");
-  
+
   // 浮动图片选项 / Floating image options
   const [wrapType, setWrapType] = useState<WrapType>("Square");
   const [leftPosition, setLeftPosition] = useState<string>("0");
   const [topPosition, setTopPosition] = useState<string>("0");
   const [lockAnchor, setLockAnchor] = useState(false);
   const [allowOverlap, setAllowOverlap] = useState(false);
-  
+
   const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -126,7 +126,7 @@ export const InsertImageDebug: React.FC = () => {
     reader.onload = (e) => {
       const base64 = e.target?.result as string;
       setImageBase64(base64);
-      
+
       // 自动获取图片尺寸 / Auto get image dimensions
       const img = new Image();
       img.onload = () => {
@@ -181,8 +181,8 @@ export const InsertImageDebug: React.FC = () => {
       if (insertResult.success) {
         setResult({
           success: true,
-          message: insertResult.imageId 
-            ? `图片插入成功！标识符: ${insertResult.imageId}` 
+          message: insertResult.imageId
+            ? `图片插入成功！标识符: ${insertResult.imageId}`
             : "图片插入成功！",
         });
       } else {
@@ -233,11 +233,7 @@ export const InsertImageDebug: React.FC = () => {
           {imageBase64 && (
             <>
               <img src={imageBase64} alt="预览" className={styles.imagePreview} />
-              <Button
-                icon={<Delete24Regular />}
-                appearance="subtle"
-                onClick={clearImage}
-              >
+              <Button icon={<Delete24Regular />} appearance="subtle" onClick={clearImage}>
                 清除图片
               </Button>
             </>
@@ -380,13 +376,15 @@ export const InsertImageDebug: React.FC = () => {
               onChange={(_, data) => setAllowOverlap(data.checked)}
             />
 
-            <div style={{ 
-              padding: "8px", 
-              backgroundColor: tokens.colorPaletteYellowBackground1,
-              borderRadius: tokens.borderRadiusSmall,
-              fontSize: "12px",
-              marginTop: "8px"
-            }}>
+            <div
+              style={{
+                padding: "8px",
+                backgroundColor: tokens.colorPaletteYellowBackground1,
+                borderRadius: tokens.borderRadiusSmall,
+                fontSize: "12px",
+                marginTop: "8px",
+              }}
+            >
               注意：Word JavaScript API 对浮动图片的支持有限，某些选项可能无法完全生效。
             </div>
           </div>

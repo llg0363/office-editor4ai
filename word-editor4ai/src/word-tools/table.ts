@@ -7,8 +7,6 @@
  * 描述: 表格工具核心逻辑（插入、修改、查询、删除表格）
  */
 
-/* global Word, console */
-
 import type { InsertLocation } from "./types";
 
 // 重新导出以保持向后兼容性 / Re-export for backward compatibility

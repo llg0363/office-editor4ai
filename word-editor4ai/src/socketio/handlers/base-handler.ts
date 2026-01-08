@@ -7,18 +7,15 @@
  * @module socketio/handlers/base-handler
  */
 
-import type { WordProtocol } from '../types/protocol';
-import {
-  createSuccessResponse,
-  createErrorResponse,
-} from '@/shared';
-import type { ErrorCode } from '@/shared';
+import type { WordProtocol } from "../types/protocol";
+import { createSuccessResponse, createErrorResponse } from "@/shared";
+import type { ErrorCode } from "@/shared";
 
 // Type aliases for backward compatibility
 type BaseRequest = WordProtocol.BaseRequest;
 type BaseResponse = WordProtocol.BaseResponse;
-import type { Logger } from '../types';
-import { ValidationError } from '../utils/validators';
+import type { Logger } from "../types";
+import { ValidationError } from "../utils/validators";
 
 /**
  * Abstract base class for event handlers
@@ -38,14 +35,11 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
    * @param request - Request to handle
    * @param callback - Callback to send response
    */
-  async handle(
-    request: TRequest,
-    callback: (response: BaseResponse) => void
-  ): Promise<void> {
+  async handle(request: TRequest, callback: (response: BaseResponse) => void): Promise<void> {
     const startTime = Date.now();
 
     try {
-      this.log('debug', `Handling request: ${request.requestId}`);
+      this.log("debug", `Handling request: ${request.requestId}`);
 
       // Validate request
       this.validateRequest(request);
@@ -57,7 +51,7 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
       const response = createSuccessResponse(request.requestId, data);
       response.duration = Date.now() - startTime;
 
-      this.log('debug', `Request succeeded: ${request.requestId} (${response.duration}ms)`);
+      this.log("debug", `Request succeeded: ${request.requestId} (${response.duration}ms)`);
       callback(response);
     } catch (error) {
       // Create error response
@@ -69,7 +63,7 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
       );
       response.duration = Date.now() - startTime;
 
-      this.log('error', `Request failed: ${request.requestId}`, error);
+      this.log("error", `Request failed: ${request.requestId}`, error);
       callback(response);
     }
   }
@@ -91,10 +85,10 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
   protected validateRequest(request: TRequest): void {
     // Default validation (can be overridden)
     if (!request.requestId) {
-      throw new ValidationError('Missing requestId');
+      throw new ValidationError("Missing requestId");
     }
     if (!request.documentUri) {
-      throw new ValidationError('Missing documentUri');
+      throw new ValidationError("Missing documentUri");
     }
   }
 
@@ -106,7 +100,7 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
    */
   protected getErrorCode(_error: unknown): ErrorCode {
     // Default error code (can be overridden)
-    return '3000' as ErrorCode; // OFFICE_API_ERROR
+    return "3000" as ErrorCode; // OFFICE_API_ERROR
   }
 
   /**
@@ -117,7 +111,7 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
    * @param args - Additional arguments
    */
   protected log(
-    level: 'debug' | 'info' | 'warn' | 'error',
+    level: "debug" | "info" | "warn" | "error",
     message: string,
     ...args: unknown[]
   ): void {

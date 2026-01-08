@@ -7,8 +7,6 @@
  * 描述: Word 工具集公共类型定义
  */
 
-/* global Word */
-
 // ============================================================================
 // 从 Zod schemas 推断的类型（通过 protocol.ts 重导出）
 // Types inferred from Zod schemas (re-exported via protocol.ts)

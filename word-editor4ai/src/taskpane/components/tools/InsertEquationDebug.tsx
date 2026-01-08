@@ -228,10 +228,19 @@ export const InsertEquationDebug: React.FC = () => {
       <div className={styles.infoBox}>
         <strong>支持的 LaTeX 语法：</strong>
         <ul style={{ margin: "8px 0", paddingLeft: "20px" }}>
-          <li>上标: x^2 或 x^{"{"}2{"}"}</li>
-          <li>下标: x_i 或 x_{"{"}i{"}"}</li>
-          <li>分数: \frac{"{"}a{"}"}{"{"}b{"}"}</li>
-          <li>根号: \sqrt{"{"}x{"}"}</li>
+          <li>
+            上标: x^2 或 x^{"{"}2{"}"}
+          </li>
+          <li>
+            下标: x_i 或 x_{"{"}i{"}"}
+          </li>
+          <li>
+            分数: \frac{"{"}a{"}"}
+            {"{"}b{"}"}
+          </li>
+          <li>
+            根号: \sqrt{"{"}x{"}"}
+          </li>
           <li>简单公式会被转换为 Word 原生数学公式（OMML 格式）</li>
           <li>复杂公式可能需要使用 Word 内置的公式编辑器</li>
         </ul>
@@ -247,7 +256,9 @@ export const InsertEquationDebug: React.FC = () => {
       </div>
 
       {result && (
-        <div className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}>
+        <div
+          className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}
+        >
           {result.message}
         </div>
       )}

@@ -6,6 +6,6 @@
  * @module socketio/handlers
  */
 
-export { BaseHandler } from './base-handler';
-export { HandlerRegistry } from './handler-registry';
-export { WordHandlers } from './word-handlers';
+export { BaseHandler } from "./base-handler";
+export { HandlerRegistry } from "./handler-registry";
+export { WordHandlers } from "./word-handlers";

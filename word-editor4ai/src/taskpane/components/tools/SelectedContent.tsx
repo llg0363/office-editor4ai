@@ -8,8 +8,6 @@
  * 描述: 获取选中内容的工具组件
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -306,9 +304,7 @@ const SelectedContent: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <div className={styles.infoMessage}>
-        💡 请先在文档中选中要获取的内容，然后点击下方按钮
-      </div>
+      <div className={styles.infoMessage}>💡 请先在文档中选中要获取的内容，然后点击下方按钮</div>
 
       <div className={styles.optionsContainer}>
         <Label weight="semibold">获取选项</Label>
@@ -333,7 +329,10 @@ const SelectedContent: React.FC = () => {
         </div>
         <div className={styles.optionRow}>
           <Label>详细元数据</Label>
-          <Switch checked={detailedMetadata} onChange={(_e, data) => setDetailedMetadata(data.checked)} />
+          <Switch
+            checked={detailedMetadata}
+            onChange={(_e, data) => setDetailedMetadata(data.checked)}
+          />
         </div>
       </div>
 
@@ -379,9 +378,7 @@ const SelectedContent: React.FC = () => {
           {/* 选中文本预览 / Selected text preview */}
           {includeText && contentInfo.text && (
             <Card className={styles.contentCard}>
-              <CardHeader
-                header={<div className={styles.contentHeader}>📄 选中文本预览</div>}
-              />
+              <CardHeader header={<div className={styles.contentHeader}>📄 选中文本预览</div>} />
               <Divider />
               <div className={styles.textPreview}>{contentInfo.text}</div>
             </Card>
@@ -411,8 +408,8 @@ const SelectedContent: React.FC = () => {
 
                     {element.type === "Paragraph" && (element as ParagraphElement).text && (
                       <div className={styles.elementText}>
-                        {(element as ParagraphElement).text!.length > 200 
-                          ? `${(element as ParagraphElement).text!.substring(0, 200)}...` 
+                        {(element as ParagraphElement).text!.length > 200
+                          ? `${(element as ParagraphElement).text!.substring(0, 200)}...`
                           : (element as ParagraphElement).text}
                       </div>
                     )}

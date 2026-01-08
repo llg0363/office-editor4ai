@@ -67,9 +67,9 @@ const App: React.FC = () => {
 
   return (
     <div className={styles.root}>
-      <Sidebar 
-        currentPage={currentPage} 
-        currentTool={currentTool} 
+      <Sidebar
+        currentPage={currentPage}
+        currentTool={currentTool}
         isCollapsed={isSidebarCollapsed}
         onNavigate={handleNavigate}
         onToggleCollapse={handleToggleSidebar}

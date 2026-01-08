@@ -7,8 +7,6 @@
  * 描述: Word 文档内容导出工具 - 支持导出 OOXML、HTML、PDF 等格式
  */
 
-/* global Word, console, Blob */
-
 /**
  * 导出范围类型 / Export Scope Type
  */

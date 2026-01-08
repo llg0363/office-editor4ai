@@ -14,10 +14,9 @@ import type {
   ConnectionStatus,
   RequestHandler,
   Logger,
-  HandlerRegistration,
   StatusChangeListener,
 } from "./types";
-import { mergeConfig, type SocketIOConfig as SocketIOConfigType } from "./config";
+import { mergeConfig } from "./config";
 import { HandlerRegistry } from "./handlers";
 import { WordHandlers } from "./handlers";
 import { generateClientId } from "./utils";

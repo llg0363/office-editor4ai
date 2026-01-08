@@ -7,8 +7,6 @@
  * 描述: 替换选中内容（文本和图片）的工具核心逻辑，与 Word API 交互
  */
 
-/* global Word, console */
-
 import type { ReplaceSelectionOptions, TextFormatExtended, ProtocolImageData } from "./types";
 
 // 重新导出类型供外部使用 / Re-export types for external use

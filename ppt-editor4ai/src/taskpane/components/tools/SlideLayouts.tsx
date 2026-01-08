@@ -8,7 +8,7 @@
  * 描述: 幻灯片布局模板工具，用于获取并显示可用的布局模板列表
  */
 
-/* global console, navigator, setTimeout */
+/* global console, navigator, setTimeout, clearTimeout, NodeJS */
 
 import * as React from "react";
 import { useState, useEffect, useRef } from "react";

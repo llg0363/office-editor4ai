@@ -218,7 +218,11 @@ export const AppendTextDebug: React.FC<AppendTextDebugProps> = ({ appendText, ap
         <div className={styles.formatContainer}>
           <div className={styles.formRow}>
             <Label htmlFor="font-name-input">字体名称:</Label>
-            <Input id="font-name-input" value={fontName} onChange={(e) => setFontName(e.target.value)} />
+            <Input
+              id="font-name-input"
+              value={fontName}
+              onChange={(e) => setFontName(e.target.value)}
+            />
           </div>
 
           <div className={styles.formRow}>

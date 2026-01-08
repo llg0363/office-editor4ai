@@ -24,11 +24,7 @@ import {
   Textarea,
 } from "@fluentui/react-components";
 import { Textbox24Regular } from "@fluentui/react-icons";
-import {
-  insertTextBox,
-  type TextBoxOptions,
-  type InsertLocation,
-} from "../../../word-tools";
+import { insertTextBox, type TextBoxOptions, type InsertLocation } from "../../../word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -226,11 +222,7 @@ export const InsertTextBoxDebug: React.FC = () => {
           </div>
 
           <Field label="文本框名称（可选）">
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="MyTextBox"
-            />
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="MyTextBox" />
           </Field>
 
           <Switch
@@ -239,11 +231,7 @@ export const InsertTextBoxDebug: React.FC = () => {
             onChange={(_, data) => setLockAspectRatio(data.checked)}
           />
 
-          <Switch
-            label="可见"
-            checked={visible}
-            onChange={(_, data) => setVisible(data.checked)}
-          />
+          <Switch label="可见" checked={visible} onChange={(_, data) => setVisible(data.checked)} />
         </div>
       </div>
 
@@ -390,7 +378,9 @@ export const InsertTextBoxDebug: React.FC = () => {
 
       {/* 结果显示 / Result display */}
       {result && (
-        <div className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}>
+        <div
+          className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}
+        >
           {result.message}
         </div>
       )}

@@ -7,10 +7,10 @@
  * @module taskpane/SocketContext
  */
 
-import { createContext, useContext, ReactNode, useEffect, useState, useRef } from 'react';
-import type { WordSocketClient } from '../socketio/client';
-import type { ConnectionState } from '../socketio/types';
-import { getSocketClient } from './socket-instance';
+import React, { createContext, useContext, ReactNode, useEffect, useState, useRef } from "react";
+import type { WordSocketClient } from "../socketio/client";
+import type { ConnectionState } from "../socketio/types";
+import { getSocketClient } from "./socket-instance";
 
 /**
  * Socket Context Type
@@ -24,7 +24,7 @@ interface SocketContextType {
  * Default connection state (disconnected)
  */
 const defaultConnectionState: ConnectionState = {
-  status: 'disconnected',
+  status: "disconnected",
 };
 
 /**
@@ -73,7 +73,7 @@ export function SocketProvider({ children }: SocketProviderProps): JSX.Element {
 
       // If we have a client and haven't subscribed yet, subscribe now
       if (client && client !== socketClient) {
-        console.log('[SocketContext] Subscribing to client status changes');
+        console.log("[SocketContext] Subscribing to client status changes");
 
         // Cleanup previous subscription if exists
         if (unsubscribeRef.current) {
@@ -82,7 +82,7 @@ export function SocketProvider({ children }: SocketProviderProps): JSX.Element {
 
         // Subscribe to status changes (event-driven)
         const unsubscribe = client.onStatusChange((state) => {
-          console.log('[SocketContext] Connection state changed:', state);
+          console.log("[SocketContext] Connection state changed:", state);
           setConnectionState(state);
         });
 
@@ -139,7 +139,7 @@ export function useSocketClient(): SocketContextType {
   const context = useContext(SocketContext);
 
   // Optional: Add warning if used outside provider
-  if (process.env.NODE_ENV === 'development') {
+  if (process.env.NODE_ENV === "development") {
     // In development, we allow accessing context outside provider
     // Components should handle null socketClient gracefully
   }

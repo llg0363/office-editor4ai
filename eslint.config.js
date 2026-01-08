@@ -52,7 +52,38 @@ module.exports = [
 
   // 针对 src 的文件匹配与示例规则 | Files matcher and sample rules for src
   {
-    files: ["src/**/*.{ts,tsx,js}", "*.ts", "*.js"],
+    files: ["**/src/**/*.{ts,tsx,js}", "*.ts", "*.js"],
+    languageOptions: {
+      globals: {
+        // Browser globals
+        console: "readonly",
+        document: "readonly",
+        window: "readonly",
+        navigator: "readonly",
+        setTimeout: "readonly",
+        setInterval: "readonly",
+        clearTimeout: "readonly",
+        clearInterval: "readonly",
+        alert: "readonly",
+        Blob: "readonly",
+        URL: "readonly",
+        FileReader: "readonly",
+        HTMLElement: "readonly",
+        HTMLInputElement: "readonly",
+        HTMLTextAreaElement: "readonly",
+        Image: "readonly",
+        File: "readonly",
+        NodeJS: "readonly",
+        JSX: "readonly",
+        // Office API globals
+        Office: "readonly",
+        Word: "readonly",
+        Excel: "readonly",
+        PowerPoint: "readonly",
+        // Node.js globals (for polyfill/modern)
+        process: "readonly",
+      },
+    },
     rules: {
       // 允许下划线开头的未使用变量 / Allow unused variables starting with underscore
       "@typescript-eslint/no-unused-vars": [
@@ -62,8 +93,38 @@ module.exports = [
           "varsIgnorePattern": "^_"
         }
       ],
+      // 禁用 any 相关规则 / Disable any related rules
+      "@typescript-eslint/no-explicit-any": "error",
+      "@typescript-eslint/no-unsafe-argument": "error",
+      "@typescript-eslint/no-unsafe-assignment": "error",
+      "@typescript-eslint/no-unsafe-call": "error",
+      "@typescript-eslint/no-unsafe-member-access": "error",
+      "@typescript-eslint/no-unsafe-return": "error",
+      // 严格类型检查 / Strict type checking
+      "@typescript-eslint/explicit-function-return-type": "error",
+      "@typescript-eslint/explicit-module-boundary-types": "error",
+      "@typescript-eslint/no-inferrable-types": "off",
+      "@typescript-eslint/typedef": ["error", {
+        "arrayDestructuring": false,
+        "arrowParameter": true,
+        "memberVariableDeclaration": true,
+        "objectDestructuring": false,
+        "parameter": true,
+        "propertyDeclaration": true,
+        "variableDeclaration": false,
+        "variableDeclarationIgnoreFunction": true
+      }],
       // 可在此加入项目级规则 | Put project-level rules here
       // "no-console": "warn",
+    },
+  },
+
+  // 特定文件的规则覆盖 | File-specific rule overrides
+  {
+    files: ["**/src/shared/socketio-types.ts"],
+    rules: {
+      // 允许 namespace 用于类型组织（已标记为 deprecated，保留向后兼容）
+      "@typescript-eslint/no-namespace": "off",
     },
   },
 ];

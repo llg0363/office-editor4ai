@@ -7,11 +7,10 @@
  * 描述: 可见内容获取工具的使用示例
  */
 
-import {
-  getVisibleContent,
-  getVisibleText,
-  getVisibleContentStats,
-} from "../visibleContent";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+
+import { getVisibleContent, getVisibleText, getVisibleContentStats } from "../visibleContent";
 import type { PageInfo, AnyContentElement, ParagraphElement } from "../types";
 
 /**

@@ -686,7 +686,9 @@ export const InsertTableDebug: React.FC = () => {
                   <Dropdown
                     value={insertLocation}
                     selectedOptions={[insertLocation]}
-                    onOptionSelect={(_, data) => setInsertLocation(data.optionValue as InsertLocation)}
+                    onOptionSelect={(_, data) =>
+                      setInsertLocation(data.optionValue as InsertLocation)
+                    }
                   >
                     <Option value="Start">文档开头</Option>
                     <Option value="End">文档末尾</Option>
@@ -920,7 +922,9 @@ export const InsertTableDebug: React.FC = () => {
                   <Dropdown
                     value={cellAlignment}
                     selectedOptions={[cellAlignment]}
-                    onOptionSelect={(_, data) => setCellAlignment(data.optionValue as CellAlignment)}
+                    onOptionSelect={(_, data) =>
+                      setCellAlignment(data.optionValue as CellAlignment)
+                    }
                   >
                     <Option value="Left">左对齐</Option>
                     <Option value="Centered">居中</Option>
@@ -1130,9 +1134,7 @@ export const InsertTableDebug: React.FC = () => {
 
               {tableInfo && (
                 <Card className={styles.tableCard}>
-                  <CardHeader
-                    header={<Text weight="semibold">表格信息</Text>}
-                  />
+                  <CardHeader header={<Text weight="semibold">表格信息</Text>} />
                   <div className={styles.tableDataContainer}>
                     <Text>索引: {tableInfo.index}</Text>
                     <br />
@@ -1176,11 +1178,11 @@ export const InsertTableDebug: React.FC = () => {
                 <div style={{ marginTop: "12px" }}>
                   {allTablesInfo.map((info) => (
                     <Card key={info.index} className={styles.tableCard}>
-                      <CardHeader
-                        header={<Text weight="semibold">表格 {info.index}</Text>}
-                      />
+                      <CardHeader header={<Text weight="semibold">表格 {info.index}</Text>} />
                       <div className={styles.tableDataContainer}>
-                        <Text>行数: {info.rowCount} | 列数: {info.columnCount}</Text>
+                        <Text>
+                          行数: {info.rowCount} | 列数: {info.columnCount}
+                        </Text>
                         <br />
                         <Text>样式: {info.style}</Text>
                       </div>

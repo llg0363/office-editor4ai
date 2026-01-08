@@ -9,7 +9,7 @@
  */
 
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Image,
   tokens,
@@ -141,46 +141,50 @@ const useStyles = makeStyles({
 const HomePage: React.FC = () => {
   const styles = useStyles();
   const { socketClient, connectionState } = useSocketClient();
-  const [selectedText, setSelectedText] = useState<string>('');
+  const [selectedText, setSelectedText] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
   const loadingRef = React.useRef<boolean>(false);
 
   // Test get selected content
   const handleTestGetSelectedContent = async () => {
-    if (!socketClient || connectionState.status !== 'connected') {
-      alert('Not connected to workspace');
+    if (!socketClient || connectionState.status !== "connected") {
+      alert("Not connected to workspace");
       return;
     }
 
     setLoading(true);
     loadingRef.current = true;
-    setSelectedText('');
+    setSelectedText("");
 
     try {
       // Manual test: send request and listen for response
       const requestId = `test-${Date.now()}`;
       const documentUri = socketClient.getDocumentUri();
 
-      console.log('[Test] Sending request with requestId:', requestId);
+      console.log("[Test] Sending request with requestId:", requestId);
 
       // Listen for response
       if (socketClient.socket) {
         socketClient.socket.once(`word:get:selectedContent:response`, (data: unknown) => {
-          console.log('[Test] Response received:', data);
+          console.log("[Test] Response received:", data);
 
           // Type guard for response
-          if (typeof data === 'object' && data !== null) {
-            const response = data as { success?: boolean; content?: { text?: string }; error?: string };
+          if (typeof data === "object" && data !== null) {
+            const response = data as {
+              success?: boolean;
+              content?: { text?: string };
+              error?: string;
+            };
 
             if (response.success && response.content?.text) {
               setSelectedText(response.content.text);
             } else if (response.error) {
               setSelectedText(`Error: ${response.error}`);
             } else {
-              setSelectedText('No text selected');
+              setSelectedText("No text selected");
             }
           } else {
-            setSelectedText('Invalid response format');
+            setSelectedText("Invalid response format");
           }
 
           loadingRef.current = false;
@@ -188,7 +192,7 @@ const HomePage: React.FC = () => {
         });
 
         // Send request
-        socketClient.socket.emit('word:get:selectedContent', {
+        socketClient.socket.emit("word:get:selectedContent", {
           requestId,
           documentUri,
         });
@@ -198,19 +202,19 @@ const HomePage: React.FC = () => {
           if (loadingRef.current) {
             loadingRef.current = false;
             setLoading(false);
-            setSelectedText('Timeout: No response received');
+            setSelectedText("Timeout: No response received");
           }
         }, 10000);
       }
     } catch (error) {
-      console.error('[Test] Error:', error);
+      console.error("[Test] Error:", error);
       setSelectedText(`Error: ${error}`);
       setLoading(false);
       loadingRef.current = false;
     }
   };
 
-  const isConnected = connectionState.status === 'connected';
+  const isConnected = connectionState.status === "connected";
 
   return (
     <div className={styles.container}>
@@ -232,10 +236,11 @@ const HomePage: React.FC = () => {
             {isConnected ? <Checkmark24Regular /> : <Dismiss24Regular />}
           </i>
           <Text className={styles.statusText}>
-            Socket.IO: {isConnected ? 'Connected' : 'Disconnected'}
-            {connectionState.status === 'connecting' && ' (Connecting...)'}
-            {connectionState.status === 'reconnecting' && ` (Reconnecting... ${connectionState.reconnectAttempts || 0})`}
-            {connectionState.status === 'failed' && ' (Connection Failed)'}
+            Socket.IO: {isConnected ? "Connected" : "Disconnected"}
+            {connectionState.status === "connecting" && " (Connecting...)"}
+            {connectionState.status === "reconnecting" &&
+              ` (Reconnecting... ${connectionState.reconnectAttempts || 0})`}
+            {connectionState.status === "failed" && " (Connection Failed)"}
           </Text>
         </div>
 
@@ -248,7 +253,7 @@ const HomePage: React.FC = () => {
             onClick={handleTestGetSelectedContent}
             disabled={loading || !isConnected}
           >
-            {loading ? 'Testing...' : 'Test Get Selected Content'}
+            {loading ? "Testing..." : "Test Get Selected Content"}
           </Button>
 
           {selectedText && (
@@ -266,8 +271,10 @@ const HomePage: React.FC = () => {
 
         {/* Original welcome content */}
         <p className={styles.description}>
-          欢迎使用 Word Editor for AI！<br />
-          这是一个专为 AI Agent 设计的 Word 编辑工具包，提供强大的文档编辑能力。<br />
+          欢迎使用 Word Editor for AI！
+          <br />
+          这是一个专为 AI Agent 设计的 Word 编辑工具包，提供强大的文档编辑能力。
+          <br />
         </p>
 
         <ul className={styles.featureList}>
@@ -275,25 +282,19 @@ const HomePage: React.FC = () => {
             <i className={styles.icon}>
               <Ribbon24Regular />
             </i>
-            <span className={styles.featureText}>
-              与 Office 深度集成，实现更多功能
-            </span>
+            <span className={styles.featureText}>与 Office 深度集成，实现更多功能</span>
           </li>
           <li className={styles.featureItem}>
             <i className={styles.icon}>
               <LockOpen24Regular />
             </i>
-            <span className={styles.featureText}>
-              解锁强大的编辑功能
-            </span>
+            <span className={styles.featureText}>解锁强大的编辑功能</span>
           </li>
           <li className={styles.featureItem}>
             <i className={styles.icon}>
               <DesignIdeas24Regular />
             </i>
-            <span className={styles.featureText}>
-              像专业人士一样创建和可视化
-            </span>
+            <span className={styles.featureText}>像专业人士一样创建和可视化</span>
           </li>
         </ul>
       </div>

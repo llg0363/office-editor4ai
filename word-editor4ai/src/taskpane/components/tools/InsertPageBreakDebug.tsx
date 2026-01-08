@@ -12,7 +12,6 @@ import * as React from "react";
 import { useState } from "react";
 import {
   Button,
-  Label,
   makeStyles,
   Spinner,
   Dropdown,
@@ -137,7 +136,7 @@ export const InsertPageBreakDebug: React.FC = () => {
 
       {/* 描述 / Description */}
       <div className={styles.description}>
-        分页符用于强制在指定位置开始新的一页。选择插入位置后点击"插入分页符"按钮即可。
+        分页符用于强制在指定位置开始新的一页。选择插入位置后点击&ldquo;插入分页符&rdquo;按钮即可。
       </div>
 
       {/* 插入位置选择 / Insert location selection */}
@@ -168,8 +167,8 @@ export const InsertPageBreakDebug: React.FC = () => {
         <strong>使用提示：</strong>
         <ul style={{ margin: "8px 0", paddingLeft: "20px" }}>
           <li>分页符会在指定位置强制开始新页面</li>
-          <li>选择"选中内容之前/之后"时，请先在文档中选中内容</li>
-          <li>选择"替换选中内容"会删除选中内容并插入分页符</li>
+          <li>选择&ldquo;选中内容之前/之后&rdquo;时，请先在文档中选中内容</li>
+          <li>选择&ldquo;替换选中内容&rdquo;会删除选中内容并插入分页符</li>
         </ul>
       </div>
 
@@ -185,7 +184,9 @@ export const InsertPageBreakDebug: React.FC = () => {
 
       {/* 结果显示 / Result display */}
       {result && (
-        <div className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}>
+        <div
+          className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}
+        >
           {result.message}
         </div>
       )}

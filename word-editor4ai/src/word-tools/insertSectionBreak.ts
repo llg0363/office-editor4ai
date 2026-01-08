@@ -8,8 +8,6 @@
  * 描述: 插入分节符工具核心逻辑 / Insert Section Break Tool Core Logic
  */
 
-/* global Word, console */
-
 import type { InsertLocation } from "./types";
 
 // 重新导出以保持向后兼容性 / Re-export for backward compatibility

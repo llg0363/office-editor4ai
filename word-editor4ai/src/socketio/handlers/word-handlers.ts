@@ -6,29 +6,27 @@
  * @module socketio/handlers/word-handlers
  */
 
-import type {
-  ErrorCode,
-} from '@/shared';
-import { ErrorCodes } from '@/shared';
-import type { WordProtocol } from '../types/protocol';
-import type { Logger } from '../types';
-import { BaseHandler } from './base-handler';
-import { getSelectedContent } from '../../word-tools/selectedContent';
-import { replaceSelection } from '../../word-tools/replaceSelection';
-import type { ContentInfo, TextFormatExtended, ProtocolImageData } from '../../word-tools/types';
+import type { ErrorCode } from "@/shared";
+import { ErrorCodes } from "@/shared";
+import type { WordProtocol } from "../types/protocol";
+import type { Logger } from "../types";
+import { BaseHandler } from "./base-handler";
+import { getSelectedContent } from "../../word-tools/selectedContent";
+import { replaceSelection } from "../../word-tools/replaceSelection";
+import type { TextFormatExtended, ProtocolImageData } from "../../word-tools/types";
 import {
   GetSelectedContentRequestSchema,
   InsertTextRequestSchema,
   ReplaceSelectionRequestSchema,
-} from '../schemas/word-schemas';
-import type { ZodError } from 'zod';
+} from "../schemas/word-schemas";
+import type { ZodError } from "zod";
 
 /**
  * Handler for word:get:selectedContent event
  */
 export class GetSelectedContentHandler extends BaseHandler<WordProtocol.GetSelectedContentRequest> {
   constructor(logger?: Logger) {
-    super('GetSelectedContent', logger);
+    super("GetSelectedContent", logger);
   }
 
   /**
@@ -41,20 +39,22 @@ export class GetSelectedContentHandler extends BaseHandler<WordProtocol.GetSelec
       // Re-throw as ValidationError for BaseHandler to catch
       const zodError = error as ZodError;
       const issues = zodError.issues.map((issue) => ({
-        path: issue.path.join('.'),
+        path: issue.path.join("."),
         message: issue.message,
       }));
       throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
     }
   }
 
-  protected async execute(request: WordProtocol.GetSelectedContentRequest): Promise<WordProtocol.ContentInfo> {
-    this.log('debug', `Getting selected content (requestId: ${request.requestId})`);
+  protected async execute(
+    request: WordProtocol.GetSelectedContentRequest
+  ): Promise<WordProtocol.ContentInfo> {
+    this.log("debug", `Getting selected content (requestId: ${request.requestId})`);
 
     // Call word-tools function
     const result = await getSelectedContent(request.options);
 
-    this.log('debug', `Selected content retrieved: ${result.metadata?.characterCount || 0} chars`);
+    this.log("debug", `Selected content retrieved: ${result.metadata?.characterCount || 0} chars`);
 
     return result;
   }
@@ -64,12 +64,12 @@ export class GetSelectedContentHandler extends BaseHandler<WordProtocol.GetSelec
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
 
-      if (message.includes('selection') && message.includes('empty')) {
+      if (message.includes("selection") && message.includes("empty")) {
         return ErrorCodes.SELECTION_EMPTY;
       }
 
       // Handle validation errors
-      if (message.includes('validation failed')) {
+      if (message.includes("validation failed")) {
         return ErrorCodes.VALIDATION_ERROR;
       }
     }
@@ -83,7 +83,7 @@ export class GetSelectedContentHandler extends BaseHandler<WordProtocol.GetSelec
  */
 export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextRequest> {
   constructor(logger?: Logger) {
-    super('InsertText', logger);
+    super("InsertText", logger);
   }
 
   /**
@@ -95,7 +95,7 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
     } catch (error) {
       const zodError = error as ZodError;
       const issues = zodError.issues.map((issue) => ({
-        path: issue.path.join('.'),
+        path: issue.path.join("."),
         message: issue.message,
       }));
       throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
@@ -105,22 +105,22 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
   protected async execute(request: WordProtocol.InsertTextRequest): Promise<{
     inserted: boolean;
   }> {
-    const { text, location = 'Cursor', format } = request;
+    const { text, location = "Cursor", format } = request;
 
-    this.log('debug', `Inserting text at ${location} (requestId: ${request.requestId})`);
+    this.log("debug", `Inserting text at ${location} (requestId: ${request.requestId})`);
 
     // Determine insertion location
-    let insertLocation: 'Replace' | 'Start' | 'End' = 'Replace';
+    let insertLocation: "Replace" | "Start" | "End" = "Replace";
 
     switch (location) {
-      case 'Cursor':
-        insertLocation = 'Replace'; // Insert at cursor (replace empty selection)
+      case "Cursor":
+        insertLocation = "Replace"; // Insert at cursor (replace empty selection)
         break;
-      case 'Start':
-        insertLocation = 'Start';
+      case "Start":
+        insertLocation = "Start";
         break;
-      case 'End':
-        insertLocation = 'End';
+      case "End":
+        insertLocation = "End";
         break;
     }
 
@@ -130,18 +130,18 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
       let targetRange: Word.Range;
 
       // Get target range based on location
-      if (location === 'Start') {
+      if (location === "Start") {
         // Insert at document start
         const body = context.document.body;
-        targetRange = body.getRange('Start');
-      } else if (location === 'End') {
+        targetRange = body.getRange("Start");
+      } else if (location === "End") {
         // Insert at document end
         const body = context.document.body;
-        targetRange = body.getRange('End');
+        targetRange = body.getRange("End");
       } else {
         // Insert at cursor (current selection)
         const selection = context.document.getSelection();
-        selection.load('text');
+        selection.load("text");
         await context.sync();
         targetRange = selection;
       }
@@ -165,7 +165,7 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
       inserted = true;
     });
 
-    this.log('debug', `Text inserted successfully`);
+    this.log("debug", `Text inserted successfully`);
 
     return { inserted };
   }
@@ -175,7 +175,7 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
       const message = error.message.toLowerCase();
 
       // Handle validation errors
-      if (message.includes('validation failed')) {
+      if (message.includes("validation failed")) {
         return ErrorCodes.VALIDATION_ERROR;
       }
     }
@@ -189,7 +189,7 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
  */
 export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSelectionRequest> {
   constructor(logger?: Logger) {
-    super('ReplaceSelection', logger);
+    super("ReplaceSelection", logger);
   }
 
   /**
@@ -201,7 +201,7 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
     } catch (error) {
       const zodError = error as ZodError;
       const issues = zodError.issues.map((issue) => ({
-        path: issue.path.join('.'),
+        path: issue.path.join("."),
         message: issue.message,
       }));
       throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
@@ -214,7 +214,7 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
   }> {
     const { content } = request;
 
-    this.log('debug', `Replacing selection (requestId: ${request.requestId})`);
+    this.log("debug", `Replacing selection (requestId: ${request.requestId})`);
 
     // Call word-tools replaceSelection function
     // 类型转换：WordProtocol.TextFormat 是 TextFormatExtended 的子集，可以安全转换
@@ -229,7 +229,7 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
     // Calculate character count
     const characterCount = content.text ? content.text.length : 0;
 
-    this.log('debug', `Selection replaced: ${characterCount} chars`);
+    this.log("debug", `Selection replaced: ${characterCount} chars`);
 
     return {
       replaced: true,
@@ -242,12 +242,12 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
     if (error instanceof Error) {
       const message = error.message.toLowerCase();
 
-      if (message.includes('selection') && message.includes('empty')) {
+      if (message.includes("selection") && message.includes("empty")) {
         return ErrorCodes.SELECTION_EMPTY;
       }
 
       // Handle validation errors
-      if (message.includes('validation failed')) {
+      if (message.includes("validation failed")) {
         return ErrorCodes.VALIDATION_ERROR;
       }
     }
@@ -275,9 +275,9 @@ export class WordHandlers {
    */
   getHandlers(): Map<string, BaseHandler> {
     return new Map<string, BaseHandler>([
-      ['word:get:selectedContent', this.getSelectedContent],
-      ['word:insert:text', this.insertText],
-      ['word:replace:selection', this.replaceSelection],
+      ["word:get:selectedContent", this.getSelectedContent],
+      ["word:insert:text", this.insertText],
+      ["word:replace:selection", this.replaceSelection],
     ]);
   }
 

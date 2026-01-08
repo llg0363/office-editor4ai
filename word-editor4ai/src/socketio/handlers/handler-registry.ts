@@ -6,9 +6,9 @@
  * @module socketio/handlers/handler-registry
  */
 
-import type { BaseRequest, BaseResponse } from '@/shared';
-import type { RequestHandler, Logger } from '../types';
-import { ValidationError } from '../utils/validators';
+import type { BaseRequest, BaseResponse } from "@/shared";
+import type { RequestHandler, Logger } from "../types";
+import { ValidationError } from "../utils/validators";
 
 /**
  * Handler registry entry
@@ -38,12 +38,8 @@ export class HandlerRegistry {
    * @param handler - Handler function
    * @param required - Whether this handler is required (default: false)
    */
-  register(
-    event: string,
-    handler: RequestHandler,
-    required: boolean = false
-  ): void {
-    this.log('debug', `Registering handler for event: ${event}`);
+  register(event: string, handler: RequestHandler, required: boolean = false): void {
+    this.log("debug", `Registering handler for event: ${event}`);
 
     this.handlers.set(event, {
       event,
@@ -58,7 +54,7 @@ export class HandlerRegistry {
    * @param event - Event name
    */
   unregister(event: string): void {
-    this.log('debug', `Unregistering handler for event: ${event}`);
+    this.log("debug", `Unregistering handler for event: ${event}`);
     this.handlers.delete(event);
   }
 
@@ -99,16 +95,16 @@ export class HandlerRegistry {
     const entry = this.handlers.get(event);
 
     if (!entry) {
-      this.log('warn', `No handler registered for event: ${event}`);
+      this.log("warn", `No handler registered for event: ${event}`);
       return false;
     }
 
     try {
-      this.log('debug', `Executing handler for event: ${event} (requestId: ${request.requestId})`);
+      this.log("debug", `Executing handler for event: ${event} (requestId: ${request.requestId})`);
       await entry.handler(request, callback);
       return true;
     } catch (error) {
-      this.log('error', `Handler execution failed for event: ${event}`, error);
+      this.log("error", `Handler execution failed for event: ${event}`, error);
       throw error;
     }
   }
@@ -141,9 +137,7 @@ export class HandlerRegistry {
     const missing = requiredEvents.filter((event) => !this.handlers.has(event));
 
     if (missing.length > 0) {
-      throw new ValidationError(
-        `Missing required handlers: ${missing.join(', ')}`
-      );
+      throw new ValidationError(`Missing required handlers: ${missing.join(", ")}`);
     }
   }
 
@@ -151,7 +145,7 @@ export class HandlerRegistry {
    * Clear all handlers
    */
   clear(): void {
-    this.log('debug', 'Clearing all handlers');
+    this.log("debug", "Clearing all handlers");
     this.handlers.clear();
   }
 
@@ -172,7 +166,7 @@ export class HandlerRegistry {
    * @param args - Additional arguments
    */
   private log(
-    level: 'debug' | 'info' | 'warn' | 'error',
+    level: "debug" | "info" | "warn" | "error",
     message: string,
     ...args: unknown[]
   ): void {

@@ -7,8 +7,6 @@
  * 描述: 在文档末尾追加文本的工具核心逻辑
  */
 
-/* global Word, console, File */
-
 import type { TextFormat, ImageData } from "./types";
 
 export interface AppendOptions {

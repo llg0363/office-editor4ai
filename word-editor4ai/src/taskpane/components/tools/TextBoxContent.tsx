@@ -8,8 +8,6 @@
  * 描述: 获取文本框内容的工具组件
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -24,27 +22,7 @@ import {
   Divider,
   Input,
 } from "@fluentui/react-components";
-import {
-  getTextBoxes,
-  type TextBoxInfo,
-  type GetTextBoxOptions,
-} from "../../../word-tools";
-
-/**
- * 获取元素类型的友好显示名称
- * Get friendly display name for element type
- */
-const getElementTypeDisplay = (type: string): string => {
-  const typeMap: Record<string, string> = {
-    Paragraph: "段落",
-    Table: "表格",
-    Image: "图片",
-    InlinePicture: "内联图片",
-    ContentControl: "内容控件",
-    Unknown: "未知",
-  };
-  return typeMap[type] || type;
-};
+import { getTextBoxes, type TextBoxInfo, type GetTextBoxOptions } from "../../../word-tools";
 
 /**
  * 获取元素类型的图标
@@ -292,7 +270,9 @@ const TextBoxContent: React.FC = () => {
                 {textBox.visible !== undefined && (
                   <>
                     <span className={styles.metadataLabel}>可见性:</span>
-                    <span className={styles.metadataValue}>{textBox.visible ? "可见" : "隐藏"}</span>
+                    <span className={styles.metadataValue}>
+                      {textBox.visible ? "可见" : "隐藏"}
+                    </span>
                   </>
                 )}
 

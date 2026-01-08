@@ -7,8 +7,6 @@
  * 描述: 获取用户可见范围内容的工具核心逻辑，与 Word API 交互
  */
 
-/* global Word, console */
-
 import type {
   PageInfo,
   ParagraphElement,

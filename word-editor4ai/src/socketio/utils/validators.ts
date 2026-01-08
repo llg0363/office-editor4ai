@@ -6,7 +6,7 @@
  * @module socketio/utils/validators
  */
 
-import type { BaseRequest, BaseResponse, HandshakeData } from '@/shared';
+import type { BaseRequest, BaseResponse, HandshakeData } from "@/shared";
 
 /**
  * Validation error
@@ -14,7 +14,7 @@ import type { BaseRequest, BaseResponse, HandshakeData } from '@/shared';
 export class ValidationError extends Error {
   constructor(message: string) {
     super(`Validation error: ${message}`);
-    this.name = 'ValidationError';
+    this.name = "ValidationError";
   }
 }
 
@@ -25,29 +25,27 @@ export class ValidationError extends Error {
  * @returns True if valid, throws ValidationError if invalid
  */
 export function validateRequest(request: unknown): request is BaseRequest {
-  if (!request || typeof request !== 'object') {
-    throw new ValidationError('Request must be an object');
+  if (!request || typeof request !== "object") {
+    throw new ValidationError("Request must be an object");
   }
 
   const req = request as Partial<BaseRequest>;
 
-  if (!req.requestId || typeof req.requestId !== 'string') {
-    throw new ValidationError('Missing or invalid requestId');
+  if (!req.requestId || typeof req.requestId !== "string") {
+    throw new ValidationError("Missing or invalid requestId");
   }
 
-  if (!req.documentUri || typeof req.documentUri !== 'string') {
-    throw new ValidationError('Missing or invalid documentUri');
+  if (!req.documentUri || typeof req.documentUri !== "string") {
+    throw new ValidationError("Missing or invalid documentUri");
   }
 
   // Validate documentUri format
   if (
-    !req.documentUri.startsWith('file:///') &&
-    !req.documentUri.startsWith('http://') &&
-    !req.documentUri.startsWith('https://')
+    !req.documentUri.startsWith("file:///") &&
+    !req.documentUri.startsWith("http://") &&
+    !req.documentUri.startsWith("https://")
   ) {
-    throw new ValidationError(
-      'documentUri must start with file:///, http://, or https://'
-    );
+    throw new ValidationError("documentUri must start with file:///, http://, or https://");
   }
 
   return true;
@@ -60,18 +58,18 @@ export function validateRequest(request: unknown): request is BaseRequest {
  * @returns True if valid, throws ValidationError if invalid
  */
 export function validateHandshakeData(data: unknown): data is HandshakeData {
-  if (!data || typeof data !== 'object') {
-    throw new ValidationError('Handshake data must be an object');
+  if (!data || typeof data !== "object") {
+    throw new ValidationError("Handshake data must be an object");
   }
 
   const handshake = data as Partial<HandshakeData>;
 
-  if (!handshake.clientId || typeof handshake.clientId !== 'string') {
-    throw new ValidationError('Missing or invalid clientId');
+  if (!handshake.clientId || typeof handshake.clientId !== "string") {
+    throw new ValidationError("Missing or invalid clientId");
   }
 
-  if (!handshake.documentUri || typeof handshake.documentUri !== 'string') {
-    throw new ValidationError('Missing or invalid documentUri');
+  if (!handshake.documentUri || typeof handshake.documentUri !== "string") {
+    throw new ValidationError("Missing or invalid documentUri");
   }
 
   return true;
@@ -84,37 +82,37 @@ export function validateHandshakeData(data: unknown): data is HandshakeData {
  * @returns True if valid, throws ValidationError if invalid
  */
 export function validateResponse(response: unknown): response is BaseResponse {
-  if (!response || typeof response !== 'object') {
-    throw new ValidationError('Response must be an object');
+  if (!response || typeof response !== "object") {
+    throw new ValidationError("Response must be an object");
   }
 
   const res = response as Partial<BaseResponse>;
 
-  if (!res.requestId || typeof res.requestId !== 'string') {
-    throw new ValidationError('Missing or invalid requestId in response');
+  if (!res.requestId || typeof res.requestId !== "string") {
+    throw new ValidationError("Missing or invalid requestId in response");
   }
 
-  if (typeof res.success !== 'boolean') {
-    throw new ValidationError('Missing or invalid success flag in response');
+  if (typeof res.success !== "boolean") {
+    throw new ValidationError("Missing or invalid success flag in response");
   }
 
-  if (!res.timestamp || typeof res.timestamp !== 'number') {
-    throw new ValidationError('Missing or invalid timestamp in response');
+  if (!res.timestamp || typeof res.timestamp !== "number") {
+    throw new ValidationError("Missing or invalid timestamp in response");
   }
 
   // If failed, must have error
   if (res.success === false && !res.error) {
-    throw new ValidationError('Failed response must have error details');
+    throw new ValidationError("Failed response must have error details");
   }
 
   // If error present, validate it
   if (res.error) {
-    if (!res.error.code || typeof res.error.code !== 'string') {
-      throw new ValidationError('Error must have a code');
+    if (!res.error.code || typeof res.error.code !== "string") {
+      throw new ValidationError("Error must have a code");
     }
 
-    if (!res.error.message || typeof res.error.message !== 'string') {
-      throw new ValidationError('Error must have a message');
+    if (!res.error.message || typeof res.error.message !== "string") {
+      throw new ValidationError("Error must have a message");
     }
   }
 
@@ -129,7 +127,7 @@ export function validateResponse(response: unknown): response is BaseResponse {
  * @returns Validated string
  */
 export function validateString(value: unknown, paramName: string): string {
-  if (typeof value !== 'string' || value.trim().length === 0) {
+  if (typeof value !== "string" || value.trim().length === 0) {
     throw new ValidationError(`${paramName} must be a non-empty string`);
   }
   return value;
@@ -142,15 +140,12 @@ export function validateString(value: unknown, paramName: string): string {
  * @param paramName - Parameter name for error message
  * @returns Validated string or undefined
  */
-export function validateOptionalString(
-  value: unknown,
-  paramName: string
-): string | undefined {
+export function validateOptionalString(value: unknown, paramName: string): string | undefined {
   if (value === undefined || value === null) {
     return undefined;
   }
 
-  if (typeof value !== 'string') {
+  if (typeof value !== "string") {
     throw new ValidationError(`${paramName} must be a string if provided`);
   }
 
@@ -172,7 +167,7 @@ export function validateNumber(
   min?: number,
   max?: number
 ): number {
-  if (typeof value !== 'number' || isNaN(value)) {
+  if (typeof value !== "number" || isNaN(value)) {
     throw new ValidationError(`${paramName} must be a valid number`);
   }
 
@@ -200,14 +195,12 @@ export function validateEnum<T extends string>(
   allowedValues: readonly T[],
   paramName: string
 ): T {
-  if (typeof value !== 'string') {
+  if (typeof value !== "string") {
     throw new ValidationError(`${paramName} must be a string`);
   }
 
   if (!allowedValues.includes(value as T)) {
-    throw new ValidationError(
-      `${paramName} must be one of: ${allowedValues.join(', ')}`
-    );
+    throw new ValidationError(`${paramName} must be one of: ${allowedValues.join(", ")}`);
   }
 
   return value as T;

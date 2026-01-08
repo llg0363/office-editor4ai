@@ -8,8 +8,6 @@
  * 描述: 目录管理工具核心逻辑 / Table of Contents Management Tool Core Logic
  */
 
-/* global Word, console */
-
 import type { InsertLocation } from "./types";
 
 // 重新导出以保持向后兼容性 / Re-export for backward compatibility

@@ -7,8 +7,6 @@
  * 描述: 获取文档结构（大纲）的工具核心逻辑，与 Word API 交互
  */
 
-/* global Word, console */
-
 /**
  * 大纲节点 / Outline Node
  * 表示文档中的一个标题节点

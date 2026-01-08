@@ -6,8 +6,6 @@ import { WordSocketClient } from "../socketio/client";
 import { socketLogger, setSocketClient, getSocketClient } from "./socket-instance";
 import { SocketProvider } from "./SocketContext";
 
-/* global document, Office, HTMLElement, window */
-
 // Webpack HMR 类型定义 / Webpack HMR type definitions
 interface WebpackHotModule {
   hot?: {
@@ -25,10 +23,10 @@ const root = rootElement ? createRoot(rootElement) : undefined;
  */
 async function getDocumentUri(): Promise<string> {
   try {
-    let documentUri: string = '';
+    let documentUri: string = "";
 
     await Word.run(async (context) => {
-      const document = context.document;
+      const _document = context.document;
       // Note: Word.js Document doesn't have a 'url' property in the type definition
       // We'll use a generated URI based on timestamp and a random ID
       documentUri = `word:doc-${Date.now()}-${Math.random().toString(36).substring(7)}`;
@@ -38,7 +36,7 @@ async function getDocumentUri(): Promise<string> {
 
     return documentUri;
   } catch (error) {
-    console.warn('[Socket.IO] Could not get document URI, using fallback:', error);
+    console.warn("[Socket.IO] Could not get document URI, using fallback:", error);
     return `word:doc-${Date.now()}`;
   }
 }
@@ -50,12 +48,12 @@ async function initializeSocketClient(): Promise<void> {
   try {
     // Get document URI first
     const documentUri = await getDocumentUri();
-    console.log('[Socket.IO] Document URI:', documentUri);
+    console.log("[Socket.IO] Document URI:", documentUri);
 
     // Create Socket.IO client instance (static import - no dynamic import needed!)
     const client = new WordSocketClient(
       {
-        enableLogging: typeof process !== 'undefined' && process.env.NODE_ENV === 'development',
+        enableLogging: typeof process !== "undefined" && process.env.NODE_ENV === "development",
       },
       socketLogger
     );
@@ -66,13 +64,15 @@ async function initializeSocketClient(): Promise<void> {
     // Store in shared instance
     setSocketClient(client);
 
-    console.log('[Socket.IO] ✅ Connected successfully to office4ai workspace');
-    console.log('[Socket.IO] Client ID:', client.getClientId());
-    console.log('[Socket.IO] Connection status:', client.getConnectionStatus());
+    console.log("[Socket.IO] ✅ Connected successfully to office4ai workspace");
+    console.log("[Socket.IO] Client ID:", client.getClientId());
+    console.log("[Socket.IO] Connection status:", client.getConnectionStatus());
   } catch (error) {
     // Graceful degradation: log error but don't block React initialization
-    console.error('[Socket.IO] ❌ Failed to connect to office4ai workspace:', error);
-    console.warn('[Socket.IO] Continuing without Socket.IO connection. Some features may be limited.');
+    console.error("[Socket.IO] ❌ Failed to connect to office4ai workspace:", error);
+    console.warn(
+      "[Socket.IO] Continuing without Socket.IO connection. Some features may be limited."
+    );
     setSocketClient(null);
   }
 }
@@ -85,16 +85,16 @@ async function cleanupSocketClient(): Promise<void> {
   if (client) {
     try {
       await client.disconnect();
-      console.log('[Socket.IO] Disconnected gracefully');
+      console.log("[Socket.IO] Disconnected gracefully");
     } catch (error) {
-      console.error('[Socket.IO] Error during disconnect:', error);
+      console.error("[Socket.IO] Error during disconnect:", error);
     }
     setSocketClient(null);
   }
 }
 
 // Setup cleanup on window unload
-window.addEventListener('beforeunload', () => {
+window.addEventListener("beforeunload", () => {
   cleanupSocketClient();
 });
 
@@ -103,7 +103,7 @@ Office.onReady(async () => {
   // Initialize Socket.IO client BEFORE React (non-blocking)
   // Use fire-and-forget pattern - don't await to avoid blocking UI
   initializeSocketClient().catch((error) => {
-    console.error('[Socket.IO] Initialization failed:', error);
+    console.error("[Socket.IO] Initialization failed:", error);
   });
 
   // Render React app immediately (don't wait for Socket.IO)

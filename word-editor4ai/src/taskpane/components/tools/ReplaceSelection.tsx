@@ -8,8 +8,6 @@
  * 描述: 替换选中内容的工具组件
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -26,7 +24,12 @@ import {
   Divider,
 } from "@fluentui/react-components";
 import { Delete24Regular, Image24Regular } from "@fluentui/react-icons";
-import { replaceSelection, replaceTextAtSelection, type TextFormatExtended, type ProtocolImageData } from "../../../word-tools";
+import {
+  replaceSelection,
+  replaceTextAtSelection,
+  type TextFormatExtended,
+  type ProtocolImageData,
+} from "../../../word-tools";
 
 const useStyles = makeStyles({
   container: {

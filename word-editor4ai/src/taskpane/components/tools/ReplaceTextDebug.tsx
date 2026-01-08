@@ -91,9 +91,9 @@ export const ReplaceTextDebug: React.FC = () => {
   const [matchWholeWord, setMatchWholeWord] = useState(false);
   const [replaceAll, setReplaceAll] = useState(false);
 
-  const [rangeType, setRangeType] = useState<"bookmark" | "heading" | "paragraph" | "section" | "contentControl">(
-    "paragraph"
-  );
+  const [rangeType, setRangeType] = useState<
+    "bookmark" | "heading" | "paragraph" | "section" | "contentControl"
+  >("paragraph");
   const [bookmarkName, setBookmarkName] = useState("myBookmark");
   const [headingText, setHeadingText] = useState("");
   const [headingLevel, setHeadingLevel] = useState("1");
@@ -112,7 +112,11 @@ export const ReplaceTextDebug: React.FC = () => {
   const [italic, setItalic] = useState(false);
   const [color, setColor] = useState("#000000");
 
-  const [result, setResult] = useState<{ success: boolean; message: string; count?: number } | null>(null);
+  const [result, setResult] = useState<{
+    success: boolean;
+    message: string;
+    count?: number;
+  } | null>(null);
 
   const handleReplace = async () => {
     if (!newText.trim()) {
@@ -280,10 +284,18 @@ export const ReplaceTextDebug: React.FC = () => {
           <>
             <div className={styles.formRow}>
               <Label>搜索文本</Label>
-              <Input value={searchText} onChange={(_, data) => setSearchText(data.value)} placeholder="要查找的文本" />
+              <Input
+                value={searchText}
+                onChange={(_, data) => setSearchText(data.value)}
+                placeholder="要查找的文本"
+              />
             </div>
             <div className={styles.formRow}>
-              <Switch checked={matchCase} onChange={(_, data) => setMatchCase(data.checked)} label="区分大小写" />
+              <Switch
+                checked={matchCase}
+                onChange={(_, data) => setMatchCase(data.checked)}
+                label="区分大小写"
+              />
             </div>
             <div className={styles.formRow}>
               <Switch
@@ -293,7 +305,11 @@ export const ReplaceTextDebug: React.FC = () => {
               />
             </div>
             <div className={styles.formRow}>
-              <Switch checked={replaceAll} onChange={(_, data) => setReplaceAll(data.checked)} label="替换所有匹配项" />
+              <Switch
+                checked={replaceAll}
+                onChange={(_, data) => setReplaceAll(data.checked)}
+                label="替换所有匹配项"
+              />
             </div>
           </>
         )}
@@ -305,7 +321,14 @@ export const ReplaceTextDebug: React.FC = () => {
               <Select
                 value={rangeType}
                 onChange={(_, data) =>
-                  setRangeType(data.value as "bookmark" | "heading" | "paragraph" | "section" | "contentControl")
+                  setRangeType(
+                    data.value as
+                      | "bookmark"
+                      | "heading"
+                      | "paragraph"
+                      | "section"
+                      | "contentControl"
+                  )
                 }
               >
                 <option value="bookmark">书签</option>
@@ -421,7 +444,12 @@ export const ReplaceTextDebug: React.FC = () => {
       <div className={styles.section}>
         <div className={styles.formRow}>
           <Label weight="semibold">新文本内容</Label>
-          <Textarea value={newText} onChange={(_, data) => setNewText(data.value)} placeholder="输入新文本..." rows={4} />
+          <Textarea
+            value={newText}
+            onChange={(_, data) => setNewText(data.value)}
+            placeholder="输入新文本..."
+            rows={4}
+          />
         </div>
       </div>
 
@@ -429,19 +457,32 @@ export const ReplaceTextDebug: React.FC = () => {
 
       <div className={styles.section}>
         <div className={styles.formRow}>
-          <Switch checked={applyFormat} onChange={(_, data) => setApplyFormat(data.checked)} label="应用自定义格式" />
+          <Switch
+            checked={applyFormat}
+            onChange={(_, data) => setApplyFormat(data.checked)}
+            label="应用自定义格式"
+          />
         </div>
 
         {applyFormat && (
           <div className={styles.formatContainer}>
             <div className={styles.formRow}>
               <Label>字体</Label>
-              <Input value={fontName} onChange={(_, data) => setFontName(data.value)} placeholder="Arial" />
+              <Input
+                value={fontName}
+                onChange={(_, data) => setFontName(data.value)}
+                placeholder="Arial"
+              />
             </div>
 
             <div className={styles.formRow}>
               <Label>字号</Label>
-              <Input type="number" value={fontSize} onChange={(_, data) => setFontSize(data.value)} placeholder="14" />
+              <Input
+                type="number"
+                value={fontSize}
+                onChange={(_, data) => setFontSize(data.value)}
+                placeholder="14"
+              />
             </div>
 
             <div className={styles.formRow}>
@@ -449,7 +490,11 @@ export const ReplaceTextDebug: React.FC = () => {
             </div>
 
             <div className={styles.formRow}>
-              <Switch checked={italic} onChange={(_, data) => setItalic(data.checked)} label="斜体" />
+              <Switch
+                checked={italic}
+                onChange={(_, data) => setItalic(data.checked)}
+                label="斜体"
+              />
             </div>
 
             <div className={styles.formRow}>
@@ -480,7 +525,9 @@ export const ReplaceTextDebug: React.FC = () => {
       {result && (
         <Card className={styles.resultCard}>
           <CardHeader header={result.success ? "✅ 成功" : "❌ 失败"} />
-          <div className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}>
+          <div
+            className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}
+          >
             {result.message}
           </div>
         </Card>

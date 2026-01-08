@@ -8,7 +8,11 @@
       "mcp__atlassian__getConfluencePageDescendants",
       "mcp__atlassian__search",
       "mcp__atlassian__getConfluenceSpaces",
-      "WebSearch"
+      "WebSearch",
+      "Bash(pnpm --filter excel-editor4ai lint:*)",
+      "Bash(pnpm --filter ppt-editor4ai lint:*)",
+      "Bash(pnpm --filter word-editor4ai lint:*)",
+      "Bash(find:*)"
     ]
   }
 }

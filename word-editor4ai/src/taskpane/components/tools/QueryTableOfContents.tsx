@@ -10,13 +10,7 @@
 
 import * as React from "react";
 import { useState } from "react";
-import {
-  makeStyles,
-  tokens,
-  Button,
-  Card,
-  Spinner,
-} from "@fluentui/react-components";
+import { makeStyles, tokens, Button, Card, Spinner } from "@fluentui/react-components";
 import { getTableOfContentsList, type TOCInfo } from "../../../word-tools/tableOfContents";
 
 const useStyles = makeStyles({

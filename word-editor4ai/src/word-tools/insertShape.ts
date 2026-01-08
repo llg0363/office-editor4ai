@@ -7,8 +7,6 @@
  * 描述: 插入形状工具核心逻辑
  */
 
-/* global Word, console */
-
 import type { InsertLocation, WrapType } from "./types";
 
 // 重新导出以保持向后兼容性 / Re-export for backward compatibility

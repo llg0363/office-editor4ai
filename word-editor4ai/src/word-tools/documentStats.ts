@@ -7,8 +7,6 @@
  * 描述: 获取文档统计信息的工具核心逻辑，与 Word API 交互
  */
 
-/* global Word, console */
-
 /**
  * 文档统计信息 / Document Statistics
  */

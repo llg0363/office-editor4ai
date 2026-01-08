@@ -7,7 +7,7 @@
  * @module socketio/schemas/word-schemas
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 
 // ============================================================================
 // Base Schemas
@@ -17,8 +17,8 @@ import { z } from 'zod';
  * Base request schema for all Word events
  */
 export const BaseRequestSchema = z.object({
-  requestId: z.string().min(1, 'requestId is required'),
-  documentUri: z.string().url('documentUri must be a valid URI'),
+  requestId: z.string().min(1, "requestId is required"),
+  documentUri: z.string().url("documentUri must be a valid URI"),
   timestamp: z.number().int().positive().optional(),
 });
 
@@ -81,7 +81,7 @@ export const ContentMetadataSchema = z.object({
  */
 export const ParagraphElementSchema = z.object({
   id: z.string(),
-  type: z.literal('Paragraph'),
+  type: z.literal("Paragraph"),
   text: z.string().optional(),
   style: z.string().optional(),
   alignment: z.string().optional(),
@@ -99,7 +99,7 @@ export const ParagraphElementSchema = z.object({
  */
 export const InlinePictureElementSchema = z.object({
   id: z.string(),
-  type: z.literal('InlinePicture'),
+  type: z.literal("InlinePicture"),
   width: z.number().optional(),
   height: z.number().optional(),
   altText: z.string().optional(),
@@ -121,7 +121,7 @@ export const TableCellInfoSchema = z.object({
  */
 export const TableElementSchema = z.object({
   id: z.string(),
-  type: z.literal('Table'),
+  type: z.literal("Table"),
   rowCount: z.number().int().nonnegative(),
   columnCount: z.number().int().nonnegative(),
   cells: z.array(z.array(TableCellInfoSchema)).optional(),
@@ -132,7 +132,7 @@ export const TableElementSchema = z.object({
  */
 export const ContentControlElementSchema = z.object({
   id: z.string(),
-  type: z.literal('ContentControl'),
+  type: z.literal("ContentControl"),
   text: z.string().optional(),
   title: z.string().optional(),
   tag: z.string().optional(),
@@ -145,7 +145,7 @@ export const ContentControlElementSchema = z.object({
 /**
  * Any content element schema (discriminated union)
  */
-export const AnyContentElementSchema = z.discriminatedUnion('type', [
+export const AnyContentElementSchema = z.discriminatedUnion("type", [
   ParagraphElementSchema,
   InlinePictureElementSchema,
   TableElementSchema,
@@ -187,7 +187,10 @@ export const TextFormatSchema = z.object({
   italic: z.boolean().optional(),
   fontSize: z.number().positive().optional(),
   fontName: z.string().optional(),
-  color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Color must be hex format (#RRGGBB)').optional(),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Color must be hex format (#RRGGBB)")
+    .optional(),
   underline: z.string().optional(),
 });
 
@@ -195,8 +198,8 @@ export const TextFormatSchema = z.object({
  * Request schema for word:insert:text
  */
 export const InsertTextRequestSchema = BaseRequestSchema.extend({
-  text: z.string().min(1, 'text is required'),
-  location: z.enum(['Cursor', 'Start', 'End']).optional().default('Cursor'),
+  text: z.string().min(1, "text is required"),
+  location: z.enum(["Cursor", "Start", "End"]).optional().default("Cursor"),
   format: TextFormatSchema.optional(),
 });
 
@@ -218,7 +221,7 @@ export const InsertTextResponseSchema = BaseResponseSchema.extend({
  * Image data schema
  */
 export const ImageDataSchema = z.object({
-  base64: z.string().min(1, 'base64 is required'),
+  base64: z.string().min(1, "base64 is required"),
   width: z.number().positive().optional(),
   height: z.number().positive().optional(),
   altText: z.string().optional(),
@@ -307,7 +310,7 @@ export const ReplaceOptionsSchema = z.object({
  * Request schema for word:replace:text
  */
 export const ReplaceTextRequestSchema = BaseRequestSchema.extend({
-  searchText: z.string().min(1, 'searchText is required'),
+  searchText: z.string().min(1, "searchText is required"),
   replaceText: z.string(),
   options: ReplaceOptionsSchema.optional(),
 });
@@ -330,8 +333,8 @@ export const ReplaceTextResponseSchema = BaseResponseSchema.extend({
  * Request schema for word:append:text
  */
 export const AppendTextRequestSchema = BaseRequestSchema.extend({
-  text: z.string().min(1, 'text is required'),
-  location: z.enum(['Start', 'End']).optional().default('End'),
+  text: z.string().min(1, "text is required"),
+  location: z.enum(["Start", "End"]).optional().default("End"),
   format: TextFormatSchema.optional(),
 });
 
@@ -354,7 +357,7 @@ export const AppendTextResponseSchema = BaseResponseSchema.extend({
  * Insert location detail schema
  */
 export const InsertLocationDetailSchema = z.object({
-  type: z.enum(['Cursor', 'Start', 'End', 'BeforeBookmark', 'AfterBookmark']),
+  type: z.enum(["Cursor", "Start", "End", "BeforeBookmark", "AfterBookmark"]),
   bookmarkName: z.string().optional(),
 });
 
@@ -364,7 +367,7 @@ export const InsertLocationDetailSchema = z.object({
 export const InsertImageRequestSchema = BaseRequestSchema.extend({
   image: ImageDataSchema,
   location: InsertLocationDetailSchema.optional(),
-  wrapType: z.enum(['Inline', 'Square', 'Tight', 'Behind', 'InFront']).optional(),
+  wrapType: z.enum(["Inline", "Square", "Tight", "Behind", "InFront"]).optional(),
 });
 
 /**
@@ -426,7 +429,7 @@ export const EquationOptionsSchema = z.object({
  * Request schema for word:insert:equation
  */
 export const InsertEquationRequestSchema = BaseRequestSchema.extend({
-  latex: z.string().min(1, 'latex is required'),
+  latex: z.string().min(1, "latex is required"),
   options: EquationOptionsSchema.optional(),
 });
 
@@ -485,7 +488,7 @@ export const ExportOptionsSchema = z.object({
  * Request schema for word:export:content
  */
 export const ExportContentRequestSchema = BaseRequestSchema.extend({
-  format: z.enum(['text', 'html', 'markdown']),
+  format: z.enum(["text", "html", "markdown"]),
   options: ExportOptionsSchema.optional(),
 });
 
@@ -602,4 +605,3 @@ export type GetDocumentStructureResponse = z.infer<typeof GetDocumentStructureRe
 export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;
 export type DocumentStatsResult = z.infer<typeof DocumentStatsResultSchema>;
 export type GetDocumentStatsResponse = z.infer<typeof GetDocumentStatsResponseSchema>;
-

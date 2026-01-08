@@ -8,8 +8,6 @@
  * 描述: 获取指定页面内容的工具组件
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -230,7 +228,12 @@ const PageContent: React.FC = () => {
   const styles = useStyles();
   const [pageNumber, setPageNumber] = useState<string>("1");
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<{
+    totalElements: number;
+    textElements: number;
+    imageElements: number;
+    tableElements: number;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -445,8 +448,8 @@ const PageContent: React.FC = () => {
 
                 {element.type === "Paragraph" && (element as ParagraphElement).text && (
                   <div className={styles.elementText}>
-                    {(element as ParagraphElement).text!.length > 200 
-                      ? `${(element as ParagraphElement).text!.substring(0, 200)}...` 
+                    {(element as ParagraphElement).text!.length > 200
+                      ? `${(element as ParagraphElement).text!.substring(0, 200)}...`
                       : (element as ParagraphElement).text}
                   </div>
                 )}

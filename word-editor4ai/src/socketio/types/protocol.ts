@@ -6,7 +6,7 @@
  * @module socketio/types/protocol
  */
 
-import { z } from 'zod';
+import { z } from "zod";
 import {
   BaseRequestSchema,
   BaseResponseSchema,
@@ -55,7 +55,7 @@ import {
   GetDocumentStructureResponseSchema,
   GetDocumentStatsRequestSchema,
   GetDocumentStatsResponseSchema,
-} from '../schemas/word-schemas';
+} from "../schemas/word-schemas";
 
 /**
  * Word Protocol Types Namespace
@@ -63,6 +63,7 @@ import {
  * 所有 Socket.IO 协议类型通过 z.infer 从 Zod schemas 推断
  * 确保运行时验证（Zod）和编译时类型（TypeScript）始终同步
  */
+// eslint-disable-next-line @typescript-eslint/no-namespace
 export namespace WordProtocol {
   // ============================================================================
   // Base Types

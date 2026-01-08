@@ -8,8 +8,6 @@
  * 描述: 可见内容获取工具，用于获取并显示用户当前可见范围的文档内容
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -211,6 +209,7 @@ const useStyles = makeStyles({
 const VisibleContent: React.FC = () => {
   const styles = useStyles();
   const [pages, setPages] = useState<PageInfo[]>([]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

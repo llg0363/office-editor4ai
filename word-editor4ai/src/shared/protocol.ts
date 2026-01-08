@@ -10,6 +10,14 @@ import { BaseResponse, ErrorResponse } from "./socketio-types";
 import { ErrorCode, getErrorMessage } from "./error-codes";
 
 /**
+ * Error with code and details
+ */
+interface ErrorWithCode extends Error {
+  code?: ErrorCode | null;
+  details?: unknown;
+}
+
+/**
  * Create a successful response
  *
  * @param requestId - Request ID being responded to
@@ -164,10 +172,10 @@ export function generateRequestId(prefix: string = "req"): string {
  * @param response - Error response
  * @returns Error object with code and message
  */
-export function responseToError(response: BaseResponse): Error {
+export function responseToError(response: BaseResponse): ErrorWithCode {
   const message = getResponseErrorMessage(response) || "Unknown error";
-  const error = new Error(message);
-  (error as any).code = getErrorCode(response);
-  (error as any).details = response.error?.details;
+  const error = new Error(message) as ErrorWithCode;
+  error.code = getErrorCode(response);
+  error.details = response.error?.details;
   return error;
 }

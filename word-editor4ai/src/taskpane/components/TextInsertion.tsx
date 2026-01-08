@@ -2,8 +2,6 @@ import * as React from "react";
 import { useState } from "react";
 import { Button, Field, Textarea, tokens, makeStyles } from "@fluentui/react-components";
 
-/* global HTMLTextAreaElement */
-
 interface TextInsertionProps {
   // 插入文本的回调函数 / Callback function to insert text
   insertText: (text: string) => void;
@@ -44,7 +42,11 @@ const TextInsertion: React.FC<TextInsertionProps> = (props: TextInsertionProps) 
 
   return (
     <div className={styles.textPromptAndInsertion}>
-      <Field className={styles.textAreaField} size="large" label="Enter text to be inserted into the document.">
+      <Field
+        className={styles.textAreaField}
+        size="large"
+        label="Enter text to be inserted into the document."
+      >
         <Textarea size="large" value={text} onChange={handleTextChange} />
       </Field>
       <Field className={styles.instructions}>Click the button to insert text.</Field>

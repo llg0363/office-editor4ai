@@ -8,8 +8,6 @@
  * 描述: 获取指定范围内容的工具组件
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {
@@ -250,13 +248,14 @@ export const RangeContent: React.FC = () => {
           index: parseInt(headingIndex),
         };
 
-      case "paragraph":
+      case "paragraph": {
         const startIdx = parseInt(paragraphStartIndex);
         return {
           type: "paragraph",
           startIndex: startIdx,
           endIndex: paragraphEndIndex ? parseInt(paragraphEndIndex) : undefined,
         };
+      }
 
       case "section":
         return {
@@ -371,7 +370,11 @@ export const RangeContent: React.FC = () => {
         return (
           <div className={styles.locatorRow}>
             <Label>书签名称</Label>
-            <Input value={bookmarkName} onChange={(_, data) => setBookmarkName(data.value)} placeholder="输入书签名称" />
+            <Input
+              value={bookmarkName}
+              onChange={(_, data) => setBookmarkName(data.value)}
+              placeholder="输入书签名称"
+            />
           </div>
         );
 
@@ -380,7 +383,11 @@ export const RangeContent: React.FC = () => {
           <>
             <div className={styles.locatorRow}>
               <Label>标题文本（可选）</Label>
-              <Input value={headingText} onChange={(_, data) => setHeadingText(data.value)} placeholder="输入标题文本" />
+              <Input
+                value={headingText}
+                onChange={(_, data) => setHeadingText(data.value)}
+                placeholder="输入标题文本"
+              />
             </div>
             <div className={styles.locatorRow}>
               <Label>标题级别（可选，1-9）</Label>
@@ -445,11 +452,19 @@ export const RangeContent: React.FC = () => {
           <>
             <div className={styles.locatorRow}>
               <Label>控件标题（可选）</Label>
-              <Input value={controlTitle} onChange={(_, data) => setControlTitle(data.value)} placeholder="输入控件标题" />
+              <Input
+                value={controlTitle}
+                onChange={(_, data) => setControlTitle(data.value)}
+                placeholder="输入控件标题"
+              />
             </div>
             <div className={styles.locatorRow}>
               <Label>控件标签（可选）</Label>
-              <Input value={controlTag} onChange={(_, data) => setControlTag(data.value)} placeholder="输入控件标签" />
+              <Input
+                value={controlTag}
+                onChange={(_, data) => setControlTag(data.value)}
+                placeholder="输入控件标签"
+              />
             </div>
             <div className={styles.locatorRow}>
               <Label>控件索引（从0开始）</Label>
@@ -526,11 +541,17 @@ export const RangeContent: React.FC = () => {
         </div>
         <div className={styles.optionRow}>
           <Label>包含内容控件</Label>
-          <Switch checked={includeContentControls} onChange={(_, data) => setIncludeContentControls(data.checked)} />
+          <Switch
+            checked={includeContentControls}
+            onChange={(_, data) => setIncludeContentControls(data.checked)}
+          />
         </div>
         <div className={styles.optionRow}>
           <Label>详细元数据</Label>
-          <Switch checked={detailedMetadata} onChange={(_, data) => setDetailedMetadata(data.checked)} />
+          <Switch
+            checked={detailedMetadata}
+            onChange={(_, data) => setDetailedMetadata(data.checked)}
+          />
         </div>
       </div>
 

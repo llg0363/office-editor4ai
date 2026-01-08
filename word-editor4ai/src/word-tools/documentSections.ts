@@ -7,8 +7,6 @@
  * 描述: 获取文档节信息（分节符、页眉页脚配置）的工具核心逻辑，与 Word API 交互
  */
 
-/* global Word, console */
-
 import { HeaderFooterType } from "./types";
 
 /**

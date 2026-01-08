@@ -8,8 +8,6 @@
  * 描述: 文档统计信息工具，用于获取并显示文档的字数、段落数、页数等统计信息
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState } from "react";
 import {

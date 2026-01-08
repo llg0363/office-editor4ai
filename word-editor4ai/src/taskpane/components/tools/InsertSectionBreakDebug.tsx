@@ -12,7 +12,6 @@ import * as React from "react";
 import { useState } from "react";
 import {
   Button,
-  Label,
   makeStyles,
   Spinner,
   Dropdown,
@@ -21,7 +20,11 @@ import {
   Field,
 } from "@fluentui/react-components";
 import { DocumentSplitHint24Regular } from "@fluentui/react-icons";
-import { insertSectionBreak, type InsertLocation, type SectionBreakType } from "../../../word-tools";
+import {
+  insertSectionBreak,
+  type InsertLocation,
+  type SectionBreakType,
+} from "../../../word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -80,12 +83,13 @@ const useStyles = makeStyles({
 });
 
 // 分节符类型选项 / Section break type options
-const SECTION_BREAK_TYPES: Array<{ value: SectionBreakType; label: string; description: string }> = [
-  { value: "Continuous", label: "连续", description: "新节从当前页继续，不换页" },
-  { value: "NextPage", label: "下一页", description: "新节从下一页开始" },
-  { value: "OddPage", label: "奇数页", description: "新节从下一个奇数页开始" },
-  { value: "EvenPage", label: "偶数页", description: "新节从下一个偶数页开始" },
-];
+const SECTION_BREAK_TYPES: Array<{ value: SectionBreakType; label: string; description: string }> =
+  [
+    { value: "Continuous", label: "连续", description: "新节从当前页继续，不换页" },
+    { value: "NextPage", label: "下一页", description: "新节从下一页开始" },
+    { value: "OddPage", label: "奇数页", description: "新节从下一个奇数页开始" },
+    { value: "EvenPage", label: "偶数页", description: "新节从下一个偶数页开始" },
+  ];
 
 // 插入位置选项 / Insert location options
 const INSERT_LOCATIONS: Array<{ value: InsertLocation; label: string; description: string }> = [
@@ -209,7 +213,7 @@ export const InsertSectionBreakDebug: React.FC = () => {
           <li>
             <strong>奇数页/偶数页分节符：</strong>用于书籍排版，确保章节从特定页面开始
           </li>
-          <li>选择"选中内容之前/之后"时，请先在文档中选中内容</li>
+          <li>选择&ldquo;选中内容之前/之后&rdquo;时，请先在文档中选中内容</li>
         </ul>
       </div>
 
@@ -225,7 +229,9 @@ export const InsertSectionBreakDebug: React.FC = () => {
 
       {/* 结果显示 / Result display */}
       {result && (
-        <div className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}>
+        <div
+          className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}
+        >
           {result.message}
         </div>
       )}

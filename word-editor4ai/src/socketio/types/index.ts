@@ -4,8 +4,8 @@
  * @module socketio/types
  */
 
-export { WordProtocol, default } from './protocol';
-export type { WordProtocol as WordProtocolNamespace } from './protocol';
+export { WordProtocol, default } from "./protocol";
+export type { WordProtocol as WordProtocolNamespace } from "./protocol";
 
 // Re-export all direct types for convenience
 export type {
@@ -33,4 +33,4 @@ export type {
   ReplaceContent,
   ReplaceSelectionRequest,
   ReplaceSelectionResponse,
-} from './protocol';
+} from "./protocol";

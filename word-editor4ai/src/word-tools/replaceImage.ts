@@ -7,8 +7,6 @@
  * 描述: 统一的图片替换工具，支持选区、搜索、索引、范围四种定位方式
  */
 
-/* global Word, console */
-
 import type { RangeLocator } from "./types";
 
 /**

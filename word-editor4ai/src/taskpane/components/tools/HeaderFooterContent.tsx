@@ -8,8 +8,6 @@
  * 描述: 页眉页脚内容获取工具，用于获取并显示文档所有节的页眉页脚内容
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -232,9 +230,10 @@ const HeaderFooterContentComponent: React.FC = () => {
       const data = await getHeaderFooterContent(options);
       setResult(data);
 
-      const sectionText = options.sectionIndex !== undefined 
-        ? `节 ${options.sectionIndex}` 
-        : `${data.totalSections} 个节`;
+      const sectionText =
+        options.sectionIndex !== undefined
+          ? `节 ${options.sectionIndex}`
+          : `${data.totalSections} 个节`;
       setSuccessMessage(`成功获取 ${sectionText} 的页眉页脚内容`);
 
       const timer = setTimeout(() => setSuccessMessage(null), 3000);
@@ -287,9 +286,7 @@ const HeaderFooterContentComponent: React.FC = () => {
         >
           {getHeaderFooterTypeName(item.type)}
         </Badge>
-        {item.exists && item.text && (
-          <div className={styles.contentText}>{item.text}</div>
-        )}
+        {item.exists && item.text && <div className={styles.contentText}>{item.text}</div>}
         {item.exists && includeElements && item.elements && item.elements.length > 0 && (
           <div className={styles.elementsBadge}>
             {item.elements.map((element, idx) => (
@@ -369,7 +366,7 @@ const HeaderFooterContentComponent: React.FC = () => {
       {!loading && !error && !result && (
         <div className={styles.emptyState}>
           <Info24Regular style={{ fontSize: "48px", marginBottom: "16px" }} />
-          <div>点击"获取页眉页脚"按钮查看文档的页眉页脚内容</div>
+          <div>点击&ldquo;获取页眉页脚&rdquo;按钮查看文档的页眉页脚内容</div>
         </div>
       )}
 
@@ -410,10 +407,14 @@ const HeaderFooterContentComponent: React.FC = () => {
                     <DocumentPageBreak24Regular />
                     <span className={styles.sectionTitle}>节 {section.sectionIndex + 1}</span>
                     {section.differentFirstPage && (
-                      <Badge appearance="outline" size="small">首页不同</Badge>
+                      <Badge appearance="outline" size="small">
+                        首页不同
+                      </Badge>
                     )}
                     {section.differentOddAndEven && (
-                      <Badge appearance="outline" size="small">奇偶页不同</Badge>
+                      <Badge appearance="outline" size="small">
+                        奇偶页不同
+                      </Badge>
                     )}
                   </div>
                 </AccordionHeader>

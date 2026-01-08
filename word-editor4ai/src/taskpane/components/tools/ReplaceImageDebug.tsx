@@ -17,14 +17,17 @@ import {
   makeStyles,
   Spinner,
   Switch,
-  Textarea,
   tokens,
   Select,
   Card,
   CardHeader,
   Divider,
 } from "@fluentui/react-components";
-import { replaceImage, type ReplaceImageOptions, type ReplaceImageLocator } from "../../../word-tools/replaceImage";
+import {
+  replaceImage,
+  type ReplaceImageOptions,
+  type ReplaceImageLocator,
+} from "../../../word-tools/replaceImage";
 
 const useStyles = makeStyles({
   container: {
@@ -90,7 +93,9 @@ export const ReplaceImageDebug: React.FC = () => {
   const styles = useStyles();
 
   const [loading, setLoading] = useState(false);
-  const [locatorType, setLocatorType] = useState<"selection" | "index" | "search" | "range">("selection");
+  const [locatorType, setLocatorType] = useState<"selection" | "index" | "search" | "range">(
+    "selection"
+  );
 
   const [imageIndex, setImageIndex] = useState("0");
 
@@ -100,9 +105,9 @@ export const ReplaceImageDebug: React.FC = () => {
   const [searchMinHeight, setSearchMinHeight] = useState("");
   const [searchMaxHeight, setSearchMaxHeight] = useState("");
 
-  const [rangeType, setRangeType] = useState<"bookmark" | "heading" | "paragraph" | "section" | "contentControl">(
-    "paragraph"
-  );
+  const [rangeType, setRangeType] = useState<
+    "bookmark" | "heading" | "paragraph" | "section" | "contentControl"
+  >("paragraph");
   const [bookmarkName, setBookmarkName] = useState("myBookmark");
   const [headingText, setHeadingText] = useState("");
   const [headingLevel, setHeadingLevel] = useState("1");
@@ -127,7 +132,11 @@ export const ReplaceImageDebug: React.FC = () => {
   const [hyperlink, setHyperlink] = useState("");
   const [lockAspectRatio, setLockAspectRatio] = useState(true);
 
-  const [result, setResult] = useState<{ success: boolean; message: string; count?: number } | null>(null);
+  const [result, setResult] = useState<{
+    success: boolean;
+    message: string;
+    count?: number;
+  } | null>(null);
 
   const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -136,7 +145,7 @@ export const ReplaceImageDebug: React.FC = () => {
       reader.onload = (e) => {
         const dataUrl = e.target?.result as string;
         // 移除 Data URL 前缀，只保留纯 Base64 字符串 / Remove Data URL prefix, keep only pure Base64 string
-        const base64 = dataUrl.split(',')[1];
+        const base64 = dataUrl.split(",")[1];
         setImageBase64(base64);
         setImagePreview(dataUrl); // 预览仍使用完整的 Data URL / Preview still uses full Data URL
       };
@@ -307,7 +316,9 @@ export const ReplaceImageDebug: React.FC = () => {
           <Label weight="semibold">定位方式</Label>
           <Select
             value={locatorType}
-            onChange={(_, data) => setLocatorType(data.value as "selection" | "index" | "search" | "range")}
+            onChange={(_, data) =>
+              setLocatorType(data.value as "selection" | "index" | "search" | "range")
+            }
           >
             <option value="selection">当前选区</option>
             <option value="index">按索引</option>
@@ -388,7 +399,14 @@ export const ReplaceImageDebug: React.FC = () => {
               <Select
                 value={rangeType}
                 onChange={(_, data) =>
-                  setRangeType(data.value as "bookmark" | "heading" | "paragraph" | "section" | "contentControl")
+                  setRangeType(
+                    data.value as
+                      | "bookmark"
+                      | "heading"
+                      | "paragraph"
+                      | "section"
+                      | "contentControl"
+                  )
                 }
               >
                 <option value="bookmark">书签</option>
@@ -500,7 +518,11 @@ export const ReplaceImageDebug: React.FC = () => {
 
         {(locatorType === "search" || locatorType === "range") && (
           <div className={styles.formRow}>
-            <Switch checked={replaceAll} onChange={(_, data) => setReplaceAll(data.checked)} label="替换所有匹配项" />
+            <Switch
+              checked={replaceAll}
+              onChange={(_, data) => setReplaceAll(data.checked)}
+              label="替换所有匹配项"
+            />
           </div>
         )}
       </div>
@@ -509,7 +531,11 @@ export const ReplaceImageDebug: React.FC = () => {
 
       <div className={styles.section}>
         <div className={styles.formRow}>
-          <Switch checked={useNewImage} onChange={(_, data) => setUseNewImage(data.checked)} label="替换图片内容" />
+          <Switch
+            checked={useNewImage}
+            onChange={(_, data) => setUseNewImage(data.checked)}
+            label="替换图片内容"
+          />
         </div>
 
         {useNewImage && (
@@ -549,17 +575,31 @@ export const ReplaceImageDebug: React.FC = () => {
             <div className={styles.inlineRow}>
               <div style={{ flex: 1 }}>
                 <Label>宽度（磅）</Label>
-                <Input type="number" value={width} onChange={(_, data) => setWidth(data.value)} placeholder="200" />
+                <Input
+                  type="number"
+                  value={width}
+                  onChange={(_, data) => setWidth(data.value)}
+                  placeholder="200"
+                />
               </div>
               <div style={{ flex: 1 }}>
                 <Label>高度（磅）</Label>
-                <Input type="number" value={height} onChange={(_, data) => setHeight(data.value)} placeholder="150" />
+                <Input
+                  type="number"
+                  value={height}
+                  onChange={(_, data) => setHeight(data.value)}
+                  placeholder="150"
+                />
               </div>
             </div>
 
             <div className={styles.formRow}>
               <Label>替代文本</Label>
-              <Input value={altText} onChange={(_, data) => setAltText(data.value)} placeholder="图片描述" />
+              <Input
+                value={altText}
+                onChange={(_, data) => setAltText(data.value)}
+                placeholder="图片描述"
+              />
             </div>
 
             <div className={styles.formRow}>
@@ -591,7 +631,9 @@ export const ReplaceImageDebug: React.FC = () => {
       {result && (
         <Card className={styles.resultCard}>
           <CardHeader header={result.success ? "✅ 成功" : "❌ 失败"} />
-          <div className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}>
+          <div
+            className={`${styles.resultMessage} ${result.success ? styles.success : styles.error}`}
+          >
             {result.message}
           </div>
         </Card>

@@ -8,8 +8,6 @@
  * 描述: 文档节信息获取工具，用于获取并显示文档的分节符、页眉页脚配置等信息
  */
 
-/* global console */
-
 import * as React from "react";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -300,7 +298,7 @@ const DocumentSectionsComponent: React.FC = () => {
       {!loading && !error && sections.length === 0 && (
         <div className={styles.emptyState}>
           <Info24Regular style={{ fontSize: "48px", marginBottom: "16px" }} />
-          <div>点击"获取节信息"按钮查看文档的分节信息</div>
+          <div>点击&ldquo;获取节信息&rdquo;按钮查看文档的分节信息</div>
         </div>
       )}
 

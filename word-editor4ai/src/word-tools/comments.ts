@@ -7,8 +7,6 @@
  * 描述: 获取批注内容的工具核心逻辑，与 Word API 交互
  */
 
-/* global Word, console */
-
 import type { CommentInfo, CommentReplyInfo, GetCommentsOptions } from "./types";
 
 /**

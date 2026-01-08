@@ -7,8 +7,6 @@
  * 描述: 插入文本框工具核心逻辑
  */
 
-/* global Word, console */
-
 import type { InsertLocation, TextFormatExtended } from "./types";
 
 // 重新导出以保持向后兼容性 / Re-export for backward compatibility

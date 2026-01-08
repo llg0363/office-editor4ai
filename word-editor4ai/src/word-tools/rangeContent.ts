@@ -7,8 +7,6 @@
  * 描述: 获取指定范围内容的工具核心逻辑，支持通过书签、标题、段落索引等方式定位
  */
 
-/* global Word, console */
-
 import type {
   AnyContentElement,
   ContentControlElement,

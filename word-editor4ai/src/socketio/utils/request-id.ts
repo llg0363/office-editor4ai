@@ -15,7 +15,7 @@
  * @param prefix - Optional prefix for the ID (default: 'req')
  * @returns Unique request ID
  */
-export function generateRequestId(prefix: string = 'req'): string {
+export function generateRequestId(prefix: string = "req"): string {
   const timestamp = Date.now();
   const random = Math.random().toString(36).substring(2, 11);
   return `${prefix}-${timestamp}-${random}`;
@@ -29,7 +29,7 @@ export function generateRequestId(prefix: string = 'req'): string {
  * @returns Unique client ID
  */
 export function generateClientId(): string {
-  return generateRequestId('word-client');
+  return generateRequestId("word-client");
 }
 
 /**
@@ -39,7 +39,7 @@ export function generateClientId(): string {
  * @returns Timestamp in milliseconds, or null if invalid
  */
 export function extractTimestamp(requestId: string): number | null {
-  const parts = requestId.split('-');
+  const parts = requestId.split("-");
   if (parts.length < 2) {
     return null;
   }
@@ -55,6 +55,6 @@ export function extractTimestamp(requestId: string): number | null {
  * @returns True if valid
  */
 export function isValidRequestId(requestId: string): boolean {
-  const parts = requestId.split('-');
+  const parts = requestId.split("-");
   return parts.length >= 2 && !isNaN(parseInt(parts[1], 10));
 }

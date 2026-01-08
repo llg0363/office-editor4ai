@@ -7,8 +7,6 @@
  * 描述: 统一的文本替换工具，支持选区、搜索、范围三种定位方式
  */
 
-/* global Word, console */
-
 import type { TextFormatExtended, RangeLocator } from "./types";
 
 /**

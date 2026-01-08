@@ -1,5 +1,3 @@
-/* global Word, console */
-
 /**
  * Legacy function: Insert text into the document
  *
