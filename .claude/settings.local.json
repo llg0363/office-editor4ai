@@ -12,7 +12,8 @@
       "Bash(pnpm --filter excel-editor4ai lint:*)",
       "Bash(pnpm --filter ppt-editor4ai lint:*)",
       "Bash(pnpm --filter word-editor4ai lint:*)",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "mcp__atlassian__searchConfluenceUsingCql"
     ]
   }
 }

@@ -1,6 +1,10 @@
 ---
 name: create-socketio-event
 description: 快速创建 Socket.IO 事件的所有必要文件（Schema、word-tools 函数、Handler、测试）
+usage: |-
+  直接对我说："创建一个 Socket.IO 事件，用于..."
+  或者："我要实现 word:insert:text 事件"
+  或者说："添加一个新的 word get 事件，用于获取段落格式"
 ---
 
 # Socket.IO 事件开发 Skill
@@ -32,6 +36,8 @@ description: 快速创建 Socket.IO 事件的所有必要文件（Schema、word-
 4. **响应数据**：返回什么数据
 
 5. **可能的错误**：会抛出哪些特定错误
+
+如果用户提供了Confluence或者其它文档，你可以利用MCP工具，或者Web相关工具获取文档，然后从文档中提取上述信息。
 
 ### 第 2 步：收集信息
 

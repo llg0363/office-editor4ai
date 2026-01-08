@@ -12,6 +12,7 @@ import type { WordProtocol } from "../types/protocol";
 import type { Logger } from "../types";
 import { BaseHandler } from "./base-handler";
 import { getSelectedContent } from "../../word-tools/selectedContent";
+import { insertText } from "../../word-tools/insertText";
 import { replaceSelection } from "../../word-tools/replaceSelection";
 import type { TextFormatExtended, ProtocolImageData } from "../../word-tools/types";
 import {
@@ -109,65 +110,18 @@ export class InsertTextHandler extends BaseHandler<WordProtocol.InsertTextReques
 
     this.log("debug", `Inserting text at ${location} (requestId: ${request.requestId})`);
 
-    // Determine insertion location
-    let insertLocation: "Replace" | "Start" | "End" = "Replace";
-
-    switch (location) {
-      case "Cursor":
-        insertLocation = "Replace"; // Insert at cursor (replace empty selection)
-        break;
-      case "Start":
-        insertLocation = "Start";
-        break;
-      case "End":
-        insertLocation = "End";
-        break;
-    }
-
-    let inserted = false;
-
-    await Word.run(async (context) => {
-      let targetRange: Word.Range;
-
-      // Get target range based on location
-      if (location === "Start") {
-        // Insert at document start
-        const body = context.document.body;
-        targetRange = body.getRange("Start");
-      } else if (location === "End") {
-        // Insert at document end
-        const body = context.document.body;
-        targetRange = body.getRange("End");
-      } else {
-        // Insert at cursor (current selection)
-        const selection = context.document.getSelection();
-        selection.load("text");
-        await context.sync();
-        targetRange = selection;
-      }
-
-      // Insert text
-      const insertedRange = targetRange.insertText(text, insertLocation);
-
-      // Apply formatting if provided
-      if (format) {
-        const font = insertedRange.font;
-        if (format.bold !== undefined) font.bold = format.bold;
-        if (format.italic !== undefined) font.italic = format.italic;
-        if (format.fontSize !== undefined) font.size = format.fontSize;
-        if (format.fontName !== undefined) font.name = format.fontName;
-        if (format.color !== undefined) font.color = format.color;
-        if (format.underline !== undefined) font.underline = format.underline as Word.UnderlineType;
-      }
-
-      await context.sync();
-
-      inserted = true;
+    // Call word-tools insertText function
+    // 类型转换：WordProtocol.TextFormat 与 TextFormat 完全兼容，可以安全转换
+    // Type conversion: WordProtocol.TextFormat is fully compatible with TextFormat, safe to convert
+    const result = await insertText({
+      text,
+      location,
+      format: format as TextFormatExtended,
     });
 
     this.log("debug", `Text inserted successfully`);
 
-    return { inserted };
+    return result;
   }
 
   protected getErrorCode(error: unknown): ErrorCode {

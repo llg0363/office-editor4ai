@@ -1,6 +1,10 @@
 ---
 name: socketio-standard
 description: 管理 Socket.IO API 标准在 Confluence 上的文档维护
+usage: |-
+  对我说："帮我在 Confluence 上创建 Socket.IO 事件文档"
+  或者："更新 Socket.IO API 标准文档"
+  或者说："添加新事件的 Confluence 页面"
 ---
 
 # Socket.IO API 标准文档维护指南
