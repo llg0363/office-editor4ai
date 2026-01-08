@@ -7,8 +7,6 @@
  * 描述: 幻灯片移动工具核心逻辑，与 Office API 交互，支持修改幻灯片页码/排序
  */
 
-/* global PowerPoint, console */
-
 export interface SlideMoveOptions {
   fromIndex: number; // 源位置索引（从1开始）
   toIndex: number; // 目标位置索引（从1开始）

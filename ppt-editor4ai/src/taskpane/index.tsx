@@ -3,8 +3,6 @@ import { createRoot } from "react-dom/client";
 import App from "./components/App";
 import { FluentProvider, webLightTheme } from "@fluentui/react-components";
 
-/* global document, Office, HTMLElement */
-
 // Webpack HMR 类型定义 / Webpack HMR type definitions
 interface WebpackHotModule {
   hot?: {

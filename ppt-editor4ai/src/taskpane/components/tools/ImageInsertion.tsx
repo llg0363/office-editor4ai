@@ -23,8 +23,6 @@ import {
 import { insertImageToSlide, readImageAsBase64, fetchImageAsBase64 } from "../../../ppt-tools";
 import { Image24Regular, ArrowUpload24Regular } from "@fluentui/react-icons";
 
-/* global HTMLInputElement, File, alert, console */
-
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface ImageInsertionProps {}
 

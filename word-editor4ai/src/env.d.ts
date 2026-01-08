@@ -17,16 +17,4 @@ declare global {
   }
 }
 
-// ✅ 浏览器环境中的 process.env 支持
-interface Process {
-  env: {
-    NODE_ENV: "development" | "production" | "test";
-    SOCKET_IO_URL?: string;
-    DEBUG_SOCKET_IO?: string;
-  };
-}
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-declare const process: Process;
-
 export {};

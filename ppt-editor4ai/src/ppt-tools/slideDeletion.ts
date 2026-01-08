@@ -7,8 +7,6 @@
  * 描述: 幻灯片删除工具核心逻辑，与 Office API 交互
  */
 
-/* global PowerPoint, console */
-
 export interface DeleteSlideOptions {
   slideNumbers?: number[]; // 要删除的幻灯片页码数组（从1开始）
   deleteCurrentSlide?: boolean; // 是否删除当前选中的幻灯片（默认true）

@@ -7,8 +7,6 @@
  * 描述: 幻灯片截图工具核心逻辑，与 Office API 交互
  */
 
-/* global PowerPoint, console */
-
 /**
  * 截图选项
  */

@@ -25,8 +25,6 @@ import {
 import { insertShapeToSlide, COMMON_SHAPES, ShapeType } from "../../../ppt-tools";
 import { Shapes24Regular } from "@fluentui/react-icons";
 
-/* global console */
-
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface ShapeInsertionProps {}
 

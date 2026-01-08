@@ -10,8 +10,6 @@
  *       - Placeholder-Content: 使用删除+插入方式
  */
 
-/* global PowerPoint, Office, console */
-
 /**
  * 图片替换选项
  */

@@ -3,8 +3,6 @@
  * See LICENSE in the project root for license information.
  */
 
-/* global Office, console */
-
 // 当 Office 加载项准备就绪时执行
 Office.onReady(() => {
   // 如果需要，可以在此处调用 Office.js API

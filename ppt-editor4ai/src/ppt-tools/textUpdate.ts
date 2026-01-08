@@ -7,8 +7,6 @@
  * 描述: 文本框更新工具核心逻辑，与 Office API 交互
  */
 
-/* global PowerPoint, console */
-
 export interface TextUpdateOptions {
   elementId: string; // 要更新的元素ID
   text?: string; // 更新文本内容

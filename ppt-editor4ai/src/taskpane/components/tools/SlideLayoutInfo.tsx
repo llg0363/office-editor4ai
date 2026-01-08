@@ -8,8 +8,6 @@
  * 描述: 页面布局信息工具，用于获取并显示完整的页面布局、尺寸和元素详细信息
  */
 
-/* global console, navigator, setTimeout */
-
 import * as React from "react";
 import { useState } from "react";
 import {

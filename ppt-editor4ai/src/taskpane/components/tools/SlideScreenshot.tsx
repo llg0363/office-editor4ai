@@ -29,8 +29,6 @@ import {
 import type { SlideScreenshotResult } from "../../../ppt-tools";
 import { Camera24Regular, Image24Regular, Copy24Regular } from "@fluentui/react-icons";
 
-/* global alert, console, navigator, document */
-
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface SlideScreenshotProps {}
 

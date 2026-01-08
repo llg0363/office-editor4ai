@@ -26,7 +26,6 @@ export const SlideDeletion: React.FC = () => {
   // 获取幻灯片总数和当前页码
   const fetchSlideInfo = async () => {
     try {
-      /* global PowerPoint */
       await PowerPoint.run(async (context) => {
         const slides = context.presentation.slides;
         slides.load("items");

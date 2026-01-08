@@ -8,8 +8,6 @@
  * Description: Table cell update tool core logic - modify cell content by coordinates
  */
 
-/* global PowerPoint, console */
-
 /**
  * 单元格更新选项
  * Cell update options

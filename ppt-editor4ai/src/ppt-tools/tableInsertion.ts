@@ -7,8 +7,6 @@
  * 描述: 表格插入工具核心逻辑，与 Office API 交互
  */
 
-/* global PowerPoint, console */
-
 import { getSlideDimensions } from "./slideLayoutInfo";
 
 /**

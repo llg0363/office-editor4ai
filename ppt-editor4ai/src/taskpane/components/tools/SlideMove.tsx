@@ -45,7 +45,6 @@ export const SlideMove: React.FC = () => {
       setTotalSlides(info.length);
 
       // 获取当前选中的幻灯片
-      /* global PowerPoint */
       await PowerPoint.run(async (context) => {
         const selectedSlides = context.presentation.getSelectedSlides();
         selectedSlides.load("items");

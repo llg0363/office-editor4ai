@@ -7,8 +7,6 @@
  * 描述: 元素删除工具核心逻辑，与 Office API 交互
  */
 
-/* global PowerPoint, console */
-
 export interface DeleteElementOptions {
   slideNumber?: number; // 幻灯片页码（从1开始），不填则使用当前页
   elementId?: string; // 元素ID

@@ -3,8 +3,6 @@ import { useState } from "react";
 import { Button, Field, Textarea, Input, tokens, makeStyles } from "@fluentui/react-components";
 import { insertText } from "../../../ppt-tools";
 
-/* global HTMLTextAreaElement, HTMLInputElement */
-
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TextInsertionProps {
   // 不再需要传入 insertText 回调，直接使用工具函数

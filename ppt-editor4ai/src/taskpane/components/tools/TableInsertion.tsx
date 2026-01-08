@@ -27,8 +27,6 @@ import {
 import { insertTableToSlide, TABLE_TEMPLATES } from "../../../ppt-tools";
 import { Table24Regular } from "@fluentui/react-icons";
 
-/* global console */
-
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TableInsertionProps {}
 

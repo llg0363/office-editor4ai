@@ -22,8 +22,6 @@
  * 3. 等待 Microsoft 官方 API 支持
  */
 
-/* global console, File, FileReader, fetch */
-
 /**
  * 视频插入选项
  */

@@ -7,8 +7,6 @@
  * 描述: 元素列表获取工具核心逻辑，与 Office API 交互
  */
 
-/* global PowerPoint, console */
-
 export interface SlideElement {
   id: string;
   type: string; // Shape 的主类型，如 "Image", "TextBox", "Placeholder", "GeometricShape" 等

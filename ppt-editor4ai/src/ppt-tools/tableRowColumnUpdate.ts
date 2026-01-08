@@ -8,8 +8,6 @@
  * Description: Table row/column batch update tool - batch modify entire row or column
  */
 
-/* global PowerPoint, console */
-
 import { TableLocationOptions, CellUpdateResult } from "./tableCellUpdate";
 
 /**

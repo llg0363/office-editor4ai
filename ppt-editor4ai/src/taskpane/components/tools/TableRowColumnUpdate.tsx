@@ -29,8 +29,6 @@ import {
   getTableColumnContent,
 } from "../../../ppt-tools";
 
-/* global PowerPoint */
-
 const useStyles = makeStyles({
   container: {
     display: "flex",

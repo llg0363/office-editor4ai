@@ -2,8 +2,6 @@ import * as React from "react";
 import { useState } from "react";
 import { Button, Field, Textarea, tokens, makeStyles } from "@fluentui/react-components";
 
-/* global HTMLTextAreaElement */
-
 interface TextInsertionProps {
   // 插入文本的回调函数 / Callback function to insert text
   insertText: (text: string) => void;

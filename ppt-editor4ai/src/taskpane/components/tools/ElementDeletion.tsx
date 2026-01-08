@@ -120,7 +120,6 @@ export const ElementDeletion: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      /* global PowerPoint */
       await PowerPoint.run(async (context) => {
         const shapes = context.presentation.getSelectedShapes();
         const shapeCount = shapes.getCount();

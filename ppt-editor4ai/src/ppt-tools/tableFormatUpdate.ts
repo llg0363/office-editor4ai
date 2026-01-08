@@ -8,8 +8,6 @@
  * Description: Table format update tool core logic - modify table/cell format properties
  */
 
-/* global PowerPoint, console */
-
 /**
  * 表格定位选项
  * Table location options

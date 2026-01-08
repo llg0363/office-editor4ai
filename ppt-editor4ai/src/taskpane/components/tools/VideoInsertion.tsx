@@ -32,8 +32,6 @@ import {
 import { insertVideoToSlide, readVideoAsBase64, fetchVideoAsBase64 } from "../../../ppt-tools";
 import { Video24Regular, ArrowUpload24Regular, ErrorCircle24Regular } from "@fluentui/react-icons";
 
-/* global HTMLInputElement, File, console */
-
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface VideoInsertionProps {}
 
