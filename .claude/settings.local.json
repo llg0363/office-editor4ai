@@ -13,7 +13,9 @@
       "Bash(pnpm --filter ppt-editor4ai lint:*)",
       "Bash(pnpm --filter word-editor4ai lint:*)",
       "Bash(find:*)",
-      "mcp__atlassian__searchConfluenceUsingCql"
+      "mcp__atlassian__searchConfluenceUsingCql",
+      "mcp__atlassian__getVisibleJiraProjects",
+      "mcp__atlassian__lookupJiraAccountId"
     ]
   }
 }

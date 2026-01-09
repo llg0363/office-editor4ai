@@ -26,13 +26,14 @@ import {
   getPageContent,
   getPageStats,
   type PageInfo,
+  type PageStats,
   type AnyContentElement,
   type GetPageContentOptions,
   type ParagraphElement,
   type TableElement,
   type InlinePictureElement,
   type ContentControlElement,
-} from "../../../word-tools";
+} from "@/word-tools";
 
 /**
  * 获取元素类型的友好显示名称
@@ -228,12 +229,7 @@ const PageContent: React.FC = () => {
   const styles = useStyles();
   const [pageNumber, setPageNumber] = useState<string>("1");
   const [pageInfo, setPageInfo] = useState<PageInfo | null>(null);
-  const [stats, setStats] = useState<{
-    totalElements: number;
-    textElements: number;
-    imageElements: number;
-    tableElements: number;
-  } | null>(null);
+  const [stats, setStats] = useState<PageStats | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);

@@ -129,3 +129,37 @@ lsof -ti:3002 | xargs kill -9  # macOS
 - `docs/SOCKET_IO_API_STANDARD.md` - 完整协议规范
 - `docs/DEVELOPER_GUIDE.md` - 开发指南
 
+## Jira & Confluence 集成
+
+### Jira 项目
+- **项目名称**: Office4AI
+- **项目 Key**: `OF4AI`
+- **项目 ID**: 10110
+- **项目类型**: Software (Classic)
+- **访问地址**: https://turingfocus.atlassian.net/projects/OF4AI
+- **问题类型**:
+  - 故事 (Story) - 用户功能需求
+  - 任务 (Task) - 特殊的小任务
+  - 缺陷 (Bug) - 问题或错误
+  - 长篇故事 (Epic) - 相关缺陷、故事和任务集
+  - 子任务 (Sub-task) - 大任务中的小任务
+
+### Confluence 空间
+- **空间名称**: OFFICE4AI-Workspace-Socket.IO
+- **空间 Key**: `OFFICE4AI`
+- **空间 ID**: 29655042
+- **访问地址**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI
+- **用途**: Socket.IO API 协议文档和规范
+
+### 快速链接
+- **Jira 项目**: https://turingfocus.atlassian.net/browse/OF4AI
+- **Confluence 首页**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/overview
+- **Word 事件索引**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29851649
+
+### 使用 MCP 工具管理项目
+可以通过 MCP 工具直接与 Jira 和 Confluence 交互：
+- 创建/查询/更新 Jira 问题
+- 添加评论和状态流转
+- 创建/更新 Confluence 文档
+- 搜索和浏览文档内容
+

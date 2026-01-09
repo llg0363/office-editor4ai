@@ -162,6 +162,30 @@ export interface PageInfo {
 }
 
 /**
+ * 页面统计信息 / Page Statistics
+ *
+ * @remarks
+ * 包含页面级别的详细统计信息，用于分析页面内容构成
+ * Contains detailed page-level statistics for analyzing page content composition
+ */
+export interface PageStats {
+  /** 页面索引（从0开始）/ Page index (0-based) */
+  pageIndex: number;
+  /** 元素总数 / Total element count */
+  elementCount: number;
+  /** 字符数 / Character count */
+  characterCount: number;
+  /** 段落数 / Paragraph count */
+  paragraphCount: number;
+  /** 表格数 / Table count */
+  tableCount: number;
+  /** 图片数 / Image count (including inline pictures) */
+  imageCount: number;
+  /** 内容控件数 / Content control count */
+  contentControlCount: number;
+}
+
+/**
  * 范围定位器类型 / Range Locator Type
  */
 export type RangeLocatorType = "bookmark" | "heading" | "paragraph" | "section" | "contentControl";

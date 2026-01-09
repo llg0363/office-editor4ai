@@ -8,13 +8,13 @@
 
 import type { ErrorCode } from "@/shared";
 import { ErrorCodes } from "@/shared";
-import type { WordProtocol } from "../types/protocol";
+import type { WordProtocol } from "@/socketio/types";
 import type { Logger } from "../types";
 import { BaseHandler } from "./base-handler";
-import { getSelectedContent } from "../../word-tools/selectedContent";
-import { insertText } from "../../word-tools/insertText";
-import { replaceSelection } from "../../word-tools/replaceSelection";
-import type { TextFormatExtended, ProtocolImageData } from "../../word-tools/types";
+import { getSelectedContent } from "@/word-tools";
+import { insertText } from "@/word-tools";
+import { replaceSelection } from "@/word-tools";
+import type { TextFormatExtended, ProtocolImageData } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
   InsertTextRequestSchema,

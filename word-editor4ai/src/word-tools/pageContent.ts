@@ -9,6 +9,7 @@
 
 import type {
   PageInfo,
+  PageStats,
   ParagraphElement,
   TableElement,
   InlinePictureElement,
@@ -389,15 +390,7 @@ export async function getPageText(pageNumber: number): Promise<string> {
  * console.log(`第1页包含 ${stats.elementCount} 个元素，${stats.characterCount} 个字符`);
  * ```
  */
-export async function getPageStats(pageNumber: number): Promise<{
-  pageIndex: number;
-  elementCount: number;
-  characterCount: number;
-  paragraphCount: number;
-  tableCount: number;
-  imageCount: number;
-  contentControlCount: number;
-}> {
+export async function getPageStats(pageNumber: number): Promise<PageStats> {
   try {
     const page = await getPageContent(pageNumber, {
       includeText: true,
