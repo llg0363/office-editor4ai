@@ -14,6 +14,7 @@ import {
   Accordion,
   AccordionHeader,
   AccordionItem,
+  AccordionPanel,
 } from '@fluentui/react-components';
 import { ChevronDown24Regular, Navigation24Regular, Dismiss24Regular } from '@fluentui/react-icons';
 import type {
@@ -123,10 +124,6 @@ const useStyles = makeStyles({
     padding: '10px 12px',
     height: '44px',
     minWidth: 'unset',
-  },
-  accordionHeaderCollapsed: {
-    padding: '10px 8px',
-    justifyContent: 'center',
   },
   submenuItem: {
     width: '100%',
@@ -239,11 +236,12 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
     const Icon = item.icon;
     const isActive = selectedId === item.id;
     const itemStyles = isSubmenu ? styles.submenuItem : styles.menuItem;
+    const activeStyles = isSubmenu ? styles.submenuItemActive : styles.menuItemActive;
 
     const button = (
       <Button
         appearance="subtle"
-        className={`${itemStyles} ${isActive ? styles.submenuItemActive : ''}`}
+        className={`${itemStyles} ${isActive ? activeStyles : ''}`}
         onClick={() => onSelectionChange(item.id, parentId)}
       >
         <div className={styles.menuItemContent}>
@@ -270,9 +268,38 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
     const hasActiveChild =
       group.children?.some((child) => selectedId === child.id) || false;
 
-    const headerButton = (
+    // 子菜单
+    const children = group.children || [];
+
+    // 折叠模式下使用普通 Button，不使用 AccordionHeader
+    if (isCollapsed) {
+      const collapsedButton = (
+        <Button
+          appearance="subtle"
+          className={`${styles.menuItem} ${styles.menuItemCollapsed} ${
+            hasActiveChild ? styles.menuItemActive : ''
+          }`}
+          onClick={() => handleToggleGroup(group.id)}
+        >
+          <div className={styles.menuItemContent}>
+            {renderIcon(Icon)}
+          </div>
+        </Button>
+      );
+
+      return (
+        <div key={group.id} className={styles.accordion}>
+          <Tooltip content={group.label} positioning="after" relationship="label">
+            {collapsedButton}
+          </Tooltip>
+        </div>
+      );
+    }
+
+    // 展开模式下使用 AccordionHeader
+    const header = (
       <AccordionHeader
-        className={`${styles.accordionHeader} ${isCollapsed ? styles.accordionHeaderCollapsed : ''} ${
+        className={`${styles.accordionHeader} ${
           hasActiveChild ? styles.menuItemActive : ''
         }`}
         expandIconPosition="end"
@@ -281,44 +308,19 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
       >
         <div className={styles.menuItemContent}>
           {renderIcon(Icon)}
-          {!isCollapsed && (
-            <>
-              <span className={styles.label}>{group.label}</span>
-            </>
-          )}
+          <span className={styles.label}>{group.label}</span>
         </div>
       </AccordionHeader>
     );
 
-    // 折叠模式下使用 Tooltip
-    const header = isCollapsed ? (
-      <Tooltip content={group.label} positioning="after" relationship="label">
-        {headerButton}
-      </Tooltip>
-    ) : (
-      headerButton
-    );
-
-    // 子菜单
-    const children = group.children || [];
-    const submenu = !isCollapsed && (
-      <div>
+    const submenu = (
+      <AccordionPanel>
         {children.map((child) => (
           <div key={child.id}>{renderMenuItem(child, group.id, true)}</div>
         ))}
-      </div>
+      </AccordionPanel>
     );
 
-    // 折叠模式下不使用 Accordion，直接渲染按钮
-    if (isCollapsed) {
-      return (
-        <div key={group.id} className={styles.accordion}>
-          {header}
-        </div>
-      );
-    }
-
-    // 展开模式下使用 Accordion
     return (
       <AccordionItem
         key={group.id}
@@ -368,7 +370,12 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
 
         {/* 分组列表 */}
         {!isCollapsed ? (
-          <Accordion multiple openItems={Object.keys(expandedState)}>
+          <Accordion
+            multiple
+            openItems={Object.entries(expandedState)
+              .filter(([_, isOpen]) => isOpen)
+              .map(([key]) => key)}
+          >
             {config.groups.map((group) => renderGroup(group))}
           </Accordion>
         ) : (
