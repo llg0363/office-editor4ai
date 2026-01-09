@@ -2,7 +2,6 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./components/App";
 import { FluentProvider, webLightTheme } from "@fluentui/react-components";
-import "./styles/sidebar.css";
 import { WordSocketClient } from "../socketio/client";
 import { socketLogger, setSocketClient, getSocketClient } from "./socket-instance";
 import { SocketProvider } from "./SocketContext";

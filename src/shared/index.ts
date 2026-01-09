@@ -12,6 +12,9 @@ export * from "./error-codes";
 // Export protocol utilities
 export * from "./protocol";
 
+// Export shared components
+export * from "./components/NavigationTree";
+
 // Export namespaces from socketio-types (namespaces need regular exports, not export type)
 export { WordEvents, PptEvents, ExcelEvents, ClientEvents } from "./socketio-types";
 

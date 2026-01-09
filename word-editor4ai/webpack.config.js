@@ -5,7 +5,6 @@ const devCerts = require("office-addin-dev-certs");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 const webpack = require("webpack");
-const PreloadWebpackPlugin = require("preload-webpack-plugin");
 const Dotenv = require("dotenv-webpack");
 
 const urlDev = "https://localhost:3002/";
@@ -102,7 +101,6 @@ module.exports = async (env, options) => {
       extensions: [".ts", ".tsx", ".html", ".js"],
       alias: {
         '@': path.resolve(__dirname, 'src'),
-        '@/shared': path.resolve(__dirname, 'src/shared'),
       },
     },
     module: {
@@ -124,10 +122,6 @@ module.exports = async (env, options) => {
           test: /\.html$/,
           exclude: /node_modules/,
           use: "html-loader",
-        },
-        {
-          test: /\.css$/,
-          use: ["style-loader", "css-loader"],
         },
         {
           test: /\.(png|jpg|jpeg|ttf|woff|woff2|gif|ico)$/,

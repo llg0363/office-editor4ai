@@ -1,0 +1,387 @@
+/**
+ * 文件名: NavigationTree.tsx
+ * 创建日期: 2025/1/9
+ * 描述: 共享的导航树组件，支持展开/折叠和二级菜单
+ */
+
+import * as React from 'react';
+import { useState, useCallback, useMemo } from 'react';
+import {
+  makeStyles,
+  tokens,
+  Button,
+  Tooltip,
+  Accordion,
+  AccordionHeader,
+  AccordionItem,
+} from '@fluentui/react-components';
+import { ChevronDown24Regular, Navigation24Regular, Dismiss24Regular } from '@fluentui/react-icons';
+import type {
+  NavigationTreeProps,
+  NavigationItem,
+  ExpandedStateMap,
+} from './types';
+
+const useStyles = makeStyles({
+  root: {
+    width: '180px',
+    height: '100%',
+    backgroundColor: tokens.colorNeutralBackground2,
+    borderRight: `1px solid ${tokens.colorNeutralStroke1}`,
+    display: 'flex',
+    flexDirection: 'column',
+    transition: 'width 0.3s ease',
+    flexShrink: 0,
+    boxSizing: 'border-box',
+  },
+  rootCollapsed: {
+    width: '56px',
+  },
+  scrollContainer: {
+    flex: 1,
+    minHeight: 0,
+    overflowY: 'auto',
+    overflowX: 'hidden',
+    padding: '8px 0',
+    // 使用原生滚动条，不添加额外样式
+    scrollbarGutter: 'stable',
+  },
+  scrollContainerCollapsed: {
+    padding: '8px 2px',
+  },
+  toggleButtonWrapper: {
+    padding: '8px 0',
+    flexShrink: 0,
+  },
+  toggleButtonWrapperCollapsed: {
+    padding: '8px 2px',
+  },
+  toggleButton: {
+    width: '100%',
+    justifyContent: 'center',
+    padding: '8px 4px',
+    marginBottom: '8px',
+    height: '36px',
+    minWidth: 'unset',
+  },
+  toggleButtonCollapsed: {
+    padding: '6px',
+    margin: '0 auto',
+    width: '40px',
+    minWidth: '40px',
+  },
+  menuItem: {
+    width: '100%',
+    justifyContent: 'flex-start',
+    padding: '10px 12px',
+    height: '44px',
+    minWidth: 'unset',
+  },
+  menuItemCollapsed: {
+    padding: '10px 8px',
+    justifyContent: 'center',
+  },
+  menuItemActive: {
+    backgroundColor: tokens.colorNeutralBackground3Selected,
+  },
+  menuItemContent: {
+    display: 'flex',
+    alignItems: 'center',
+    width: '100%',
+    gap: '10px',
+  },
+  icon: {
+    fontSize: '24px',
+    width: '24px',
+    height: '24px',
+    flexShrink: 0,
+  },
+  label: {
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightRegular,
+    flex: 1,
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+  },
+  chevron: {
+    fontSize: '16px',
+    marginLeft: 'auto',
+    flexShrink: 0,
+    transition: 'transform 0.2s ease',
+  },
+  chevronExpanded: {
+    transform: 'rotate(0deg)',
+  },
+  chevronCollapsed: {
+    transform: 'rotate(-90deg)',
+  },
+  accordion: {
+    marginBottom: '4px',
+  },
+  accordionHeader: {
+    padding: '10px 12px',
+    height: '44px',
+    minWidth: 'unset',
+  },
+  accordionHeaderCollapsed: {
+    padding: '10px 8px',
+    justifyContent: 'center',
+  },
+  submenuItem: {
+    width: '100%',
+    justifyContent: 'flex-start',
+    padding: '8px 12px 8px 38px',
+    height: '40px',
+    minWidth: 'unset',
+  },
+  submenuItemActive: {
+    backgroundColor: tokens.colorNeutralBackground3Selected,
+  },
+});
+
+/**
+ * NavigationTree 组件
+ *
+ * 提供一个可折叠的侧边栏导航树，支持：
+ * - 展开/折叠模式
+ * - 二级菜单（分组）
+ * - 键盘导航
+ * - 无障碍支持
+ */
+export const NavigationTree: React.FC<NavigationTreeProps> = ({
+  config,
+  selectedId,
+  isCollapsed,
+  onSelectionChange,
+  onCollapsedChange,
+}) => {
+  const styles = useStyles();
+
+  // 初始化展开状态
+  const initialExpandedState = useMemo(() => {
+    const state: ExpandedStateMap = {};
+    config.groups.forEach((group) => {
+      if (group.type === 'group' && group.defaultExpanded) {
+        state[group.id] = true;
+      }
+    });
+    return state;
+  }, [config.groups]);
+
+  const [expandedState, setExpandedState] = useState<ExpandedStateMap>(initialExpandedState);
+
+  // 处理分组展开/折叠
+  const handleToggleGroup = useCallback(
+    (groupId: string) => {
+      if (isCollapsed) {
+        // 折叠模式下点击分组，导航到第一个子项
+        const group = config.groups.find((g) => g.id === groupId);
+        if (group && group.children && group.children.length > 0) {
+          onSelectionChange(group.children[0].id, groupId);
+        }
+      } else {
+        // 展开模式下切换展开状态
+        setExpandedState((prev) => ({
+          ...prev,
+          [groupId]: !prev[groupId],
+        }));
+      }
+    },
+    [isCollapsed, config.groups, onSelectionChange]
+  );
+
+  // 渲染图标
+  const renderIcon = useCallback(
+    (Icon: React.ComponentType<{ className?: string }>) => {
+      return <Icon className={styles.icon} />;
+    },
+    [styles.icon]
+  );
+
+  // 渲染首页按钮
+  const renderHomeButton = () => {
+    const { home } = config;
+    const Icon = home.icon;
+    const isActive = selectedId === home.id;
+
+    const button = (
+      <Button
+        appearance="subtle"
+        className={`${styles.menuItem} ${isCollapsed ? styles.menuItemCollapsed : ''} ${
+          isActive ? styles.menuItemActive : ''
+        }`}
+        onClick={() => onSelectionChange(home.id)}
+      >
+        <div className={styles.menuItemContent}>
+          {renderIcon(Icon)}
+          {!isCollapsed && <span className={styles.label}>{home.label}</span>}
+        </div>
+      </Button>
+    );
+
+    if (isCollapsed) {
+      return (
+        <Tooltip content={home.label} positioning="after" relationship="label">
+          {button}
+        </Tooltip>
+      );
+    }
+    return button;
+  };
+
+  // 渲染菜单项（叶子节点）
+  const renderMenuItem = (
+    item: NavigationItem,
+    parentId?: string,
+    isSubmenu = false
+  ) => {
+    const Icon = item.icon;
+    const isActive = selectedId === item.id;
+    const itemStyles = isSubmenu ? styles.submenuItem : styles.menuItem;
+
+    const button = (
+      <Button
+        appearance="subtle"
+        className={`${itemStyles} ${isActive ? styles.submenuItemActive : ''}`}
+        onClick={() => onSelectionChange(item.id, parentId)}
+      >
+        <div className={styles.menuItemContent}>
+          {renderIcon(Icon)}
+          {!isCollapsed && <span className={styles.label}>{item.label}</span>}
+        </div>
+      </Button>
+    );
+
+    if (isCollapsed) {
+      return (
+        <Tooltip content={item.label} positioning="after" relationship="label">
+          {button}
+        </Tooltip>
+      );
+    }
+    return button;
+  };
+
+  // 渲染分组（可展开的菜单项）
+  const renderGroup = (group: NavigationItem) => {
+    const Icon = group.icon;
+    const isExpanded = expandedState[group.id] || false;
+    const hasActiveChild =
+      group.children?.some((child) => selectedId === child.id) || false;
+
+    const headerButton = (
+      <AccordionHeader
+        className={`${styles.accordionHeader} ${isCollapsed ? styles.accordionHeaderCollapsed : ''} ${
+          hasActiveChild ? styles.menuItemActive : ''
+        }`}
+        expandIconPosition="end"
+        expandIcon={<ChevronDownRegular />}
+        button={{
+          appearance: 'subtle',
+          onClick: () => handleToggleGroup(group.id),
+        }}
+      >
+        <div className={styles.menuItemContent}>
+          {renderIcon(Icon)}
+          {!isCollapsed && (
+            <>
+              <span className={styles.label}>{group.label}</span>
+            </>
+          )}
+        </div>
+      </AccordionHeader>
+    );
+
+    // 折叠模式下使用 Tooltip
+    const header = isCollapsed ? (
+      <Tooltip content={group.label} positioning="after" relationship="label">
+        {headerButton}
+      </Tooltip>
+    ) : (
+      headerButton
+    );
+
+    // 子菜单
+    const children = group.children || [];
+    const submenu = !isCollapsed && (
+      <div>
+        {children.map((child) => (
+          <div key={child.id}>{renderMenuItem(child, group.id, true)}</div>
+        ))}
+      </div>
+    );
+
+    // 折叠模式下不使用 Accordion，直接渲染按钮
+    if (isCollapsed) {
+      return (
+        <div key={group.id} className={styles.accordion}>
+          {header}
+        </div>
+      );
+    }
+
+    // 展开模式下使用 Accordion
+    return (
+      <AccordionItem
+        key={group.id}
+        value={group.id}
+        className={styles.accordion}
+        open={isExpanded}
+        onToggle={() => handleToggleGroup(group.id)}
+      >
+        {header}
+        {submenu}
+      </AccordionItem>
+    );
+  };
+
+  const ChevronDownRegular = () => (
+    <ChevronDown24Regular
+      className={`${styles.chevron} ${styles.chevronExpanded}`}
+    />
+  );
+
+  return (
+    <div className={`${styles.root} ${isCollapsed ? styles.rootCollapsed : ''}`}>
+      {/* 折叠/展开按钮 */}
+      <div
+        className={`${styles.toggleButtonWrapper} ${
+          isCollapsed ? styles.toggleButtonWrapperCollapsed : ''
+        }`}
+      >
+        <Button
+          appearance="subtle"
+          className={`${styles.toggleButton} ${
+            isCollapsed ? styles.toggleButtonCollapsed : ''
+          }`}
+          onClick={onCollapsedChange}
+          title={isCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+        >
+          {isCollapsed ? <Navigation24Regular /> : <Dismiss24Regular />}
+        </Button>
+      </div>
+
+      {/* 可滚动菜单容器 */}
+      <div
+        className={`${styles.scrollContainer} ${
+          isCollapsed ? styles.scrollContainerCollapsed : ''
+        }`}
+      >
+        {/* 首页按钮 */}
+        {renderHomeButton()}
+
+        {/* 分组列表 */}
+        {!isCollapsed ? (
+          <Accordion multiple openItems={Object.keys(expandedState)}>
+            {config.groups.map((group) => renderGroup(group))}
+          </Accordion>
+        ) : (
+          config.groups.map((group) => renderGroup(group))
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default NavigationTree;
