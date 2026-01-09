@@ -40,12 +40,19 @@ export function validateRequest(request: unknown): request is BaseRequest {
   }
 
   // Validate documentUri format
+  // 支持的格式 / Supported formats:
+  // - file:/// (已保存文档 / Saved documents)
+  // - word:session- (未保存文档 / Unsaved documents)
+  // - http:// / https:// (远程文档 / Remote documents)
   if (
     !req.documentUri.startsWith("file:///") &&
+    !req.documentUri.startsWith("word:session-") &&
     !req.documentUri.startsWith("http://") &&
     !req.documentUri.startsWith("https://")
   ) {
-    throw new ValidationError("documentUri must start with file:///, http://, or https://");
+    throw new ValidationError(
+      "documentUri must start with file:///, word:session-, http://, or https://"
+    );
   }
 
   return true;

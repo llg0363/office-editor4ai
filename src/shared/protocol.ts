@@ -84,7 +84,12 @@ export function validateRequest(
     return "Missing documentUri";
   }
 
+  // 支持的格式 / Supported formats:
+  // - file:/// (已保存文档 / Saved documents)
+  // - word:session- (未保存文档 / Unsaved documents)
+  // - http:// / https:// (远程文档 / Remote documents)
   if (!request.documentUri.startsWith("file:///") &&
+      !request.documentUri.startsWith("word:session-") &&
       !request.documentUri.startsWith("http://") &&
       !request.documentUri.startsWith("https://")) {
     return "Invalid documentUri format";

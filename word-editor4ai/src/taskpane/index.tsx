@@ -5,6 +5,7 @@ import { FluentProvider, webLightTheme } from "@fluentui/react-components";
 import { WordSocketClient } from "../socketio/client";
 import { socketLogger, setSocketClient, getSocketClient } from "./socket-instance";
 import { SocketProvider } from "./SocketContext";
+import { getStableDocumentUri } from "../socketio/utils/document-uri";
 
 // Webpack HMR 类型定义 / Webpack HMR type definitions
 interface WebpackHotModule {
@@ -19,35 +20,23 @@ const rootElement: HTMLElement | null = document.getElementById("container");
 const root = rootElement ? createRoot(rootElement) : undefined;
 
 /**
- * Get document URI from Word API
- */
-async function getDocumentUri(): Promise<string> {
-  try {
-    let documentUri: string = "";
-
-    await Word.run(async (context) => {
-      const _document = context.document;
-      // Note: Word.js Document doesn't have a 'url' property in the type definition
-      // We'll use a generated URI based on timestamp and a random ID
-      documentUri = `word:doc-${Date.now()}-${Math.random().toString(36).substring(7)}`;
-      // CRITICAL: Must sync context to complete Word.run() properly
-      await context.sync();
-    });
-
-    return documentUri;
-  } catch (error) {
-    console.warn("[Socket.IO] Could not get document URI, using fallback:", error);
-    return `word:doc-${Date.now()}`;
-  }
-}
-
-/**
  * Initialize Socket.IO client
  */
 async function initializeSocketClient(): Promise<void> {
   try {
-    // Get document URI first
-    const documentUri = await getDocumentUri();
+    // Get stable document URI
+    // 使用新的稳定 URI 生成策略 / Use new stable URI generation strategy
+    //
+    // 算法原理 / Algorithm Principles:
+    // 1. 优先从 Word API 获取文件路径 (file:/// 格式)
+    // 2. 失败则从 sessionStorage 读取缓存
+    // 3. 仍然失败则生成新的会话级 URI (word:session- 格式)
+    //
+    // 优势 / Advantages:
+    // - 已保存文档：fullName 稳定，刷新后不变
+    // - 未保存文档：sessionStorage 持久化，刷新后保持一致
+    // - 自动降级：任何环节失败都有备用方案
+    const documentUri = await getStableDocumentUri();
     console.log("[Socket.IO] Document URI:", documentUri);
 
     // Create Socket.IO client instance (static import - no dynamic import needed!)
