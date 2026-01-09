@@ -605,3 +605,51 @@ export type GetDocumentStructureResponse = z.infer<typeof GetDocumentStructureRe
 export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;
 export type DocumentStatsResult = z.infer<typeof DocumentStatsResultSchema>;
 export type GetDocumentStatsResponse = z.infer<typeof GetDocumentStatsResponseSchema>;
+
+// ============================================================================
+// Style Schemas
+// ============================================================================
+
+/**
+ * Style info schema
+ */
+export const StyleInfoSchema = z.object({
+  name: z.string().min(1, "Style name is required"),
+  type: z.enum(["Paragraph", "Character", "Table", "List"]),
+  builtIn: z.boolean(),
+  inUse: z.boolean(),
+  description: z.string().optional(),
+});
+
+/**
+ * Get styles options schema
+ */
+export const GetStylesOptionsSchema = z.object({
+  includeBuiltIn: z.boolean().optional().default(true),
+  includeCustom: z.boolean().optional().default(true),
+  includeUnused: z.boolean().optional().default(false),
+  detailedInfo: z.boolean().optional().default(false),
+});
+
+/**
+ * Request schema for word:get:styles
+ */
+export const GetStylesRequestSchema = BaseRequestSchema.extend({
+  options: GetStylesOptionsSchema.optional(),
+});
+
+/**
+ * Response schema for word:get:styles
+ */
+export const GetStylesResponseSchema = BaseResponseSchema.extend({
+  data: z.array(StyleInfoSchema).optional(),
+});
+
+// ============================================================================
+// Style Type Exports
+// ============================================================================
+
+export type StyleInfo = z.infer<typeof StyleInfoSchema>;
+export type GetStylesOptions = z.infer<typeof GetStylesOptionsSchema>;
+export type GetStylesRequest = z.infer<typeof GetStylesRequestSchema>;
+export type GetStylesResponse = z.infer<typeof GetStylesResponseSchema>;

@@ -9,7 +9,7 @@
  */
 
 import * as React from "react";
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { makeStyles, tokens, Button } from "@fluentui/react-components";
 import {
   Home24Regular,
@@ -31,6 +31,7 @@ import {
   DocumentHeader24Regular,
   Textbox24Regular,
   Comment24Regular,
+  DesignIdeas24Regular,
   ArrowSwap24Regular,
   ArrowDown24Regular,
   Image24Regular,
@@ -52,7 +53,7 @@ interface SidebarProps {
 const useStyles = makeStyles({
   sidebar: {
     width: "180px",
-    height: "100vh",
+    height: "100%", // 使用 100% 继承父容器高度 / Use 100% to inherit parent height
     backgroundColor: tokens.colorNeutralBackground2,
     borderRight: `1px solid ${tokens.colorNeutralStroke1}`,
     display: "flex",
@@ -66,28 +67,10 @@ const useStyles = makeStyles({
   },
   scrollContainer: {
     flex: 1,
+    minHeight: 0, // 关键：允许 flex 子元素收缩 / Critical: allow flex child to shrink
     overflowY: "auto",
     overflowX: "hidden",
     padding: "8px 0",
-    // 隐藏滚动条但保持滚动功能 / Hide scrollbar but keep scroll functionality
-    scrollbarWidth: "thin",
-    scrollbarColor: "transparent transparent",
-    "::-webkit-scrollbar": {
-      width: "6px",
-    },
-    "::-webkit-scrollbar-track": {
-      background: "transparent",
-    },
-    "::-webkit-scrollbar-thumb": {
-      background: "transparent",
-      borderRadius: "3px",
-    },
-    ":hover": {
-      scrollbarColor: `${tokens.colorNeutralStroke2} transparent`,
-      "::-webkit-scrollbar-thumb": {
-        background: tokens.colorNeutralStroke2,
-      },
-    },
   },
   scrollContainerCollapsed: {
     padding: "8px 2px",
@@ -231,6 +214,23 @@ const Sidebar: React.FC<SidebarProps> = ({
   const [deleteExpanded, setDeleteExpanded] = useState(false);
   const [updateExpanded, setUpdateExpanded] = useState(false);
   const [queryExpanded, setQueryExpanded] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // 处理滚动事件，显示滚动条并在停止滚动后隐藏
+  const handleScroll = useCallback(() => {
+    setIsScrolling(true);
+
+    // 清除之前的定时器
+    if (scrollTimeoutRef.current) {
+      clearTimeout(scrollTimeoutRef.current);
+    }
+
+    // 1 秒后隐藏滚动条
+    scrollTimeoutRef.current = setTimeout(() => {
+      setIsScrolling(false);
+    }, 1000);
+  }, []);
 
   return (
     <div className={`${styles.sidebar} ${isCollapsed ? styles.sidebarCollapsed : ""}`}>
@@ -250,7 +250,10 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       {/* 可滚动菜单容器 / Scrollable menu container */}
       <div
-        className={`${styles.scrollContainer} ${isCollapsed ? styles.scrollContainerCollapsed : ""}`}
+        className={`${styles.scrollContainer} ${
+          isCollapsed ? styles.scrollContainerCollapsed : ""
+        } sidebar-scroll-container ${isScrolling ? "is-scrolling" : ""}`}
+        onScroll={handleScroll}
       >
         {/* 首页菜单项 */}
         <Button
@@ -782,6 +785,20 @@ const Sidebar: React.FC<SidebarProps> = ({
               <div className={styles.menuItemContent}>
                 <Comment24Regular className={styles.icon} />
                 <span className={styles.label}>批注内容获取</span>
+              </div>
+            </Button>
+            <Button
+              appearance="subtle"
+              className={`${styles.submenuItem} ${
+                currentPage === "query" && currentTool === "styles"
+                  ? styles.submenuItemActive
+                  : styles.submenuItemHover
+              }`}
+              onClick={() => onNavigate("query", "styles")}
+            >
+              <div className={styles.menuItemContent}>
+                <DesignIdeas24Regular className={styles.icon} />
+                <span className={styles.label}>样式获取</span>
               </div>
             </Button>
             <Button

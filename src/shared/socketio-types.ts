@@ -139,6 +139,19 @@ export namespace WordEvents {
    */
   export interface GetDocumentStatsRequest extends BaseRequest {}
 
+  /**
+   * Request: Get document styles
+   * Event: word:get:styles
+   */
+  export interface GetStylesRequest extends BaseRequest {
+    options?: GetStylesOptions;
+  }
+
+  /**
+   * Response: Get document styles
+   */
+  export interface GetStylesResponse extends BaseResponse<StyleInfo[]> {}
+
   // ------------------------------------------------------------------------
   // Text Operations
   // ------------------------------------------------------------------------
@@ -384,6 +397,36 @@ export interface TOCOptions {
 export interface ExportOptions {
   includeImages?: boolean;
   includeTables?: boolean;
+}
+
+/**
+ * Style information
+ */
+export interface StyleInfo {
+  /** Localized style name (e.g., "标题一", "正文") */
+  name: string;
+  /** Style type: Paragraph, Character, Table, or List */
+  type: "Paragraph" | "Character" | "Table" | "List";
+  /** Whether this is a built-in Word style */
+  builtIn: boolean;
+  /** Whether this style is currently used in the document */
+  inUse: boolean;
+  /** Style description (optional) */
+  description?: string;
+}
+
+/**
+ * Options for retrieving document styles
+ */
+export interface GetStylesOptions {
+  /** Whether to include built-in styles (default: true) */
+  includeBuiltIn?: boolean;
+  /** Whether to include custom styles (default: true) */
+  includeCustom?: boolean;
+  /** Whether to include unused styles (default: false) */
+  includeUnused?: boolean;
+  /** Whether to include detailed information like description (default: false) */
+  detailedInfo?: boolean;
 }
 
 /**

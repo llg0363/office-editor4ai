@@ -2,6 +2,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./components/App";
 import { FluentProvider, webLightTheme } from "@fluentui/react-components";
+import "./styles/sidebar.css";
 
 // Webpack HMR 类型定义 / Webpack HMR type definitions
 interface WebpackHotModule {

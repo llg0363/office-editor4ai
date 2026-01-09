@@ -55,6 +55,10 @@ import {
   GetDocumentStructureResponseSchema,
   GetDocumentStatsRequestSchema,
   GetDocumentStatsResponseSchema,
+  StyleInfoSchema,
+  GetStylesOptionsSchema,
+  GetStylesRequestSchema,
+  GetStylesResponseSchema,
 } from "../schemas/word-schemas";
 
 /**
@@ -155,6 +159,12 @@ export namespace WordProtocol {
   // word:get:documentStats
   export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;
   export type GetDocumentStatsResponse = z.infer<typeof GetDocumentStatsResponseSchema>;
+
+  // word:get:styles
+  export type StyleInfo = z.infer<typeof StyleInfoSchema>;
+  export type GetStylesOptions = z.infer<typeof GetStylesOptionsSchema>;
+  export type GetStylesRequest = z.infer<typeof GetStylesRequestSchema>;
+  export type GetStylesResponse = z.infer<typeof GetStylesResponseSchema>;
 }
 
 // ============================================================================

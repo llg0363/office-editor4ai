@@ -15,7 +15,10 @@
       "Bash(find:*)",
       "mcp__atlassian__searchConfluenceUsingCql",
       "mcp__atlassian__getVisibleJiraProjects",
-      "mcp__atlassian__lookupJiraAccountId"
+      "mcp__atlassian__lookupJiraAccountId",
+      "mcp__atlassian__getJiraIssue",
+      "Bash(pnpm --filter word-editor4ai vitest run:*)",
+      "Bash(pnpm --filter word-editor4ai test:*)"
     ]
   }
 }

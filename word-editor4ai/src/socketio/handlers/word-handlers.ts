@@ -14,11 +14,13 @@ import { BaseHandler } from "./base-handler";
 import { getSelectedContent } from "@/word-tools";
 import { insertText } from "@/word-tools";
 import { replaceSelection } from "@/word-tools";
-import type { TextFormatExtended, ProtocolImageData } from "@/word-tools";
+import { getDocumentStyles } from "@/word-tools";
+import type { TextFormatExtended, ProtocolImageData, StyleInfo } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
   InsertTextRequestSchema,
   ReplaceSelectionRequestSchema,
+  GetStylesRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -211,17 +213,75 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
 }
 
 /**
+ * Handler for word:get:styles event
+ */
+export class GetStylesHandler extends BaseHandler<WordProtocol.GetStylesRequest> {
+  constructor(logger?: Logger) {
+    super("GetStyles", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.GetStylesRequest {
+    try {
+      return GetStylesRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(
+    request: WordProtocol.GetStylesRequest
+  ): Promise<StyleInfo[]> {
+    this.log("debug", `Getting document styles (requestId: ${request.requestId})`);
+
+    // Call word-tools function
+    const result = await getDocumentStyles(request.options);
+
+    this.log("debug", `Retrieved ${result.length} styles`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle style-specific errors
+      if (message.includes("style")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
   private getSelectedContent: GetSelectedContentHandler;
   private insertText: InsertTextHandler;
   private replaceSelection: ReplaceSelectionHandler;
+  private getStyles: GetStylesHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
     this.insertText = new InsertTextHandler(logger);
     this.replaceSelection = new ReplaceSelectionHandler(logger);
+    this.getStyles = new GetStylesHandler(logger);
   }
 
   /**
@@ -232,6 +292,7 @@ export class WordHandlers {
       ["word:get:selectedContent", this.getSelectedContent],
       ["word:insert:text", this.insertText],
       ["word:replace:selection", this.replaceSelection],
+      ["word:get:styles", this.getStyles],
     ]);
   }
 

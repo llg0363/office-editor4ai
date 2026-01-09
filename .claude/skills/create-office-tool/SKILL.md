@@ -123,6 +123,15 @@ pnpm --filter word-editor4ai tsc --noEmit   # 类型检查
 
 ## 参考资料
 
+### 官方文档
+- **[Office JavaScript API 参考文档（中文）](https://learn.microsoft.com/zh-cn/office/dev/add-ins/reference/javascript-api-for-office)** - Office.js API 完整参考文档
+- **[Office JavaScript API reference documentation (English)](https://learn.microsoft.com/en-us/office/dev/add-ins/reference/javascript-api-for-office)** - Office.js API 完整参考文档（英文版）
+- **[Office Add-ins 文档中心](https://learn.microsoft.com/zh-cn/office/dev/add-ins/)** - Office 加载项开发文档门户
+- **[常见 JavaScript API 对象模型](https://learn.microsoft.com/zh-cn/office/dev/add-ins/develop/office-javascript-api-object-model)** - 了解 Document、Context 等核心对象
+
+> **提示**: 当开发过程中遇到 API 接口不清晰或需要查询具体对象、方法、属性的用法时，请访问上述官方文档进行查询。官方文档包含完整的 API 参考、代码示例和最佳实践。
+
+### 项目内部文档
 - 完整代码模板和详细说明，见 [reference.md](reference.md)
 - 实际项目中的工具实现示例，见 [examples.md](examples.md)
 

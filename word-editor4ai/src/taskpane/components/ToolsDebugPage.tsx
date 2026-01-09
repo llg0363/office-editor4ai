@@ -42,6 +42,7 @@ import { UpdateTableOfContents } from "./tools/UpdateTableOfContents";
 import { QueryTableOfContents } from "./tools/QueryTableOfContents";
 import { InsertEquationDebug } from "./tools/InsertEquationDebug";
 import { ExportContentDebug } from "./tools/ExportContentDebug";
+import { Styles } from "./tools/Styles";
 
 interface ToolsDebugPageProps {
   selectedTool: string;
@@ -50,7 +51,7 @@ interface ToolsDebugPageProps {
 const useStyles = makeStyles({
   container: {
     padding: "16px",
-    minHeight: "100vh",
+    height: "100%",
     minWidth: "280px", // 确保内容区有最小宽度
     backgroundColor: tokens.colorNeutralBackground1,
   },
@@ -415,6 +416,18 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
             </p>
             <div className={styles.toolContainer}>
               <TableOfContentsDebug />
+            </div>
+          </>
+        );
+      case "styles":
+        return (
+          <>
+            <h1 className={styles.title}>文档样式获取工具</h1>
+            <p className={styles.subtitle}>
+              获取文档中的所有样式，支持过滤内置/自定义样式、已使用/未使用样式，以及获取详细信息
+            </p>
+            <div className={styles.toolContainer}>
+              <Styles />
             </div>
           </>
         );

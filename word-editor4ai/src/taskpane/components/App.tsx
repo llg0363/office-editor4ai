@@ -18,7 +18,7 @@ import ToolsDebugPage from "./ToolsDebugPage";
 const useStyles = makeStyles({
   root: {
     display: "flex",
-    height: "100vh",
+    height: "100%",
     width: "100%",
     overflow: "hidden",
   },
