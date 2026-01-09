@@ -26,7 +26,7 @@ import type {
 const useStyles = makeStyles({
   root: {
     width: '180px',
-    height: '100%',
+    height: '100vh',
     backgroundColor: tokens.colorNeutralBackground2,
     borderRight: `1px solid ${tokens.colorNeutralStroke1}`,
     display: 'flex',
@@ -34,6 +34,7 @@ const useStyles = makeStyles({
     transition: 'width 0.3s ease',
     flexShrink: 0,
     boxSizing: 'border-box',
+    overflow: 'hidden',
   },
   rootCollapsed: {
     width: '56px',
@@ -44,8 +45,10 @@ const useStyles = makeStyles({
     overflowY: 'auto',
     overflowX: 'hidden',
     padding: '8px 0',
-    // 使用原生滚动条，不添加额外样式
+    // 使用原生滚动条，不添加额外样式 / Use native scrollbar without extra styles
     scrollbarGutter: 'stable',
+    // 阻止滚动事件冒泡到父容器 / Prevent scroll event from bubbling to parent
+    overscrollBehavior: 'contain',
   },
   scrollContainerCollapsed: {
     padding: '8px 2px',
@@ -70,6 +73,12 @@ const useStyles = makeStyles({
     margin: '0 auto',
     width: '40px',
     minWidth: '40px',
+  },
+  toggleIcon: {
+    transition: 'transform 0.3s ease',
+  },
+  toggleIconCollapsed: {
+    transform: 'rotate(180deg)',
   },
   menuItem: {
     width: '100%',
@@ -297,13 +306,21 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
     }
 
     // 展开模式下使用 AccordionHeader
+    const chevronIcon = (
+      <ChevronDown24Regular
+        className={`${styles.chevron} ${
+          isExpanded ? styles.chevronExpanded : styles.chevronCollapsed
+        }`}
+      />
+    );
+
     const header = (
       <AccordionHeader
         className={`${styles.accordionHeader} ${
           hasActiveChild ? styles.menuItemActive : ''
         }`}
         expandIconPosition="end"
-        expandIcon={<ChevronDownRegular />}
+        expandIcon={chevronIcon}
         onClick={() => handleToggleGroup(group.id)}
       >
         <div className={styles.menuItemContent}>
@@ -333,11 +350,6 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
     );
   };
 
-  const ChevronDownRegular = () => (
-    <ChevronDown24Regular
-      className={`${styles.chevron} ${styles.chevronExpanded}`}
-    />
-  );
 
   return (
     <div className={`${styles.root} ${isCollapsed ? styles.rootCollapsed : ''}`}>
@@ -355,7 +367,11 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
           onClick={onCollapsedChange}
           title={isCollapsed ? '展开侧边栏' : '折叠侧边栏'}
         >
-          {isCollapsed ? <Navigation24Regular /> : <Dismiss24Regular />}
+          <Navigation24Regular 
+            className={`${styles.toggleIcon} ${
+              isCollapsed ? styles.toggleIconCollapsed : ''
+            }`}
+          />
         </Button>
       </div>
 
