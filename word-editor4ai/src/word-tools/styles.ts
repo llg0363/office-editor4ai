@@ -167,7 +167,7 @@ export async function getDocumentStyles(options: GetStylesOptions = {}): Promise
       return styleList;
     });
   } catch (error) {
-    console.error("Failed to retrieve document styles:", error);
-    throw error;
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Failed to retrieve document styles: ${errorMessage}`);
   }
 }

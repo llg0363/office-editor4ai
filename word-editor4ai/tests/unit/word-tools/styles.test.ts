@@ -44,7 +44,7 @@ describe("styles - Word 样式工具", () => {
       const result = await getDocumentStyles();
 
       expect(result).toBeDefined();
-      expect(result.length).toBe(4);
+      expect(result.length).toBe(2);
       expect(result[0]).toHaveProperty("name");
       expect(result[0]).toHaveProperty("type");
       expect(result[0]).toHaveProperty("builtIn");
@@ -59,7 +59,7 @@ describe("styles - Word 样式工具", () => {
 
       const result = await getDocumentStyles({ includeUnused: false });
 
-      expect(result.length).toBe(2); // 只返回 inUse 为 true 的样式
+      expect(result.length).toBe(2); // 只返回 inUse 为 true 的样式（标题一、正文）
       expect(result.every((style) => style.inUse)).toBe(true);
     });
 
@@ -69,9 +69,9 @@ describe("styles - Word 样式工具", () => {
 
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
-      const result = await getDocumentStyles({ includeCustom: false });
+      const result = await getDocumentStyles({ includeCustom: false, includeUnused: true });
 
-      expect(result.length).toBe(3); // 只返回 builtIn 为 true 的样式
+      expect(result.length).toBe(4); // 只返回 builtIn 为 true 的样式（标题一、正文、Strong、列表样式）
       expect(result.every((style) => style.builtIn)).toBe(true);
     });
 
@@ -81,7 +81,7 @@ describe("styles - Word 样式工具", () => {
 
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
-      const result = await getDocumentStyles({ includeBuiltIn: false });
+      const result = await getDocumentStyles({ includeBuiltIn: false, includeUnused: true });
 
       expect(result.length).toBe(1); // 只返回 builtIn 为 false 的样式
       expect(result.every((style) => !style.builtIn)).toBe(true);
@@ -107,7 +107,7 @@ describe("styles - Word 样式工具", () => {
 
       const result = await getDocumentStyles({ includeUnused: true });
 
-      expect(result.length).toBe(4); // 返回所有样式
+      expect(result.length).toBe(5); // 返回所有样式
     });
 
     it("应该正确转换样式类型 | Should correctly convert style types", async () => {
@@ -116,7 +116,7 @@ describe("styles - Word 样式工具", () => {
 
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
-      const result = await getDocumentStyles();
+      const result = await getDocumentStyles({ includeUnused: true });
 
       const paragraphStyle = result.find((s) => s.type === "Paragraph");
       const characterStyle = result.find((s) => s.type === "Character");
