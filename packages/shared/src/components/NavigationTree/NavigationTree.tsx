@@ -16,7 +16,7 @@ import {
   AccordionItem,
   AccordionPanel,
 } from '@fluentui/react-components';
-import { ChevronDown24Regular, Navigation24Regular, Dismiss24Regular } from '@fluentui/react-icons';
+import { ChevronDown24Regular, Navigation24Regular } from '@fluentui/react-icons';
 import type {
   NavigationTreeProps,
   NavigationItem,
@@ -114,17 +114,21 @@ const useStyles = makeStyles({
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   },
-  chevron: {
-    fontSize: '16px',
-    marginLeft: 'auto',
-    flexShrink: 0,
-    transition: 'transform 0.2s ease',
+  chevronWrapper: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+    transformOrigin: 'center',
   },
   chevronExpanded: {
     transform: 'rotate(0deg)',
   },
   chevronCollapsed: {
     transform: 'rotate(-90deg)',
+  },
+  chevronIcon: {
+    fontSize: '16px',
   },
   accordion: {
     marginBottom: '4px',
@@ -306,12 +310,15 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
     }
 
     // 展开模式下使用 AccordionHeader
+    // 使用包裹器应用旋转动画 / Use wrapper to apply rotation animation
     const chevronIcon = (
-      <ChevronDown24Regular
-        className={`${styles.chevron} ${
+      <span
+        className={`${styles.chevronWrapper} ${
           isExpanded ? styles.chevronExpanded : styles.chevronCollapsed
         }`}
-      />
+      >
+        <ChevronDown24Regular className={styles.chevronIcon} />
+      </span>
     );
 
     const header = (
