@@ -97,7 +97,7 @@ Office.onReady(async () => {
 
   // Render React app immediately (don't wait for Socket.IO)
   root?.render(
-    <FluentProvider theme={webLightTheme}>
+    <FluentProvider theme={webLightTheme} style={{ height: "100%" }}>
       <SocketProvider>
         <App />
       </SocketProvider>
@@ -112,7 +112,7 @@ if (module.hot) {
     import("./components/App").then((module) => {
       const NextApp = module.default;
       root?.render(
-        <FluentProvider theme={webLightTheme}>
+        <FluentProvider theme={webLightTheme} style={{ height: "100%" }}>
           <NextApp />
         </FluentProvider>
       );

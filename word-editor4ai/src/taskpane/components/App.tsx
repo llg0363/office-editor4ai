@@ -24,8 +24,10 @@ const useStyles = makeStyles({
   },
   content: {
     flex: 1,
-    minWidth: "320px", // 移动端最小宽度
+    minWidth: "320px", // 移动端最小宽度 / Mobile minimum width
     maxWidth: "100%",
+    height: "100%", // 固定高度 / Fixed height
+    minHeight: 0, // 允许 flex 子项收缩 / Allow flex child to shrink
     overflowX: "auto",
     overflowY: "auto",
   },
