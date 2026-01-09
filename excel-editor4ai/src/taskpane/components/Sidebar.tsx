@@ -8,9 +8,9 @@
  * 描述: Excel 侧边栏导航组件，使用共享的 NavigationTree
  */
 
-import * as React from 'react';
-import { NavigationTree } from '@office4ai/shared';
-import { excelNavigationConfig } from '../config/navigation';
+import * as React from "react";
+import { NavigationTree } from "@office4ai/shared";
+import { excelNavigationConfig } from "../config/navigation";
 
 interface SidebarProps {
   currentPage: string;
@@ -34,8 +34,8 @@ const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   // 计算当前选中的项 ID
   const selectedId = React.useMemo(() => {
-    if (currentPage === 'home') {
-      return 'home';
+    if (currentPage === "home") {
+      return "home";
     }
     if (currentTool) {
       return currentTool;
@@ -47,14 +47,14 @@ const Sidebar: React.FC<SidebarProps> = ({
   const handleSelectionChange = React.useCallback(
     (itemId: string, parentId?: string) => {
       // 判断是否是首页
-      if (itemId === 'home') {
-        onNavigate('home');
+      if (itemId === "home") {
+        onNavigate("home");
         return;
       }
 
       // 判断是否是分组项（父级）
       const group = excelNavigationConfig.groups.find((g) => g.id === itemId);
-      if (group && group.type === 'group') {
+      if (group && group.type === "group") {
         // 点击分组，导航到第一个子项（如果有）
         if (group.children && group.children.length > 0) {
           onNavigate(itemId, group.children[0].id);

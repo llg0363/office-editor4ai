@@ -253,9 +253,7 @@ export const SlideMove: React.FC = () => {
             backgroundColor: "#fafafa",
           }}
         >
-          <div style={{ fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>
-            幻灯片列表:
-          </div>
+          <div style={{ fontSize: "12px", fontWeight: 600, marginBottom: "8px" }}>幻灯片列表:</div>
           {slidesInfo.map((slide) => (
             <div
               key={slide.id}
@@ -277,11 +275,25 @@ export const SlideMove: React.FC = () => {
       )}
 
       {/* 方法1: 移动指定幻灯片 */}
-      <div style={{ marginBottom: "16px", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }}>
+      <div
+        style={{
+          marginBottom: "16px",
+          padding: "12px",
+          border: "1px solid #ccc",
+          borderRadius: "4px",
+        }}
+      >
         <h4 style={{ marginTop: 0, marginBottom: "12px", fontSize: "14px", fontWeight: 600 }}>
           方法1: 移动指定幻灯片
         </h4>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "8px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "8px",
+            marginBottom: "8px",
+          }}
+        >
           <div>
             <label
               htmlFor="fromIndex"
@@ -351,7 +363,14 @@ export const SlideMove: React.FC = () => {
       </div>
 
       {/* 方法2: 移动当前幻灯片 */}
-      <div style={{ marginBottom: "16px", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }}>
+      <div
+        style={{
+          marginBottom: "16px",
+          padding: "12px",
+          border: "1px solid #ccc",
+          borderRadius: "4px",
+        }}
+      >
         <h4 style={{ marginTop: 0, marginBottom: "12px", fontSize: "14px", fontWeight: 600 }}>
           方法2: 移动当前选中的幻灯片
         </h4>
@@ -452,11 +471,13 @@ export const SlideMove: React.FC = () => {
           style={{
             width: "100%",
             padding: "8px 16px",
-            backgroundColor: loading || !moveCurrentTo || currentSlideIndex === 0 ? "#ccc" : "#0078d4",
+            backgroundColor:
+              loading || !moveCurrentTo || currentSlideIndex === 0 ? "#ccc" : "#0078d4",
             color: "white",
             border: "none",
             borderRadius: "4px",
-            cursor: loading || !moveCurrentTo || currentSlideIndex === 0 ? "not-allowed" : "pointer",
+            cursor:
+              loading || !moveCurrentTo || currentSlideIndex === 0 ? "not-allowed" : "pointer",
             fontSize: "14px",
             fontWeight: 600,
           }}
@@ -466,11 +487,25 @@ export const SlideMove: React.FC = () => {
       </div>
 
       {/* 方法3: 交换两张幻灯片 */}
-      <div style={{ marginBottom: "16px", padding: "12px", border: "1px solid #ccc", borderRadius: "4px" }}>
+      <div
+        style={{
+          marginBottom: "16px",
+          padding: "12px",
+          border: "1px solid #ccc",
+          borderRadius: "4px",
+        }}
+      >
         <h4 style={{ marginTop: 0, marginBottom: "12px", fontSize: "14px", fontWeight: 600 }}>
           方法3: 交换两张幻灯片位置
         </h4>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "8px" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: "8px",
+            marginBottom: "8px",
+          }}
+        >
           <div>
             <label
               htmlFor="swapIndex1"

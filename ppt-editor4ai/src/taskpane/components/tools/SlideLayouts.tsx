@@ -182,7 +182,7 @@ const SlideLayoutsComponent: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [creating, setCreating] = useState(false);
   const [insertPosition, setInsertPosition] = useState<string>("");
-  
+
   // 用于存储定时器 ID，以便在组件卸载时清理 / Store timer IDs for cleanup on unmount
   const timersRef = useRef<NodeJS.Timeout[]>([]);
 
@@ -359,7 +359,9 @@ const SlideLayoutsComponent: React.FC = () => {
               size="large"
               icon={
                 copied ? (
-                  <CheckmarkCircle24Regular style={{ color: tokens.colorPaletteGreenForeground1 }} />
+                  <CheckmarkCircle24Regular
+                    style={{ color: tokens.colorPaletteGreenForeground1 }}
+                  />
                 ) : (
                   <Copy24Regular />
                 )

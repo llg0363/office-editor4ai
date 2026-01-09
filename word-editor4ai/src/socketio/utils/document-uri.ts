@@ -63,13 +63,16 @@
 // Use global Word object (provided by Office.js)
 // 使用全局对象而不是 import，以避免测试中的模块解析问题
 // Use global object instead of import to avoid module resolution issues in tests
-declare const Word: any;
+interface WordApi {
+  run: <T>(callback: (context: unknown) => Promise<T>) => Promise<T>;
+}
+declare const Word: WordApi;
 
 /**
  * sessionStorage 存储键名
  * sessionStorage storage key
  */
-const STORAGE_KEY = 'office4ai:documentUri';
+const STORAGE_KEY = "office4ai:documentUri";
 
 /**
  * Document URI 缓存结构
@@ -77,7 +80,7 @@ const STORAGE_KEY = 'office4ai:documentUri';
  */
 interface DocumentUriCache {
   uri: string;
-  source: 'file' | 'session';
+  source: "file" | "session";
   createdAt: number;
 }
 
@@ -101,7 +104,7 @@ export async function getStableDocumentUri(): Promise<string> {
     // 成功获取文件路径，转换为 file:/// 格式
     // Successfully got file path, convert to file:/// format
     const uri = filePathToFileUri(filePath);
-    cacheDocumentUri(uri, 'file');
+    cacheDocumentUri(uri, "file");
     return uri;
   }
 
@@ -118,7 +121,7 @@ export async function getStableDocumentUri(): Promise<string> {
 
   // 步骤 4: 缓存并返回
   // Step 4: Cache and return
-  cacheDocumentUri(sessionUri, 'session');
+  cacheDocumentUri(sessionUri, "session");
   return sessionUri;
 }
 
@@ -144,7 +147,7 @@ async function getDocumentPathFromWordApi(): Promise<string | null> {
 
       // 加载 fullName 属性
       // Load fullName property
-      doc.load('fullName');
+      doc.load("fullName");
 
       // 同步文档状态
       // Sync document state
@@ -175,7 +178,7 @@ async function getDocumentPathFromWordApi(): Promise<string | null> {
     //
     // 这些情况下都应该降级到 sessionStorage 方案
     // In all these cases, fallback to sessionStorage solution
-    console.debug('Failed to get document path from Word API:', error);
+    console.debug("Failed to get document path from Word API:", error);
     return null;
   }
 }
@@ -250,7 +253,7 @@ function getCachedDocumentUri(): DocumentUriCache | null {
     //
     // 返回 null 触发生成新 URI
     // Return null to trigger new URI generation
-    console.debug('Failed to read from sessionStorage:', error);
+    console.debug("Failed to read from sessionStorage:", error);
     return null;
   }
 }
@@ -274,7 +277,7 @@ function getCachedDocumentUri(): DocumentUriCache | null {
  * @param uri - 要缓存的 URI / URI to cache
  * @param source - URI 来源 / URI source ('file' | 'session')
  */
-function cacheDocumentUri(uri: string, source: 'file' | 'session'): void {
+function cacheDocumentUri(uri: string, source: "file" | "session"): void {
   try {
     const cache: DocumentUriCache = {
       uri,
@@ -293,7 +296,7 @@ function cacheDocumentUri(uri: string, source: 'file' | 'session'): void {
     //
     // 最坏情况：下次调用会生成新 URI（当前行为）
     // Worst case: Next call will generate new URI (current behavior)
-    console.debug('Failed to cache to sessionStorage:', error);
+    console.debug("Failed to cache to sessionStorage:", error);
   }
 }
 

@@ -152,10 +152,7 @@ const TableInsertion: React.FC<TableInsertionProps> = () => {
   } | null>(null);
 
   // 处理模板选择
-  const handleTemplateChange = (
-    _event: React.SyntheticEvent,
-    data: { optionValue?: string }
-  ) => {
+  const handleTemplateChange = (_event: React.SyntheticEvent, data: { optionValue?: string }) => {
     const templateId = data.optionValue as string;
     setSelectedTemplate(templateId);
 

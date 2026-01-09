@@ -301,7 +301,8 @@ export const TextUpdate: React.FC = () => {
             border: "1px solid #a80000",
           }}
         >
-          ⚠️ 选中的元素类型 &quot;{selectedShapeType}&quot; 不支持文本编辑，请选择文本框、占位符或几何形状
+          ⚠️ 选中的元素类型 &quot;{selectedShapeType}&quot;
+          不支持文本编辑，请选择文本框、占位符或几何形状
         </div>
       )}
 

@@ -66,7 +66,7 @@ const TextInsertion: React.FC<TextInsertionProps> = () => {
     // 解析位置参数 / Parse position parameters
     const leftValue = left.trim() === "" ? undefined : parseFloat(left);
     const topValue = top.trim() === "" ? undefined : parseFloat(top);
-    
+
     await insertText(text, leftValue, topValue);
   };
 
@@ -89,32 +89,27 @@ const TextInsertion: React.FC<TextInsertionProps> = () => {
       <Field className={styles.textAreaField} size="large" label="输入待插入文本">
         <Textarea size="large" value={text} onChange={handleTextChange} />
       </Field>
-      
+
       <div className={styles.positionContainer}>
         <Field className={styles.positionField} label="X 坐标 (可选)">
-          <Input 
-            type="number" 
-            value={left} 
+          <Input
+            type="number"
+            value={left}
             onChange={handleLeftChange}
             placeholder="留空使用默认"
           />
         </Field>
         <Field className={styles.positionField} label="Y 坐标 (可选)">
-          <Input 
-            type="number" 
-            value={top} 
-            onChange={handleTopChange}
-            placeholder="留空使用默认"
-          />
+          <Input type="number" value={top} onChange={handleTopChange} placeholder="留空使用默认" />
         </Field>
       </div>
-      
+
       <div className={styles.hint}>
         💡 位置范围提示: <br />
-        标准 16:9 幻灯片尺寸约为 720×540 磅 (points)<br />
-        X 范围: 0-720, Y 范围: 0-540
+        标准 16:9 幻灯片尺寸约为 720×540 磅 (points)
+        <br />X 范围: 0-720, Y 范围: 0-540
       </div>
-      
+
       <Field className={styles.instructions}>点击正文按钮插入.</Field>
       <Button appearance="primary" disabled={false} size="large" onClick={handleTextInsertion}>
         确认插入

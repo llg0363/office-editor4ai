@@ -9,14 +9,7 @@
  */
 
 import React, { useState } from "react";
-import {
-  Button,
-  Field,
-  Textarea,
-  Input,
-  tokens,
-  makeStyles,
-} from "@fluentui/react-components";
+import { Button, Field, Textarea, Input, tokens, makeStyles } from "@fluentui/react-components";
 import {
   updateTableCell,
   updateTableCellsBatch,
@@ -203,7 +196,9 @@ export const TableCellUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       // 转换为0开始的索引
       const content = await getTableCellContent(row - 1, col - 1, tableLocation);
       setCellText(content);
@@ -237,7 +232,9 @@ export const TableCellUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       // 转换为0开始的索引
       const result = await updateTableCell(
         { rowIndex: row - 1, columnIndex: col - 1, text: cellText },
@@ -307,7 +304,9 @@ export const TableCellUpdate: React.FC = () => {
         return;
       }
 
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       const result = await updateTableCellsBatch({ cells }, tableLocation);
 
       if (result.success) {
@@ -403,7 +402,11 @@ export const TableCellUpdate: React.FC = () => {
           <Button onClick={handleGetCellContent} disabled={loading || isUpdateDisabled}>
             获取单元格内容
           </Button>
-          <Button appearance="primary" onClick={handleUpdateCell} disabled={loading || isUpdateDisabled}>
+          <Button
+            appearance="primary"
+            onClick={handleUpdateCell}
+            disabled={loading || isUpdateDisabled}
+          >
             {loading ? "更新中..." : "更新单元格"}
           </Button>
         </div>

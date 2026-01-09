@@ -130,7 +130,7 @@ const useStyles = makeStyles({
 
 export const TableFormatUpdate: React.FC = () => {
   const styles = useStyles();
-  
+
   // 表格定位
   const [shapeId, setShapeId] = useState<string>("");
   const [tableIndex, setTableIndex] = useState<string>("0");
@@ -149,7 +149,9 @@ export const TableFormatUpdate: React.FC = () => {
   const [fontUnderline, setFontUnderline] = useState<boolean>(false);
   const [borderWidth, setBorderWidth] = useState<string>("");
   const [borderColor, setBorderColor] = useState<string>("");
-  const [horizontalAlignment, setHorizontalAlignment] = useState<"" | "Left" | "Center" | "Right" | "Justify">("");
+  const [horizontalAlignment, setHorizontalAlignment] = useState<
+    "" | "Left" | "Center" | "Right" | "Justify"
+  >("");
   const [verticalAlignment, setVerticalAlignment] = useState<"" | "Top" | "Middle" | "Bottom">("");
   const [rowHeight, setRowHeight] = useState<string>("");
   const [columnWidth, setColumnWidth] = useState<string>("");
@@ -220,7 +222,7 @@ export const TableFormatUpdate: React.FC = () => {
   // 构建格式选项对象
   const buildFormatOptions = () => {
     const options: Partial<CellFormatOptions> = {};
-    
+
     if (backgroundColor.trim()) options.backgroundColor = backgroundColor.trim();
     if (fontName.trim()) options.fontName = fontName.trim();
     if (fontSize.trim()) options.fontSize = parseFloat(fontSize);
@@ -257,7 +259,9 @@ export const TableFormatUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       // 转换为0开始的索引
       const result = await updateCellFormat(
         { rowIndex: row - 1, columnIndex: col - 1, ...formatOptions },
@@ -299,13 +303,15 @@ export const TableFormatUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       // 转换为0开始的索引
       const rowFormatOptions: RowFormatOptions = {
         rowIndex: row - 1,
         ...formatOptions,
       };
-      
+
       if (rowHeight.trim()) {
         rowFormatOptions.height = parseFloat(rowHeight);
       }
@@ -347,13 +353,15 @@ export const TableFormatUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       // 转换为0开始的索引
       const columnFormatOptions: ColumnFormatOptions = {
         columnIndex: col - 1,
         ...formatOptions,
       };
-      
+
       if (columnWidth.trim()) {
         columnFormatOptions.width = parseFloat(columnWidth);
       }
@@ -399,7 +407,9 @@ export const TableFormatUpdate: React.FC = () => {
   return (
     <div className={styles.container}>
       <div className={styles.title}>表格格式更新</div>
-      <div className={styles.description}>修改表格单元格、行或列的格式属性（行列编号从 1 开始，留空则保持原样）</div>
+      <div className={styles.description}>
+        修改表格单元格、行或列的格式属性（行列编号从 1 开始，留空则保持原样）
+      </div>
 
       {/* 表格定位 */}
       <div className={styles.section}>
@@ -459,7 +469,7 @@ export const TableFormatUpdate: React.FC = () => {
       {/* 格式选项 */}
       <div className={styles.section}>
         <div className={styles.sectionTitle}>3. 格式选项（留空保持原样）</div>
-        
+
         {/* 背景色 */}
         <Field className={styles.field} label="背景色">
           <div className={styles.colorRow}>
@@ -472,10 +482,7 @@ export const TableFormatUpdate: React.FC = () => {
               disabled={loading}
             />
             {backgroundColor && (
-              <div
-                className={styles.colorPreview}
-                style={{ backgroundColor: backgroundColor }}
-              />
+              <div className={styles.colorPreview} style={{ backgroundColor: backgroundColor }} />
             )}
           </div>
         </Field>
@@ -514,10 +521,7 @@ export const TableFormatUpdate: React.FC = () => {
               disabled={loading}
             />
             {fontColor && (
-              <div
-                className={styles.colorPreview}
-                style={{ backgroundColor: fontColor }}
-              />
+              <div className={styles.colorPreview} style={{ backgroundColor: fontColor }} />
             )}
           </div>
         </Field>
@@ -551,7 +555,11 @@ export const TableFormatUpdate: React.FC = () => {
               placeholder="选择对齐方式"
               value={horizontalAlignment}
               selectedOptions={horizontalAlignment ? [horizontalAlignment] : []}
-              onOptionSelect={(_, data) => setHorizontalAlignment((data.optionValue || "") as "" | "Left" | "Center" | "Right" | "Justify")}
+              onOptionSelect={(_, data) =>
+                setHorizontalAlignment(
+                  (data.optionValue || "") as "" | "Left" | "Center" | "Right" | "Justify"
+                )
+              }
               disabled={loading}
             >
               <Option value="">不设置</Option>
@@ -566,7 +574,9 @@ export const TableFormatUpdate: React.FC = () => {
               placeholder="选择对齐方式"
               value={verticalAlignment}
               selectedOptions={verticalAlignment ? [verticalAlignment] : []}
-              onOptionSelect={(_, data) => setVerticalAlignment((data.optionValue || "") as "" | "Top" | "Middle" | "Bottom")}
+              onOptionSelect={(_, data) =>
+                setVerticalAlignment((data.optionValue || "") as "" | "Top" | "Middle" | "Bottom")
+              }
               disabled={loading}
             >
               <Option value="">不设置</Option>

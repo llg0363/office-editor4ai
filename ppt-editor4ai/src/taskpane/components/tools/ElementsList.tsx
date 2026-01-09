@@ -42,7 +42,7 @@ const getElementTypeDescription = (element: SlideElement): string | null => {
 const getElementTypeIcon = (element: SlideElement): string => {
   const type = element.type;
   const placeholderType = element.placeholderType;
-  
+
   // 如果是占位符，根据占位符类型返回图标
   if (type === "Placeholder") {
     switch (placeholderType) {
@@ -78,7 +78,7 @@ const getElementTypeIcon = (element: SlideElement): string => {
         return "⬜";
     }
   }
-  
+
   // 根据主类型返回图标
   switch (type) {
     case "Image":
@@ -232,25 +232,25 @@ const ElementsList: React.FC = () => {
   const fetchElements = async () => {
     setLoading(true);
     setError(null);
-    
+
     try {
       // 解析页码输入
       const pageNum = slideNumber.trim() === "" ? undefined : parseInt(slideNumber, 10);
-      
+
       // 验证页码
       if (pageNum !== undefined && (isNaN(pageNum) || pageNum < 1)) {
         setError("页码必须是大于0的整数");
         setLoading(false);
         return;
       }
-      
-      const elementsList = await getSlideElements({ 
+
+      const elementsList = await getSlideElements({
         slideNumber: pageNum,
-        includeText: true 
+        includeText: true,
       });
-      
+
       setElements(elementsList);
-      
+
       // 如果返回空数组，显示提示
       if (elementsList.length === 0 && pageNum !== undefined) {
         setError(`页码 ${pageNum} 不存在或没有元素`);
@@ -266,9 +266,7 @@ const ElementsList: React.FC = () => {
   return (
     <div className={styles.container}>
       <div className={styles.inputContainer}>
-        <Label htmlFor="slideNumber">
-          页码（可选，不填则使用当前页）
-        </Label>
+        <Label htmlFor="slideNumber">页码（可选，不填则使用当前页）</Label>
         <Input
           id="slideNumber"
           type="number"
@@ -280,28 +278,17 @@ const ElementsList: React.FC = () => {
           disabled={loading}
         />
       </div>
-      
+
       <div className={styles.buttonContainer}>
-        <Button 
-          appearance="primary" 
-          size="large" 
-          onClick={fetchElements}
-          disabled={loading}
-        >
+        <Button appearance="primary" size="large" onClick={fetchElements} disabled={loading}>
           {loading ? <Spinner size="tiny" /> : "获取元素列表"}
         </Button>
       </div>
 
-      {error && (
-        <div className={styles.errorMessage}>
-          ❌ {error}
-        </div>
-      )}
+      {error && <div className={styles.errorMessage}>❌ {error}</div>}
 
       {!loading && !error && elements.length === 0 && (
-        <div className={styles.emptyState}>
-          输入页码（可选）并点击按钮获取元素列表
-        </div>
+        <div className={styles.emptyState}>输入页码（可选）并点击按钮获取元素列表</div>
       )}
 
       {elements.length > 0 && (
@@ -320,11 +307,9 @@ const ElementsList: React.FC = () => {
                     </div>
                   )}
                 </div>
-                <span className={styles.elementId}>
-                  #{index + 1}
-                </span>
+                <span className={styles.elementId}>#{index + 1}</span>
               </div>
-              
+
               <div className={styles.elementDetails}>
                 <div className={styles.detailItem}>
                   <span className={styles.detailLabel}>X 坐标</span>
@@ -343,20 +328,13 @@ const ElementsList: React.FC = () => {
                   <span className={styles.detailValue}>{element.height}</span>
                 </div>
               </div>
-              
-              {element.name && (
-                <div className={styles.elementName}>
-                  名称: {element.name}
-                </div>
-              )}
-              
+
+              {element.name && <div className={styles.elementName}>名称: {element.name}</div>}
+
               {element.text && (
                 <div className={styles.elementText}>
                   <div className={styles.textLabel}>文本内容:</div>
-                  {element.text.length > 10 
-                    ? `${element.text.substring(0, 10)}...` 
-                    : element.text
-                  }
+                  {element.text.length > 10 ? `${element.text.substring(0, 10)}...` : element.text}
                 </div>
               )}
             </div>

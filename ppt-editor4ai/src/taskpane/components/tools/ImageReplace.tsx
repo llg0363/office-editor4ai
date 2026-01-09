@@ -353,7 +353,7 @@ const ImageReplace: React.FC<ImageReplaceProps> = () => {
   // 判断选中的元素是否是图片
   const isImageElement = () => {
     if (!selectedImageInfo) return false;
-    
+
     // Picture、Image 和 Placeholder 类型都支持
     return (
       selectedImageInfo.elementType === "Picture" ||

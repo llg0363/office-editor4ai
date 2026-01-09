@@ -206,7 +206,7 @@ const ImageInsertion: React.FC<ImageInsertionProps> = () => {
           alert("请输入图片 URL");
           return;
         }
-        
+
         try {
           // 从 URL 加载图片并转换为 Base64
           imageSource = await fetchImageAsBase64(imageUrl.trim());
@@ -226,7 +226,9 @@ const ImageInsertion: React.FC<ImageInsertionProps> = () => {
         height: heightValue,
       });
 
-      alert(`图片插入成功！\nID: ${result.imageId}\n尺寸: ${result.width.toFixed(1)} × ${result.height.toFixed(1)} 磅`);
+      alert(
+        `图片插入成功！\nID: ${result.imageId}\n尺寸: ${result.width.toFixed(1)} × ${result.height.toFixed(1)} 磅`
+      );
 
       // 清空表单（可选）
       // _resetForm();
@@ -372,7 +374,11 @@ const ImageInsertion: React.FC<ImageInsertionProps> = () => {
           appearance="primary"
           size="large"
           onClick={handleInsertImage}
-          disabled={isInserting || (sourceType === "base64" && !base64Data) || (sourceType === "url" && !imageUrl)}
+          disabled={
+            isInserting ||
+            (sourceType === "base64" && !base64Data) ||
+            (sourceType === "url" && !imageUrl)
+          }
         >
           {isInserting ? "插入中..." : "确认插入"}
         </Button>

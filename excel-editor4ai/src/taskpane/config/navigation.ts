@@ -10,22 +10,22 @@ import {
   Delete24Regular,
   Edit24Regular,
   Search24Regular,
-} from '@fluentui/react-icons';
-import type { NavigationTreeConfig } from '@office4ai/shared';
+} from "@fluentui/react-icons";
+import type { NavigationTreeConfig } from "@office4ai/shared";
 
 export const excelNavigationConfig: NavigationTreeConfig = {
   home: {
-    id: 'home',
-    label: '首页',
+    id: "home",
+    label: "首页",
     icon: Home24Regular,
-    type: 'item',
+    type: "item",
   },
   groups: [
     {
-      id: 'create',
-      label: '创建元素类',
+      id: "create",
+      label: "创建元素类",
       icon: Add24Regular,
-      type: 'group',
+      type: "group",
       defaultExpanded: true,
       children: [
         // 后续添加 Excel 工具
@@ -33,30 +33,30 @@ export const excelNavigationConfig: NavigationTreeConfig = {
       ],
     },
     {
-      id: 'delete',
-      label: '删除元素类',
+      id: "delete",
+      label: "删除元素类",
       icon: Delete24Regular,
-      type: 'group',
+      type: "group",
       defaultExpanded: false,
       children: [
         // 后续添加删除类工具
       ],
     },
     {
-      id: 'update',
-      label: '修改元素类',
+      id: "update",
+      label: "修改元素类",
       icon: Edit24Regular,
-      type: 'group',
+      type: "group",
       defaultExpanded: false,
       children: [
         // 后续添加修改类工具
       ],
     },
     {
-      id: 'query',
-      label: '查询元素类',
+      id: "query",
+      label: "查询元素类",
       icon: Search24Regular,
-      type: 'group',
+      type: "group",
       defaultExpanded: false,
       children: [
         // 后续添加查询类工具

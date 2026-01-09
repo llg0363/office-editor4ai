@@ -37,6 +37,14 @@ export interface StyleInfo {
 }
 
 /**
+ * Extended Style interface with optional BETA properties
+ */
+interface ExtendedStyle extends Word.Style {
+  /** Description property (WordApi BETA only) */
+  description?: string;
+}
+
+/**
  * Retrieves all available styles from the current Word document.
  *
  * @param options - Options for filtering which styles to retrieve
@@ -69,9 +77,7 @@ export interface StyleInfo {
  * @see [Word.StyleCollection class](https://learn.microsoft.com/en-us/javascript/api/word/word.stylecollection)
  * @see [Word.Style class](https://learn.microsoft.com/en-us/javascript/api/word/word.style)
  */
-export async function getDocumentStyles(
-  options: GetStylesOptions = {}
-): Promise<StyleInfo[]> {
+export async function getDocumentStyles(options: GetStylesOptions = {}): Promise<StyleInfo[]> {
   const {
     includeBuiltIn = true,
     includeCustom = true,
@@ -98,7 +104,7 @@ export async function getDocumentStyles(
         // We'll try to load it separately if detailedInfo is true
         if (detailedInfo) {
           try {
-            (style as any).load("description");
+            (style as ExtendedStyle).load("description");
           } catch {
             // Ignore if description is not available
           }
@@ -151,8 +157,8 @@ export async function getDocumentStyles(
 
         // Add description if requested
         // Note: description property is only available in WordApi BETA
-        if (detailedInfo && (style as any).description !== undefined) {
-          styleInfo.description = (style as any).description;
+        if (detailedInfo && (style as ExtendedStyle).description !== undefined) {
+          styleInfo.description = (style as ExtendedStyle).description;
         }
 
         styleList.push(styleInfo);

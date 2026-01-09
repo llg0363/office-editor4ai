@@ -53,12 +53,8 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
       case "text-insertion":
         return (
           <>
-            <h1 className={styles.title}>
-              文本插入工具
-            </h1>
-            <p className={styles.subtitle}>
-              在工作表的 A1 单元格插入文本
-            </p>
+            <h1 className={styles.title}>文本插入工具</h1>
+            <p className={styles.subtitle}>在工作表的 A1 单元格插入文本</p>
             <div className={styles.toolContainer}>
               <TextInsertion insertText={insertText} />
             </div>
@@ -67,12 +63,8 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
       default:
         return (
           <>
-            <h1 className={styles.title}>
-              请选择工具
-            </h1>
-            <p className={styles.subtitle}>
-              从左侧菜单选择要调试的工具
-            </p>
+            <h1 className={styles.title}>请选择工具</h1>
+            <p className={styles.subtitle}>从左侧菜单选择要调试的工具</p>
           </>
         );
     }

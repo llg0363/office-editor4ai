@@ -159,10 +159,7 @@ const ShapeInsertion: React.FC<ShapeInsertionProps> = () => {
   );
 
   // 处理形状选择
-  const handleShapeChange = (
-    _event: React.SyntheticEvent,
-    data: { optionValue?: string }
-  ) => {
+  const handleShapeChange = (_event: React.SyntheticEvent, data: { optionValue?: string }) => {
     const selectedType = data.optionValue as ShapeType;
     const selectedShape = COMMON_SHAPES.find((s) => s.type === selectedType);
     if (selectedShape) {

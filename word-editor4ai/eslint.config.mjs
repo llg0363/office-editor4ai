@@ -36,6 +36,9 @@ export default tseslint.config(
         File: "readonly",
         NodeJS: "readonly",
         JSX: "readonly",
+        sessionStorage: "readonly",
+        localStorage: "readonly",
+        crypto: "readonly",
         // Office API globals
         Office: "readonly",
         Word: "readonly",

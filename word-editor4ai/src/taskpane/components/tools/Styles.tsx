@@ -20,11 +20,7 @@ import {
   Text,
   Badge,
 } from "@fluentui/react-components";
-import {
-  getDocumentStyles,
-  type StyleInfo,
-  type GetStylesOptions,
-} from "../../../word-tools";
+import { getDocumentStyles, type StyleInfo, type GetStylesOptions } from "../../../word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -169,9 +165,7 @@ export const Styles: React.FC = () => {
 
         <div className={styles.optionsContainer}>
           <div className={styles.optionRow}>
-            <Label htmlFor="include-built-in">
-              包含内置样式 / Built-in Styles
-            </Label>
+            <Label htmlFor="include-built-in">包含内置样式 / Built-in Styles</Label>
             <Switch
               id="include-built-in"
               checked={includeBuiltIn}
@@ -180,9 +174,7 @@ export const Styles: React.FC = () => {
           </div>
 
           <div className={styles.optionRow}>
-            <Label htmlFor="include-custom">
-              包含自定义样式 / Custom Styles
-            </Label>
+            <Label htmlFor="include-custom">包含自定义样式 / Custom Styles</Label>
             <Switch
               id="include-custom"
               checked={includeCustom}
@@ -191,9 +183,7 @@ export const Styles: React.FC = () => {
           </div>
 
           <div className={styles.optionRow}>
-            <Label htmlFor="include-unused">
-              包含未使用的样式 / Unused Styles
-            </Label>
+            <Label htmlFor="include-unused">包含未使用的样式 / Unused Styles</Label>
             <Switch
               id="include-unused"
               checked={includeUnused}
@@ -202,9 +192,7 @@ export const Styles: React.FC = () => {
           </div>
 
           <div className={styles.optionRow}>
-            <Label htmlFor="detailed-info">
-              详细信息 / Detailed Info
-            </Label>
+            <Label htmlFor="detailed-info">详细信息 / Detailed Info</Label>
             <Switch
               id="detailed-info"
               checked={detailedInfo}
@@ -222,20 +210,12 @@ export const Styles: React.FC = () => {
           >
             {loading ? <Spinner size="tiny" /> : "获取样式 / Get Styles"}
           </Button>
-          <Button
-            appearance="secondary"
-            disabled={loading || !result}
-            onClick={handleClear}
-          >
+          <Button appearance="secondary" disabled={loading || !result} onClick={handleClear}>
             清除 / Clear
           </Button>
         </div>
 
-        {error && (
-          <Text style={{ color: tokens.colorStatusDangerForeground1 }}>
-            ❌ {error}
-          </Text>
-        )}
+        {error && <Text style={{ color: tokens.colorStatusDangerForeground1 }}>❌ {error}</Text>}
       </Card>
 
       {result && (
@@ -267,17 +247,12 @@ export const Styles: React.FC = () => {
                     <Badge appearance="outline" className={styles.badge}>
                       {style.builtIn ? "内置 / Built-in" : "自定义 / Custom"}
                     </Badge>
-                    <Badge
-                      appearance={style.inUse ? "filled" : "outline"}
-                      className={styles.badge}
-                    >
+                    <Badge appearance={style.inUse ? "filled" : "outline"} className={styles.badge}>
                       {style.inUse ? "使用中 / In Use" : "未使用 / Unused"}
                     </Badge>
                   </div>
                   {detailedInfo && style.description && (
-                    <div className={styles.description}>
-                      {style.description}
-                    </div>
+                    <div className={styles.description}>{style.description}</div>
                   )}
                 </div>
               ))

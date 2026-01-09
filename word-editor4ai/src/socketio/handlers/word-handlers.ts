@@ -236,9 +236,7 @@ export class GetStylesHandler extends BaseHandler<WordProtocol.GetStylesRequest>
     }
   }
 
-  protected async execute(
-    request: WordProtocol.GetStylesRequest
-  ): Promise<StyleInfo[]> {
+  protected async execute(request: WordProtocol.GetStylesRequest): Promise<StyleInfo[]> {
     this.log("debug", `Getting document styles (requestId: ${request.requestId})`);
 
     // Call word-tools function

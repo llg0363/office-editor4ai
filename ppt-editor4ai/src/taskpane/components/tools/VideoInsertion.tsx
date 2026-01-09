@@ -5,9 +5,9 @@
  * 最后修改日期: 2025/11/29
  * 版权: 2023 JQQ. All rights reserved.
  * 描述: 视频插入工具 UI 组件
- * 
+ *
  * ⚠️ 功能状态：不可用
- * 
+ *
  * PowerPoint JavaScript API 目前不支持通过 ShapeCollection 插入媒体元素（视频/音频）。
  * 详情：https://techcommunity.microsoft.com/idea/microsoft365developerplatform/support-for-inserting-media-elements-via-powerpoint-shapecollection-addmediaelem/4404793
  */
@@ -207,7 +207,11 @@ const VideoInsertion: React.FC<VideoInsertionProps> = () => {
 
   // 状态
   const [isInserting, setIsInserting] = useState<boolean>(false);
-  const [message, setMessage] = useState<{ type: "success" | "error" | "warning" | "info"; title: string; content: string } | null>(null);
+  const [message, setMessage] = useState<{
+    type: "success" | "error" | "warning" | "info";
+    title: string;
+    content: string;
+  } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -265,16 +269,16 @@ const VideoInsertion: React.FC<VideoInsertionProps> = () => {
           setMessage({ type: "warning", title: "未输入 URL", content: "请输入视频 URL" });
           return;
         }
-        
+
         try {
           // 从 URL 加载视频并转换为 Base64
           videoSource = await fetchVideoAsBase64(videoUrl.trim());
         } catch (error) {
           console.error("加载视频失败:", error);
-          setMessage({ 
-            type: "error", 
-            title: "加载失败", 
-            content: `加载视频失败: ${(error as Error).message}。提示：请确保 URL 可访问且支持 CORS` 
+          setMessage({
+            type: "error",
+            title: "加载失败",
+            content: `加载视频失败: ${(error as Error).message}。提示：请确保 URL 可访问且支持 CORS`,
           });
           return;
         }
@@ -289,20 +293,20 @@ const VideoInsertion: React.FC<VideoInsertionProps> = () => {
         height: heightValue,
       });
 
-      setMessage({ 
-        type: "success", 
-        title: "插入成功", 
-        content: `视频已插入！尺寸: ${result.width.toFixed(1)} × ${result.height.toFixed(1)} 磅` 
+      setMessage({
+        type: "success",
+        title: "插入成功",
+        content: `视频已插入！尺寸: ${result.width.toFixed(1)} × ${result.height.toFixed(1)} 磅`,
       });
 
       // 清空表单（可选）
       // _resetForm();
     } catch (error) {
       console.error("插入视频失败:", error);
-      setMessage({ 
-        type: "error", 
-        title: "插入失败", 
-        content: `${(error as Error).message}` 
+      setMessage({
+        type: "error",
+        title: "插入失败",
+        content: `${(error as Error).message}`,
       });
     } finally {
       setIsInserting(false);
@@ -333,13 +337,13 @@ const VideoInsertion: React.FC<VideoInsertionProps> = () => {
           功能不可用
         </div>
         <div className={styles.unavailableContent}>
-          PowerPoint JavaScript API 目前不支持通过 ShapeCollection 插入媒体元素（视频/音频）。
-          这是 Microsoft Office JavaScript API 的已知限制。
+          PowerPoint JavaScript API 目前不支持通过 ShapeCollection 插入媒体元素（视频/音频）。 这是
+          Microsoft Office JavaScript API 的已知限制。
         </div>
         <div className={styles.unavailableContent}>
           <strong>官方功能请求：</strong>
           <br />
-          <Link 
+          <Link
             href="https://techcommunity.microsoft.com/idea/microsoft365developerplatform/support-for-inserting-media-elements-via-powerpoint-shapecollection-addmediaelem/4404793"
             target="_blank"
           >
@@ -372,129 +376,132 @@ const VideoInsertion: React.FC<VideoInsertionProps> = () => {
 
       {/* 禁用的表单区域 */}
       <div className={styles.disabledOverlay}>
-
-      {/* 视频来源类型选择 */}
-      <div className={styles.section}>
-        <Label weight="semibold">选择视频来源</Label>
-        <RadioGroup
-          value={sourceType}
-          onChange={(_, data) => setSourceType(data.value as "base64" | "url")}
-          className={styles.radioGroup}
-        >
-          <Radio value="base64" label="上传本地视频（推荐）" />
-          <Radio value="url" label="使用视频 URL" />
-        </RadioGroup>
-      </div>
-
-      {/* Base64 上传区域 */}
-      {sourceType === "base64" && (
+        {/* 视频来源类型选择 */}
         <div className={styles.section}>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="video/*"
-            onChange={handleFileSelect}
-            className={styles.hiddenInput}
-          />
-          <Card
-            className={`${styles.uploadCard} ${selectedFile ? styles.uploadCardActive : ""}`}
-            onClick={handleUploadClick}
+          <Label weight="semibold">选择视频来源</Label>
+          <RadioGroup
+            value={sourceType}
+            onChange={(_, data) => setSourceType(data.value as "base64" | "url")}
+            className={styles.radioGroup}
           >
-            <div className={styles.uploadContent}>
-              {selectedFile ? (
-                <Video24Regular className={styles.uploadIcon} />
-              ) : (
-                <ArrowUpload24Regular className={styles.uploadIcon} />
-              )}
-              <div className={styles.uploadText}>
-                {selectedFile ? "点击更换视频" : "点击选择视频文件"}
-              </div>
-              {selectedFile && <div className={styles.fileName}>{selectedFile.name}</div>}
-            </div>
-          </Card>
-
-          {/* 视频预览 */}
-          {previewUrl && (
-            <div className={styles.previewContainer}>
-              <video src={previewUrl} controls className={styles.previewVideo} />
-            </div>
-          )}
+            <Radio value="base64" label="上传本地视频（推荐）" />
+            <Radio value="url" label="使用视频 URL" />
+          </RadioGroup>
         </div>
-      )}
 
-      {/* URL 输入区域 */}
-      {sourceType === "url" && (
-        <div className={styles.section}>
-          <Field label="视频 URL">
-            <Input
-              value={videoUrl}
-              onChange={(e) => setVideoUrl(e.target.value)}
-              placeholder="https://example.com/video.mp4"
+        {/* Base64 上传区域 */}
+        {sourceType === "base64" && (
+          <div className={styles.section}>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="video/*"
+              onChange={handleFileSelect}
+              className={styles.hiddenInput}
             />
-          </Field>
-        </div>
-      )}
+            <Card
+              className={`${styles.uploadCard} ${selectedFile ? styles.uploadCardActive : ""}`}
+              onClick={handleUploadClick}
+            >
+              <div className={styles.uploadContent}>
+                {selectedFile ? (
+                  <Video24Regular className={styles.uploadIcon} />
+                ) : (
+                  <ArrowUpload24Regular className={styles.uploadIcon} />
+                )}
+                <div className={styles.uploadText}>
+                  {selectedFile ? "点击更换视频" : "点击选择视频文件"}
+                </div>
+                {selectedFile && <div className={styles.fileName}>{selectedFile.name}</div>}
+              </div>
+            </Card>
 
-      {/* 位置和尺寸设置 */}
-      <div className={styles.section}>
-        <Label weight="semibold">位置和尺寸（可选）</Label>
-        <div className={styles.positionContainer}>
-          <div className={styles.positionRow}>
-            <Field className={styles.positionField} label="X 坐标">
+            {/* 视频预览 */}
+            {previewUrl && (
+              <div className={styles.previewContainer}>
+                <video src={previewUrl} controls className={styles.previewVideo} />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* URL 输入区域 */}
+        {sourceType === "url" && (
+          <div className={styles.section}>
+            <Field label="视频 URL">
               <Input
-                type="number"
-                value={left}
-                onChange={(e) => setLeft(e.target.value)}
-                placeholder="留空居中"
-              />
-            </Field>
-            <Field className={styles.positionField} label="Y 坐标">
-              <Input
-                type="number"
-                value={top}
-                onChange={(e) => setTop(e.target.value)}
-                placeholder="留空居中"
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                placeholder="https://example.com/video.mp4"
               />
             </Field>
           </div>
-          <div className={styles.positionRow}>
-            <Field className={styles.positionField} label="宽度">
-              <Input
-                type="number"
-                value={width}
-                onChange={(e) => setWidth(e.target.value)}
-                placeholder="默认 400"
-              />
-            </Field>
-            <Field className={styles.positionField} label="高度">
-              <Input
-                type="number"
-                value={height}
-                onChange={(e) => setHeight(e.target.value)}
-                placeholder="默认 300"
-              />
-            </Field>
+        )}
+
+        {/* 位置和尺寸设置 */}
+        <div className={styles.section}>
+          <Label weight="semibold">位置和尺寸（可选）</Label>
+          <div className={styles.positionContainer}>
+            <div className={styles.positionRow}>
+              <Field className={styles.positionField} label="X 坐标">
+                <Input
+                  type="number"
+                  value={left}
+                  onChange={(e) => setLeft(e.target.value)}
+                  placeholder="留空居中"
+                />
+              </Field>
+              <Field className={styles.positionField} label="Y 坐标">
+                <Input
+                  type="number"
+                  value={top}
+                  onChange={(e) => setTop(e.target.value)}
+                  placeholder="留空居中"
+                />
+              </Field>
+            </div>
+            <div className={styles.positionRow}>
+              <Field className={styles.positionField} label="宽度">
+                <Input
+                  type="number"
+                  value={width}
+                  onChange={(e) => setWidth(e.target.value)}
+                  placeholder="默认 400"
+                />
+              </Field>
+              <Field className={styles.positionField} label="高度">
+                <Input
+                  type="number"
+                  value={height}
+                  onChange={(e) => setHeight(e.target.value)}
+                  placeholder="默认 300"
+                />
+              </Field>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className={styles.hint}>
-        💡 位置范围提示: <br />
-        标准 16:9 幻灯片尺寸约为 720×540 磅 (points)
-        <br />X 范围: 0-720, Y 范围: 0-540
-      </div>
+        <div className={styles.hint}>
+          💡 位置范围提示: <br />
+          标准 16:9 幻灯片尺寸约为 720×540 磅 (points)
+          <br />X 范围: 0-720, Y 范围: 0-540
+        </div>
 
-      {/* 操作按钮 */}
-      <div className={styles.section}>
-        <Button
-          appearance="primary"
-          size="large"
-          onClick={handleInsertVideo}
-          disabled={isInserting || (sourceType === "base64" && !base64Data) || (sourceType === "url" && !videoUrl)}
-        >
-          {isInserting ? "插入中..." : "确认插入"}
-        </Button>
-      </div>
+        {/* 操作按钮 */}
+        <div className={styles.section}>
+          <Button
+            appearance="primary"
+            size="large"
+            onClick={handleInsertVideo}
+            disabled={
+              isInserting ||
+              (sourceType === "base64" && !base64Data) ||
+              (sourceType === "url" && !videoUrl)
+            }
+          >
+            {isInserting ? "插入中..." : "确认插入"}
+          </Button>
+        </div>
       </div>
     </div>
   );

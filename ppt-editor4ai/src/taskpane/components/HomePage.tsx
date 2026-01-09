@@ -92,8 +92,10 @@ const HomePage: React.FC = () => {
 
       <div className={styles.mainContent}>
         <p className={styles.description}>
-          欢迎使用 PPT Editor for AI！<br />
-          这是一个专为 AI Agent 设计的 PowerPoint 编辑工具包，提供强大的 PPT 编辑能力。<br />
+          欢迎使用 PPT Editor for AI！
+          <br />
+          这是一个专为 AI Agent 设计的 PowerPoint 编辑工具包，提供强大的 PPT 编辑能力。
+          <br />
         </p>
 
         <ul className={styles.featureList}>
@@ -101,25 +103,19 @@ const HomePage: React.FC = () => {
             <i className={styles.icon}>
               <Ribbon24Regular />
             </i>
-            <span className={styles.featureText}>
-              与 Office 深度集成，实现更多功能
-            </span>
+            <span className={styles.featureText}>与 Office 深度集成，实现更多功能</span>
           </li>
           <li className={styles.featureItem}>
             <i className={styles.icon}>
               <LockOpen24Regular />
             </i>
-            <span className={styles.featureText}>
-              解锁强大的编辑功能
-            </span>
+            <span className={styles.featureText}>解锁强大的编辑功能</span>
           </li>
           <li className={styles.featureItem}>
             <i className={styles.icon}>
               <DesignIdeas24Regular />
             </i>
-            <span className={styles.featureText}>
-              像专业人士一样创建和可视化
-            </span>
+            <span className={styles.featureText}>像专业人士一样创建和可视化</span>
           </li>
         </ul>
       </div>

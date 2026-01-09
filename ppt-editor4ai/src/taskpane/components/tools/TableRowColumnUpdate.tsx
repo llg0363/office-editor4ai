@@ -214,7 +214,9 @@ export const TableRowColumnUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
 
       let content: string[];
       if (operationType === "row") {
@@ -259,7 +261,9 @@ export const TableRowColumnUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       const valueArray = values.split(",").map((v) => v.trim());
 
       let result;
@@ -307,7 +311,9 @@ export const TableRowColumnUpdate: React.FC = () => {
     setLoading(true);
     setMessage("");
     try {
-      const tableLocation = shapeId.trim() ? { shapeId } : { tableIndex: parseInt(tableIndex) || 0 };
+      const tableLocation = shapeId.trim()
+        ? { shapeId }
+        : { tableIndex: parseInt(tableIndex) || 0 };
       const lines = batchData.trim().split("\n");
 
       if (operationType === "row") {
@@ -492,7 +498,11 @@ export const TableRowColumnUpdate: React.FC = () => {
           <Button onClick={handleGetContent} disabled={loading || isUpdateDisabled}>
             获取{operationType === "row" ? "行" : "列"}内容
           </Button>
-          <Button appearance="primary" onClick={handleUpdate} disabled={loading || isUpdateDisabled}>
+          <Button
+            appearance="primary"
+            onClick={handleUpdate}
+            disabled={loading || isUpdateDisabled}
+          >
             {loading ? "更新中..." : `更新${operationType === "row" ? "行" : "列"}`}
           </Button>
         </div>
@@ -500,7 +510,9 @@ export const TableRowColumnUpdate: React.FC = () => {
 
       {/* 批量更新 */}
       <div className={styles.section}>
-        <div className={styles.sectionTitle}>4. 批量更新多{operationType === "row" ? "行" : "列"}</div>
+        <div className={styles.sectionTitle}>
+          4. 批量更新多{operationType === "row" ? "行" : "列"}
+        </div>
         <Field
           className={styles.field}
           label={`批量数据（每行格式: ${operationType === "row" ? "行" : "列"}编号:值1,值2,值3）`}

@@ -50,32 +50,22 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
   const renderTool = () => {
     // 获取工具配置
     const toolConfig = getToolConfig(selectedTool);
-    
+
     if (toolConfig) {
       return (
         <>
-          <h1 className={styles.title}>
-            {toolConfig.title}
-          </h1>
-          <p className={styles.subtitle}>
-            {toolConfig.subtitle}
-          </p>
-          <div className={styles.toolContainer}>
-            {toolConfig.component}
-          </div>
+          <h1 className={styles.title}>{toolConfig.title}</h1>
+          <p className={styles.subtitle}>{toolConfig.subtitle}</p>
+          <div className={styles.toolContainer}>{toolConfig.component}</div>
         </>
       );
     }
-    
+
     // 默认状态：未选择工具
     return (
       <>
-        <h1 className={styles.title}>
-          请选择工具
-        </h1>
-        <p className={styles.subtitle}>
-          从左侧菜单选择要调试的工具
-        </p>
+        <h1 className={styles.title}>请选择工具</h1>
+        <p className={styles.subtitle}>从左侧菜单选择要调试的工具</p>
       </>
     );
   };
