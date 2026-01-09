@@ -40,6 +40,8 @@
     "test:ui": "pnpm --filter ppt-editor4ai test:ui"
   },
   "devDependencies": {
+    "@pact-foundation/pact": "^16.0.4",
+    "@pact-foundation/pact-core": "^18.0.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
@@ -66,5 +68,6 @@
   "engines": {
     "node": ">=18.0.0",
     "pnpm": ">=8.0.0"
-  }
+  },
+  "packageManager": "pnpm@10.10.0"
 }
