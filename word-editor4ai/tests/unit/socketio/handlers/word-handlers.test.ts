@@ -5,9 +5,10 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler } from '@/socketio/handlers/word-handlers';
+import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, GetStylesHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
+import * as styles from '@/word-tools/styles';
 import { ErrorCodes } from '@office4ai/shared';
 
 // Mock Word API functions
@@ -17,6 +18,10 @@ vi.mock('@/word-tools/selectedContent', () => ({
 
 vi.mock('@/word-tools/replaceSelection', () => ({
   replaceSelection: vi.fn(),
+}));
+
+vi.mock('@/word-tools/styles', () => ({
+  getDocumentStyles: vi.fn(),
 }));
 
 // Mock Word.run globally
@@ -280,5 +285,171 @@ describe('ReplaceSelectionHandler', () => {
 
     expect(response.success).toBe(false);
     expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+  });
+});
+
+describe('GetStylesHandler', () => {
+  let handler: GetStylesHandler;
+
+  beforeEach(() => {
+    handler = new GetStylesHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should get document styles with default options', async () => {
+    const mockStyles = [
+      {
+        name: '标题一',
+        type: 'Paragraph' as const,
+        builtIn: true,
+        inUse: true,
+      },
+      {
+        name: '正文',
+        type: 'Paragraph' as const,
+        builtIn: true,
+        inUse: true,
+      },
+    ];
+
+    vi.mocked(styles.getDocumentStyles).mockResolvedValue(mockStyles);
+
+    const request = {
+      requestId: 'req-styles-1',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(styles.getDocumentStyles).toHaveBeenCalledWith(undefined);
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual({ styles: mockStyles });
+  });
+
+  it('should get document styles with custom options', async () => {
+    const mockStyles = [
+      {
+        name: 'Custom Style',
+        type: 'Character' as const,
+        builtIn: false,
+        inUse: true,
+      },
+    ];
+
+    vi.mocked(styles.getDocumentStyles).mockResolvedValue(mockStyles);
+
+    const request = {
+      requestId: 'req-styles-2',
+      documentUri: 'file:///test.docx',
+      options: {
+        includeBuiltIn: false,
+        includeCustom: true,
+        includeUnused: true,
+        detailedInfo: false,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(styles.getDocumentStyles).toHaveBeenCalledWith(request.options);
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual({ styles: mockStyles });
+  });
+
+  it('should get styles with detailed info', async () => {
+    const mockStyles = [
+      {
+        name: '标题一',
+        type: 'Paragraph' as const,
+        builtIn: true,
+        inUse: true,
+        description: '标题1样式',
+      },
+    ];
+
+    vi.mocked(styles.getDocumentStyles).mockResolvedValue(mockStyles);
+
+    const request = {
+      requestId: 'req-styles-3',
+      documentUri: 'file:///test.docx',
+      options: {
+        detailedInfo: true,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(styles.getDocumentStyles).toHaveBeenCalledWith(request.options);
+    expect(response.success).toBe(true);
+    expect(response.data.styles[0]).toHaveProperty('description');
+  });
+
+  it('should handle Office API errors', async () => {
+    vi.mocked(styles.getDocumentStyles).mockRejectedValue(
+      new Error('Failed to retrieve styles')
+    );
+
+    const request = {
+      requestId: 'req-styles-error',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+    expect(response.error?.message).toBe('Failed to retrieve styles');
+  });
+
+  it('should handle validation errors', async () => {
+    vi.mocked(styles.getDocumentStyles).mockRejectedValue(
+      new Error('Validation failed')
+    );
+
+    const request = {
+      requestId: 'req-validation-error',
+      documentUri: 'file:///test.docx',
+      options: {
+        includeBuiltIn: 'invalid' as any,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should handle empty styles list', async () => {
+    vi.mocked(styles.getDocumentStyles).mockResolvedValue([]);
+
+    const request = {
+      requestId: 'req-styles-empty',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual({ styles: [] });
+    expect(response.data.styles.length).toBe(0);
   });
 });

@@ -236,7 +236,9 @@ export class GetStylesHandler extends BaseHandler<WordProtocol.GetStylesRequest>
     }
   }
 
-  protected async execute(request: WordProtocol.GetStylesRequest): Promise<StyleInfo[]> {
+  protected async execute(request: WordProtocol.GetStylesRequest): Promise<{
+    styles: StyleInfo[];
+  }> {
     this.log("debug", `Getting document styles (requestId: ${request.requestId})`);
 
     // Call word-tools function
@@ -244,7 +246,10 @@ export class GetStylesHandler extends BaseHandler<WordProtocol.GetStylesRequest>
 
     this.log("debug", `Retrieved ${result.length} styles`);
 
-    return result;
+    // Return styles wrapped in object to match protocol specification
+    // Protocol expects: { styles: StyleInfo[] } instead of StyleInfo[] directly
+    // This matches Confluence doc: https://turingfocus.atlassian.net/wiki/pages/32702465
+    return { styles: result };
   }
 
   protected getErrorCode(error: unknown): ErrorCode {

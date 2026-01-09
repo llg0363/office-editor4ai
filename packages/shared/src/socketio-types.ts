@@ -149,8 +149,13 @@ export namespace WordEvents {
 
   /**
    * Response: Get document styles
+   *
+   * data field structure: { styles: StyleInfo[] }
+   * Matches protocol specification in Confluence doc
    */
-  export interface GetStylesResponse extends BaseResponse<StyleInfo[]> {}
+  export interface GetStylesResponse extends BaseResponse<{
+    styles: StyleInfo[];
+  }> {}
 
   // ------------------------------------------------------------------------
   // Text Operations
