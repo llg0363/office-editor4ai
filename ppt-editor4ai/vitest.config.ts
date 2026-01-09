@@ -57,6 +57,9 @@ export default defineConfig({
 
     // 钩子超时时间（毫秒）| Hook timeout (milliseconds)
     hookTimeout: 10000,
+
+    // 没有测试文件时不报错 | Don't fail when no test files found
+    passWithNoTests: true,
   },
 
   resolve: {

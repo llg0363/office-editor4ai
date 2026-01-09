@@ -37,6 +37,10 @@
     "test:excel": "pnpm --filter excel-editor4ai test",
     "test:word": "pnpm --filter word-editor4ai test",
     "test:coverage": "pnpm -r --parallel test:coverage",
+    "test:contract": "pnpm -r --parallel test:contract",
+    "test:contract:word": "pnpm --filter word-editor4ai test:contract",
+    "test:contract:ppt": "pnpm --filter ppt-editor4ai test:contract",
+    "test:contract:excel": "pnpm --filter excel-editor4ai test:contract",
     "test:ui": "pnpm --filter ppt-editor4ai test:ui"
   },
   "devDependencies": {

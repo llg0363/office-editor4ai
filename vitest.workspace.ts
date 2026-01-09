@@ -15,6 +15,7 @@ export default defineConfig({
     // Vitest 4.x 使用 projects 配置来支持 monorepo | Vitest 4.x uses projects config for monorepo support
     projects: [
       // 使用 glob 模式指向配置文件 | Use glob pattern to point to config files
+      './excel-editor4ai/vitest.config.ts',
       './ppt-editor4ai/vitest.config.ts',
       './word-editor4ai/vitest.config.ts',
     ],

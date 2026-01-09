@@ -1,0 +1,479 @@
+/**
+ * 文件名: word-events.pact.test.ts
+ * 作者: JQQ
+ * 创建日期: 2025/1/9
+ * 最后修改日期: 2025/1/9
+ * 版权: 2023 JQQ. All rights reserved.
+ * 依赖: @pact-foundation/pact, vitest
+ * 描述: Word Socket.IO 事件契约测试 | Word Socket.IO event contract tests
+ */
+
+import { describe, it, expect } from 'vitest';
+import { MatchersV3 } from '@pact-foundation/pact';
+import { wordPact, matchers, ErrorCodeMatchers } from './pact-setup';
+
+describe('Word Socket.IO Contract Tests', () => {
+  // ==========================================================================
+  // word:get:selectedContent 契约测试
+  // word:get:selectedContent contract tests
+  // ==========================================================================
+  describe('word:get:selectedContent', () => {
+    it('should receive content info response for successful request', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has selected content')
+        .uponReceiving('a get selected content request')
+        .withRequest('POST', '/word/get/selectedContent', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              options: MatchersV3.like({
+                includeText: true,
+                includeImages: true,
+                includeTables: true,
+                includeContentControls: false,
+                detailedMetadata: false,
+              }),
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              text: MatchersV3.string(),
+              elements: MatchersV3.eachLike({
+                id: MatchersV3.string(),
+                type: MatchersV3.string(),
+              }),
+              metadata: MatchersV3.like({
+                isEmpty: false,
+                characterCount: MatchersV3.integer(),
+                paragraphCount: MatchersV3.integer(),
+                tableCount: MatchersV3.integer(),
+                imageCount: MatchersV3.integer(),
+              }),
+            },
+            timestamp: MatchersV3.integer(),
+            duration: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/selectedContent`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440000',
+                documentUri: 'file:///test.docx',
+                options: {
+                  includeText: true,
+                  includeImages: true,
+                  includeTables: true,
+                  includeContentControls: false,
+                  detailedMetadata: false,
+                },
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data).toBeDefined();
+          expect(data.data.text).toBeDefined();
+          expect(data.data.elements).toBeDefined();
+          expect(data.data.metadata).toBeDefined();
+        });
+    });
+
+    it('should receive content info response without options', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has selected content with default options')
+        .uponReceiving('a get selected content request without options')
+        .withRequest('POST', '/word/get/selectedContent', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              text: MatchersV3.string(),
+              elements: MatchersV3.eachLike({
+                id: MatchersV3.string(),
+                type: MatchersV3.string(),
+              }),
+              metadata: MatchersV3.like({
+                isEmpty: false,
+                characterCount: MatchersV3.integer(),
+                paragraphCount: MatchersV3.integer(),
+              }),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/selectedContent`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440001',
+                documentUri: 'file:///test.docx',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+        });
+    });
+
+    it('should handle empty selection error response', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has no selection')
+        .uponReceiving('a get selected content request with empty selection')
+        .withRequest('POST', '/word/get/selectedContent', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.SELECTION_EMPTY,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/selectedContent`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440002',
+                documentUri: 'file:///test.docx',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error).toBeDefined();
+          expect(data.error.code).toBe(ErrorCodeMatchers.SELECTION_EMPTY);
+        });
+    });
+  });
+
+  // ==========================================================================
+  // word:insert:text 契约测试
+  // word:insert:text contract tests
+  // ==========================================================================
+  describe('word:insert:text', () => {
+    it('should receive success response for text insertion at cursor', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document is ready for text insertion')
+        .uponReceiving('an insert text request at cursor position')
+        .withRequest('POST', '/word/insert/text', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              text: MatchersV3.string('Hello World'),
+              location: MatchersV3.regex(/^(Cursor|Start|End)$/, 'Cursor'),
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              inserted: true,
+            },
+            timestamp: MatchersV3.integer(),
+            duration: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(`${mockServer.url}/word/insert/text`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestId: '550e8400-e29b-41d4-a716-446655440003',
+              documentUri: 'file:///test.docx',
+              text: 'Hello World',
+              location: 'Cursor',
+            }),
+          });
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data).toBeDefined();
+          expect(data.data.inserted).toBe(true);
+        });
+    });
+
+    it('should receive success response for text insertion at start', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document is ready for text insertion at start')
+        .uponReceiving('an insert text request at document start')
+        .withRequest('POST', '/word/insert/text', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              text: MatchersV3.string('Start text'),
+              location: 'Start',
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              inserted: true,
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(`${mockServer.url}/word/insert/text`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestId: '550e8400-e29b-41d4-a716-446655440004',
+              documentUri: 'file:///test.docx',
+              text: 'Start text',
+              location: 'Start',
+            }),
+          });
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data.inserted).toBe(true);
+        });
+    });
+
+    it('should receive success response for text insertion at end', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document is ready for text insertion at end')
+        .uponReceiving('an insert text request at document end')
+        .withRequest('POST', '/word/insert/text', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              text: MatchersV3.string('End text'),
+              location: 'End',
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              inserted: true,
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(`${mockServer.url}/word/insert/text`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestId: '550e8400-e29b-41d4-a716-446655440005',
+              documentUri: 'file:///test.docx',
+              text: 'End text',
+              location: 'End',
+            }),
+          });
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data.inserted).toBe(true);
+        });
+    });
+
+    it('should receive success response for text insertion with formatting', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document is ready for formatted text insertion')
+        .uponReceiving('an insert text request with formatting options')
+        .withRequest('POST', '/word/insert/text', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              text: MatchersV3.string('Formatted text'),
+              location: 'Cursor',
+              format: MatchersV3.like({
+                bold: true,
+                italic: false,
+                fontSize: 14,
+                fontName: 'Arial',
+                color: '#FF0000',
+              }),
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              inserted: true,
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(`${mockServer.url}/word/insert/text`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestId: '550e8400-e29b-41d4-a716-446655440006',
+              documentUri: 'file:///test.docx',
+              text: 'Formatted text',
+              location: 'Cursor',
+              format: {
+                bold: true,
+                italic: false,
+                fontSize: 14,
+                fontName: 'Arial',
+                color: '#FF0000',
+              },
+            }),
+          });
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data.inserted).toBe(true);
+        });
+    });
+
+    it('should handle validation error for empty text', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document is ready but text is invalid')
+        .uponReceiving('an insert text request with empty text')
+        .withRequest('POST', '/word/insert/text', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              text: '',
+              location: 'Cursor',
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.VALIDATION_ERROR,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(`${mockServer.url}/word/insert/text`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestId: '550e8400-e29b-41d4-a716-446655440007',
+              documentUri: 'file:///test.docx',
+              text: '',
+              location: 'Cursor',
+            }),
+          });
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error).toBeDefined();
+          expect(data.error.code).toBe(ErrorCodeMatchers.VALIDATION_ERROR);
+        });
+    });
+
+    it('should handle Office API error response', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has Office API error')
+        .uponReceiving('an insert text request that causes Office API error')
+        .withRequest('POST', '/word/insert/text', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              text: MatchersV3.string('Test text'),
+              location: 'Cursor',
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.OFFICE_API_ERROR,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(`${mockServer.url}/word/insert/text`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestId: '550e8400-e29b-41d4-a716-446655440008',
+              documentUri: 'file:///test.docx',
+              text: 'Test text',
+              location: 'Cursor',
+            }),
+          });
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error).toBeDefined();
+          expect(data.error.code).toBe(ErrorCodeMatchers.OFFICE_API_ERROR);
+        });
+    });
+  });
+});
