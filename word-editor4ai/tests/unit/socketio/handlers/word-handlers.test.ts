@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
-import { ErrorCodes } from '@/shared';
+import { ErrorCodes } from '@office4ai/shared';
 
 // Mock Word API functions
 vi.mock('@/word-tools/selectedContent', () => ({

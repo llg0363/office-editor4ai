@@ -6,8 +6,8 @@
  * @module socketio/handlers/word-handlers
  */
 
-import type { ErrorCode } from "@/shared";
-import { ErrorCodes } from "@/shared";
+import type { ErrorCode } from "@office4ai/shared";
+import { ErrorCodes } from "@office4ai/shared";
 import type { WordProtocol } from "@/socketio/types";
 import type { Logger } from "../types";
 import { BaseHandler } from "./base-handler";

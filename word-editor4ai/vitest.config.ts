@@ -67,7 +67,6 @@ export default defineConfig({
     alias: {
       // 基础路径别名 | Base path alias
       "@": path.resolve(__dirname, "./src"),
-      "@/shared": path.resolve(__dirname, "./src/shared"),
       "@/word-tools": path.resolve(__dirname, "./src/word-tools"),
       "@/socketio": path.resolve(__dirname, "./src/socketio"),
       "@components": path.resolve(__dirname, "./src/taskpane/components"),

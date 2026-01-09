@@ -6,7 +6,7 @@
  * @module socketio/handlers/handler-registry
  */
 
-import type { BaseRequest, BaseResponse } from "@/shared";
+import type { BaseRequest, BaseResponse } from "@office4ai/shared";
 import type { RequestHandler, Logger } from "../types";
 import { ValidationError } from "../utils/validators";
 

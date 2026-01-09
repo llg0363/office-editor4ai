@@ -6,7 +6,7 @@
  * @module socketio/utils/validators
  */
 
-import type { BaseRequest, BaseResponse, HandshakeData } from "@/shared";
+import type { BaseRequest, BaseResponse, HandshakeData } from "@office4ai/shared";
 
 /**
  * Validation error

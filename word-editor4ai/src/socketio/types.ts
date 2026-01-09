@@ -7,11 +7,14 @@
  */
 
 // Import types for use in this file
-import type { BaseRequest, BaseResponse } from "@/shared";
-import { ClientEvents } from "@/shared";
+import type { BaseRequest, BaseResponse } from "@office4ai/shared";
+import { ClientEvents } from "@office4ai/shared";
 
 // Re-export all shared types
-export * from "@/shared";
+export * from "@office4ai/shared";
+
+// Re-export WordProtocol from local types
+export { WordProtocol } from "./types/protocol";
 
 // Re-export SocketIOConfig from config
 export type { SocketIOConfig } from "./config";

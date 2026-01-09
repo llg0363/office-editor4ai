@@ -8,8 +8,8 @@
  */
 
 import type { WordProtocol } from "../types/protocol";
-import { createSuccessResponse, createErrorResponse } from "@/shared";
-import type { ErrorCode } from "@/shared";
+import { createSuccessResponse, createErrorResponse } from "@office4ai/shared";
+import type { ErrorCode } from "@office4ai/shared";
 
 // Type aliases for backward compatibility
 type BaseRequest = WordProtocol.BaseRequest;

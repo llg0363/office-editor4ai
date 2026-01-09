@@ -6,8 +6,8 @@
  * @module socketio/utils/error-handler
  */
 
-import type { ErrorCode, ErrorResponse } from "@/shared";
-import { ErrorCodes } from "@/shared";
+import type { ErrorCode, ErrorResponse } from "@office4ai/shared";
+import { ErrorCodes } from "@office4ai/shared";
 
 /**
  * Office.js error types
