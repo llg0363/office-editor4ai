@@ -63,8 +63,31 @@
 // Use global Word object (provided by Office.js)
 // 使用全局对象而不是 import，以避免测试中的模块解析问题
 // Use global object instead of import to avoid module resolution issues in tests
+
+/**
+ * Word Document 接口（简化版）
+ * Word Document interface (simplified)
+ */
+interface WordDocument {
+  /** 文件完整路径 / Full file path */
+  fullName?: string;
+  /** 加载指定属性 / Load specified properties */
+  load(propertyName: string): void;
+}
+
+/**
+ * Word Request Context 接口（简化版）
+ * Word Request Context interface (simplified)
+ */
+interface WordRequestContext {
+  /** 文档对象 / Document object */
+  document: WordDocument;
+  /** 同步文档状态 / Sync document state */
+  sync(): Promise<void>;
+}
+
 interface WordApi {
-  run: <T>(callback: (context: unknown) => Promise<T>) => Promise<T>;
+  run: <T>(callback: (context: WordRequestContext) => Promise<T>) => Promise<T>;
 }
 declare const Word: WordApi;
 
