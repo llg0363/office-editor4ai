@@ -26,8 +26,8 @@ import {
 } from "@fluentui/react-components";
 import {
   getRangeContent,
-  type ContentInfo,
-  type AnyContentElement,
+  type WordContentInfo,
+  type WordContentElement,
   type GetRangeContentOptions,
   type RangeLocator,
   type ParagraphElement,
@@ -194,7 +194,7 @@ export const RangeContent: React.FC = () => {
 
   // 状态管理 / State management
   const [loading, setLoading] = useState(false);
-  const [contentInfo, setContentInfo] = useState<ContentInfo | null>(null);
+  const [contentInfo, setContentInfo] = useState<WordContentInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // 定位器类型 / Locator type
@@ -330,7 +330,7 @@ export const RangeContent: React.FC = () => {
    * 渲染元素详情
    * Render element details
    */
-  const renderElementDetails = (element: AnyContentElement) => {
+  const renderElementDetails = (element: WordContentElement) => {
     const details: string[] = [];
 
     if (element.type === "Paragraph") {

@@ -8,9 +8,9 @@
  */
 
 import type {
-  AnyContentElement,
+  WordContentElement,
   ContentControlElement,
-  ContentInfo,
+  WordContentInfo,
   GetContentOptions,
   InlinePictureElement,
   ParagraphElement,
@@ -32,7 +32,7 @@ export type GetRangeContentOptions = Partial<GetContentOptions>;
  *
  * @param locator - 范围定位器 / Range locator
  * @param options - 获取选项 / Get options
- * @returns Promise<ContentInfo> 范围内容信息 / Range content information
+ * @returns Promise<WordContentInfo> 范围内容信息 / Range content information
  *
  * @remarks
  * 此函数根据不同的定位方式（书签、标题、段落索引等）获取文档中指定范围的内容。
@@ -62,7 +62,7 @@ export type GetRangeContentOptions = Partial<GetContentOptions>;
 export async function getRangeContent(
   locator: RangeLocator,
   options: GetRangeContentOptions = {}
-): Promise<ContentInfo> {
+): Promise<WordContentInfo> {
   const {
     includeText = true,
     includeImages = true,
@@ -206,7 +206,7 @@ export async function getRangeContent(
       }
 
       // 构建范围内容信息 / Build range content information
-      const elements: AnyContentElement[] = [];
+      const elements: WordContentElement[] = [];
       let elementIdCounter = 0;
 
       // 处理段落 / Process paragraphs

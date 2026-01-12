@@ -5,10 +5,11 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, GetStylesHandler } from '@/socketio/handlers/word-handlers';
+import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, GetStylesHandler, GetVisibleContentHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
 import * as styles from '@/word-tools/styles';
+import * as visibleContent from '@/word-tools/visibleContent';
 import { ErrorCodes } from '@office4ai/shared';
 
 // Mock Word API functions
@@ -22,6 +23,10 @@ vi.mock('@/word-tools/replaceSelection', () => ({
 
 vi.mock('@/word-tools/styles', () => ({
   getDocumentStyles: vi.fn(),
+}));
+
+vi.mock('@/word-tools/visibleContent', () => ({
+  getVisibleContentForSocket: vi.fn(),
 }));
 
 // Mock Word.run globally
@@ -451,5 +456,256 @@ describe('GetStylesHandler', () => {
     expect(response.success).toBe(true);
     expect(response.data).toEqual({ styles: [] });
     expect(response.data.styles.length).toBe(0);
+  });
+});
+
+describe('GetVisibleContentHandler', () => {
+  let handler: GetVisibleContentHandler;
+
+  beforeEach(() => {
+    handler = new GetVisibleContentHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should handle get visible content request with default options', async () => {
+    const mockContentInfo = {
+      text: 'Visible content from page 1\n\nVisible content from page 2',
+      elements: [
+        {
+          type: 'text' as const,
+          content: {
+            id: 'para-0-0',
+            type: 'Paragraph',
+            text: 'Visible content from page 1',
+          },
+        },
+        {
+          type: 'text' as const,
+          content: {
+            id: 'para-1-0',
+            type: 'Paragraph',
+            text: 'Visible content from page 2',
+          },
+        },
+      ],
+      metadata: {
+        isEmpty: false,
+        characterCount: 54,
+        paragraphCount: 2,
+        tableCount: 0,
+        imageCount: 0,
+      },
+    };
+
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockResolvedValue(mockContentInfo);
+
+    const request = {
+      requestId: 'req-visible-1',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(visibleContent.getVisibleContentForSocket).toHaveBeenCalledWith(undefined);
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual(mockContentInfo);
+    expect(response.data.metadata?.characterCount).toBe(54);
+    expect(response.data.elements[0].type).toBe('text'); // 协议类型
+  });
+
+  it('should handle get visible content with custom options', async () => {
+    const mockContentInfo = {
+      text: 'Text only content',
+      elements: [
+        {
+          type: 'text' as const,
+          content: {
+            id: 'para-0-0',
+            type: 'Paragraph',
+            text: 'Text only content',
+          },
+        },
+      ],
+      metadata: {
+        isEmpty: false,
+        characterCount: 18,
+        paragraphCount: 1,
+        tableCount: 0,
+        imageCount: 0,
+      },
+    };
+
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockResolvedValue(mockContentInfo);
+
+    const request = {
+      requestId: 'req-visible-2',
+      documentUri: 'file:///test.docx',
+      options: {
+        includeText: true,
+        includeImages: false,
+        includeTables: false,
+        maxTextLength: 1000,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(visibleContent.getVisibleContentForSocket).toHaveBeenCalledWith(request.options);
+    expect(response.success).toBe(true);
+    expect(response.data.text).toBe('Text only content');
+  });
+
+  it('should handle empty visible content', async () => {
+    const mockEmptyContent = {
+      text: '',
+      elements: [],
+      metadata: {
+        isEmpty: true,
+        characterCount: 0,
+        paragraphCount: 0,
+        tableCount: 0,
+        imageCount: 0,
+      },
+    };
+
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockResolvedValue(mockEmptyContent);
+
+    const request = {
+      requestId: 'req-visible-empty',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data.metadata?.isEmpty).toBe(true);
+    expect(response.data.elements).toHaveLength(0);
+  });
+
+  it('should handle Office API errors', async () => {
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockRejectedValue(
+      new Error('Failed to get visible content')
+    );
+
+    const request = {
+      requestId: 'req-visible-error',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+    expect(response.error?.message).toBe('Failed to get visible content');
+  });
+
+  it('should map document not found errors', async () => {
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockRejectedValue(
+      new Error('Document not found')
+    );
+
+    const request = {
+      requestId: 'req-visible-notfound',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.error?.code).toBe(ErrorCodes.DOCUMENT_NOT_FOUND);
+  });
+
+  it('should handle validation errors', async () => {
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockRejectedValue(
+      new Error('Validation failed: Invalid options')
+    );
+
+    const request = {
+      requestId: 'req-visible-validation',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should include content with multiple element types (protocol format)', async () => {
+    const mockContentInfo = {
+      text: 'Paragraph text',
+      elements: [
+        {
+          type: 'text' as const,
+          content: {
+            id: 'para-0-0',
+            type: 'Paragraph',
+            text: 'Paragraph text',
+          },
+        },
+        {
+          type: 'table' as const,
+          content: {
+            id: 'table-0-1',
+            type: 'Table',
+            rowCount: 2,
+            columnCount: 3,
+          },
+        },
+        {
+          type: 'image' as const,
+          content: {
+            id: 'img-0-2',
+            type: 'InlinePicture',
+            width: 100,
+            height: 100,
+          },
+        },
+      ],
+      metadata: {
+        isEmpty: false,
+        characterCount: 14,
+        paragraphCount: 1,
+        tableCount: 1,
+        imageCount: 1,
+      },
+    };
+
+    vi.mocked(visibleContent.getVisibleContentForSocket).mockResolvedValue(mockContentInfo);
+
+    const request = {
+      requestId: 'req-visible-mixed',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data.elements).toHaveLength(3);
+    expect(response.data.elements[0].type).toBe('text'); // 协议类型
+    expect(response.data.elements[1].type).toBe('table'); // 协议类型
+    expect(response.data.elements[2].type).toBe('image'); // 协议类型
+    expect(response.data.metadata?.paragraphCount).toBe(1);
+    expect(response.data.metadata?.tableCount).toBe(1);
+    expect(response.data.metadata?.imageCount).toBe(1);
   });
 });

@@ -25,7 +25,7 @@ import {
   getVisibleContent,
   getVisibleContentStats,
   type PageInfo,
-  type AnyContentElement,
+  type WordContentElement,
   type GetVisibleContentOptions,
   type ParagraphElement,
   type TableElement,
@@ -266,7 +266,7 @@ const VisibleContent: React.FC = () => {
     }
   };
 
-  const renderElementMetadata = (element: AnyContentElement) => {
+  const renderElementMetadata = (element: WordContentElement) => {
     const metadata: string[] = [];
 
     if (element.type === "Paragraph") {

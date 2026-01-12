@@ -143,13 +143,31 @@ export const ContentControlElementSchema = z.object({
 });
 
 /**
- * Any content element schema (discriminated union)
+ * Any content element schema (protocol-compliant)
+ *
+ * NOTE: This uses the generic protocol types from Confluence:
+ * - 'text' | 'image' | 'table' | 'other'
+ *
+ * Word-specific types (Paragraph, InlinePicture, etc.) are mapped to these
+ * generic types in the word-tools layer, not in the schema.
  */
 export const AnyContentElementSchema = z.discriminatedUnion("type", [
-  ParagraphElementSchema,
-  InlinePictureElementSchema,
-  TableElementSchema,
-  ContentControlElementSchema,
+  z.object({
+    type: z.literal("text"),
+    content: z.any(), // Can contain Paragraph, text string, etc.
+  }),
+  z.object({
+    type: z.literal("image"),
+    content: z.any(), // Can contain InlinePicture with base64 data
+  }),
+  z.object({
+    type: z.literal("table"),
+    content: z.any(), // Can contain Table with cells
+  }),
+  z.object({
+    type: z.literal("other"),
+    content: z.any(), // Can contain ContentControl or other elements
+  }),
 ]);
 
 /**

@@ -14,6 +14,7 @@ import type {
   InlinePictureElement,
   ContentControlElement,
   TableCellInfo,
+  WordContentElement,
 } from "./types";
 
 /**
@@ -402,6 +403,98 @@ export async function getVisibleContentStats(): Promise<{
     };
   } catch (error) {
     console.error("获取可见内容统计信息失败:", error);
+    throw error;
+  }
+}
+
+/**
+ * 获取可见内容（Socket.IO 协议格式）
+ * 将 PageInfo[] 聚合为单个 ContentInfo 对象，符合 Socket.IO API 规范
+ * Get visible content (Socket.IO protocol format)
+ * Aggregates PageInfo[] into a single ContentInfo object, conforming to Socket.IO API specification
+ *
+ * @param options 获取选项 / Get options
+ * @returns Promise<ContentInfo> Socket.IO 协议格式的内容信息 / Content info in Socket.IO protocol format
+ */
+export async function getVisibleContentForSocket(options: GetVisibleContentOptions = {}): Promise<{
+  text: string;
+  elements: any[]; // Protocol-compliant elements with type: 'text' | 'image' | 'table' | 'other'
+  metadata?: {
+    isEmpty: boolean;
+    characterCount: number;
+    paragraphCount: number;
+    tableCount?: number;
+    imageCount?: number;
+  };
+}> {
+  try {
+    const pages = await getVisibleContent(options);
+
+    // 聚合所有页面的文本 / Aggregate text from all pages
+    const aggregatedText = pages.map((page) => page.text || "").join("\n\n");
+
+    // 类型映射：Word.js 类型 → Socket.IO 协议类型
+    // Type mapping: Word.js types → Socket.IO protocol types
+    const mapWordTypeToProtocolType = (wordType: string): "text" | "image" | "table" | "other" => {
+      switch (wordType) {
+        case "Paragraph":
+          return "text";
+        case "InlinePicture":
+          return "image";
+        case "Table":
+          return "table";
+        case "ContentControl":
+          return "other";
+        default:
+          return "other";
+      }
+    };
+
+    // 聚合所有页面的元素，并应用类型映射 / Aggregate elements and apply type mapping
+    const aggregatedElements: Array<{ type: "text" | "image" | "table" | "other"; content: any }> =
+      [];
+    for (const page of pages) {
+      for (const element of page.elements) {
+        const protocolType = mapWordTypeToProtocolType(element.type);
+        aggregatedElements.push({
+          type: protocolType,
+          content: element, // 原始元素作为 content / Original element as content
+        });
+      }
+    }
+
+    // 统计元素数量 / Count elements
+    let paragraphCount = 0;
+    let tableCount = 0;
+    let imageCount = 0;
+
+    for (const element of aggregatedElements) {
+      switch (element.type) {
+        case "text":
+          paragraphCount++;
+          break;
+        case "table":
+          tableCount++;
+          break;
+        case "image":
+          imageCount++;
+          break;
+      }
+    }
+
+    return {
+      text: aggregatedText,
+      elements: aggregatedElements,
+      metadata: {
+        isEmpty: aggregatedText.length === 0,
+        characterCount: aggregatedText.length,
+        paragraphCount,
+        tableCount,
+        imageCount,
+      },
+    };
+  } catch (error) {
+    console.error("获取可见内容失败:", error);
     throw error;
   }
 }

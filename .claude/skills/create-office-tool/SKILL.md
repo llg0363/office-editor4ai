@@ -90,12 +90,26 @@ usage: |-
 2. 实现 `validateRequest()` 和 `execute()` 方法
 3. 在 `WordHandlers` 类中注册
 
-### Step 5: 测试
+### Step 5: 验证和测试
+
+开发完成后，按以下顺序验证实现：
 
 ```bash
-pnpm test:word                              # 运行测试
-pnpm --filter word-editor4ai tsc --noEmit   # 类型检查
+# 1. 开发构建 - 编译代码并进行类型检查（webpack + ts-loader）
+pnpm --filter word-editor4ai build:dev
+
+# 2. Lint 检查 - 确保代码符合规范
+pnpm --filter word-editor4ai lint
+
+# 3. 运行测试 - 确保所有测试通过
+pnpm --filter word-editor4ai test:run
+
+# 可选：运行特定测试文件
+pnpm --filter word-editor4ai test:run tests/unit/word-tools/<toolName>.test.ts
+pnpm --filter word-editor4ai test:run tests/unit/socketio/handlers/word-handlers.test.ts
 ```
+
+> **注意**: 本项目使用 webpack 进行构建，类型检查通过 `ts-loader` 在构建时自动完成。无需单独运行 `tsc --noEmit`。
 
 ---
 

@@ -150,13 +150,54 @@ export type AnyContentElementExtended =
   | ContentElement;
 
 /**
+ * Word-specific content element type (internal use only)
+ * Word 专用的内容元素类型（仅内部使用）
+ *
+ * This is used for internal Word operations where we need Word-specific types
+ * like 'Paragraph', 'InlinePicture', 'Table', 'ContentControl'
+ * 用于内部 Word 操作，需要 Word 特定类型如 'Paragraph', 'InlinePicture', 'Table', 'ContentControl'
+ */
+export type WordContentElement =
+  | ParagraphElement
+  | InlinePictureElement
+  | TableElement
+  | ContentControlElement;
+
+/**
+ * Word-specific content info type (internal use only)
+ * Word 专用的内容信息类型（仅内部使用）
+ *
+ * This is used by internal word-tools functions that work with Word-specific types
+ * 用于内部 word-tools 函数，使用 Word 特定类型
+ */
+export interface WordContentInfo {
+  /** 文本内容 / Text content */
+  text: string;
+  /** 内容元素列表（Word 特定类型）/ Content elements (Word-specific types) */
+  elements: WordContentElement[];
+  /** 元数据 / Metadata */
+  metadata?: {
+    /** 是否为空 / Is empty */
+    isEmpty: boolean;
+    /** 字符数 / Character count */
+    characterCount: number;
+    /** 段落数 / Paragraph count */
+    paragraphCount: number;
+    /** 表格数 / Table count */
+    tableCount?: number;
+    /** 图片数 / Image count */
+    imageCount?: number;
+  };
+}
+
+/**
  * 页面信息 / Page Info
  */
 export interface PageInfo {
   /** 页面索引（从0开始）/ Page index (0-based) */
   index: number;
   /** 页面内的内容元素 / Content elements in the page */
-  elements: AnyContentElement[];
+  elements: WordContentElement[];
   /** 页面的完整文本 / Complete text of the page */
   text?: string;
 }
@@ -278,7 +319,7 @@ export interface HeaderFooterContentItem {
   /** 文本内容 / Text content */
   text?: string;
   /** 内容元素列表 / Content elements list */
-  elements?: AnyContentElement[];
+  elements?: WordContentElement[];
   /** 是否链接到上一节 / Link to previous section */
   linkToPrevious?: boolean;
 }

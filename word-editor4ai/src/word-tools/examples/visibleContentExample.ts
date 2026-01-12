@@ -11,7 +11,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import { getVisibleContent, getVisibleText, getVisibleContentStats } from "../visibleContent";
-import type { PageInfo, AnyContentElement, ParagraphElement } from "../types";
+import type { PageInfo, WordContentElement, ParagraphElement } from "../types";
 
 /**
  * 示例 1: 获取可见内容的基本用法
@@ -167,7 +167,7 @@ export async function example6_GroupByType() {
       includeContentControls: true,
     });
 
-    const grouped: Record<string, AnyContentElement[]> = {};
+    const grouped: Record<string, WordContentElement[]> = {};
 
     for (const page of pages) {
       for (const element of page.elements) {

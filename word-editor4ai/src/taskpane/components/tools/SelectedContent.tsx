@@ -23,8 +23,8 @@ import {
 } from "@fluentui/react-components";
 import {
   getSelectedContent,
-  type ContentInfo,
-  type AnyContentElement,
+  type WordContentInfo,
+  type WordContentElement,
   type GetSelectedContentOptions,
   type ParagraphElement,
   type TableElement,
@@ -230,7 +230,7 @@ const useStyles = makeStyles({
 
 const SelectedContent: React.FC = () => {
   const styles = useStyles();
-  const [contentInfo, setContentInfo] = useState<ContentInfo | null>(null);
+  const [contentInfo, setContentInfo] = useState<WordContentInfo | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -276,7 +276,7 @@ const SelectedContent: React.FC = () => {
     }
   };
 
-  const renderElementMetadata = (element: AnyContentElement) => {
+  const renderElementMetadata = (element: WordContentElement) => {
     const metadata: string[] = [];
 
     if (element.type === "Paragraph") {

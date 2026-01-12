@@ -11,7 +11,13 @@
 export * from "./types";
 
 // 导出工具模块 / Export tool modules
-export * from "./visibleContent";
+export {
+  getVisibleContent,
+  getVisibleContentForSocket,
+  getVisibleText,
+  getVisibleContentStats,
+  type GetVisibleContentOptions,
+} from "./visibleContent";
 export * from "./documentStructure";
 export * from "./documentSections";
 export * from "./documentStats";

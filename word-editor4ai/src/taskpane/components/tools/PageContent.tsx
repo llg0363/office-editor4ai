@@ -27,7 +27,7 @@ import {
   getPageStats,
   type PageInfo,
   type PageStats,
-  type AnyContentElement,
+  type WordContentElement,
   type GetPageContentOptions,
   type ParagraphElement,
   type TableElement,
@@ -300,7 +300,7 @@ const PageContent: React.FC = () => {
     }
   };
 
-  const renderElementMetadata = (element: AnyContentElement) => {
+  const renderElementMetadata = (element: WordContentElement) => {
     const metadata: string[] = [];
 
     if (element.type === "Paragraph") {

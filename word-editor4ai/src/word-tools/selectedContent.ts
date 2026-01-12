@@ -12,14 +12,15 @@ import type {
   TableElement,
   InlinePictureElement,
   ContentControlElement,
-  AnyContentElement,
+  WordContentElement,
   TableCellInfo,
   ContentInfo,
+  WordContentInfo,
   GetContentOptions,
 } from "./types";
 
 // 重新导出类型供外部使用 / Re-export types for external use
-export type { ContentInfo };
+export type { ContentInfo, WordContentInfo };
 
 /**
  * 获取选中内容的选项 / Get Selected Content Options
@@ -55,7 +56,7 @@ export type GetSelectedContentOptions = Partial<GetContentOptions>;
  */
 export async function getSelectedContent(
   options: GetSelectedContentOptions = {}
-): Promise<ContentInfo> {
+): Promise<WordContentInfo> {
   const {
     includeText = true,
     includeImages = true,
@@ -176,7 +177,7 @@ export async function getSelectedContent(
       }
 
       // 构建选中内容信息 / Build selected content information
-      const elements: AnyContentElement[] = [];
+      const elements: WordContentElement[] = [];
       let elementIdCounter = 0;
 
       // 处理段落 / Process paragraphs

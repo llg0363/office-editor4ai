@@ -13,7 +13,7 @@ import type {
   SectionHeaderFooterInfo,
   DocumentHeaderFooterInfo,
   GetHeaderFooterContentOptions,
-  AnyContentElement,
+  WordContentElement,
   ParagraphElement,
   TableElement,
   InlinePictureElement,
@@ -27,8 +27,8 @@ import type {
 async function parseContentElements(
   body: Word.Body,
   context: Word.RequestContext
-): Promise<AnyContentElement[]> {
-  const elements: AnyContentElement[] = [];
+): Promise<WordContentElement[]> {
+  const elements: WordContentElement[] = [];
 
   try {
     // 获取所有段落 / Get all paragraphs
