@@ -4,6 +4,964 @@
   },
   "interactions": [
     {
+      "description": "a get document stats request",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "document has content"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "documentUri": "file:///test.docx",
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.documentUri": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^file:\\/\\/\\/.*\\.docx$"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "characterCount": 101,
+              "characterCountWithSpaces": 101,
+              "paragraphCount": 101,
+              "wordCount": 101
+            },
+            "duration": 101,
+            "requestId": "some string",
+            "success": true,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.data.characterCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.characterCountWithSpaces": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.paragraphCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.wordCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.duration": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.characterCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.characterCountWithSpaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.paragraphCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.wordCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.duration": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a get document stats request for multi-page document",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "document has multiple pages"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "documentUri": "file:///test.docx",
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.documentUri": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^file:\\/\\/\\/.*\\.docx$"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "characterCount": 101,
+              "characterCountWithSpaces": 101,
+              "pageCount": 101,
+              "paragraphCount": 101,
+              "wordCount": 101
+            },
+            "requestId": "some string",
+            "success": true,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.data.characterCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.characterCountWithSpaces": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.pageCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.paragraphCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.wordCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.characterCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.characterCountWithSpaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.pageCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.paragraphCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.wordCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a get document stats request for non-existent document",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "document not found"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "documentUri": "file:///test.docx",
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.documentUri": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^file:\\/\\/\\/.*\\.docx$"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "message": "some string"
+            },
+            "requestId": "some string",
+            "success": false,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a get document stats request that causes Office API error",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "document has Office API error"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "documentUri": "file:///test.docx",
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.documentUri": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^file:\\/\\/\\/.*\\.docx$"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "3000",
+              "message": "some string"
+            },
+            "requestId": "some string",
+            "success": false,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a get document stats request with invalid documentUri",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "request has invalid documentUri format"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "documentUri": "not-a-valid-uri",
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "4000",
+              "message": "some string"
+            },
+            "requestId": "some string",
+            "success": false,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a get document stats request with timestamp",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "document has content with timestamp"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "documentUri": "file:///test.docx",
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304",
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            },
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.documentUri": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^file:\\/\\/\\/.*\\.docx$"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "characterCount": 101,
+              "characterCountWithSpaces": 101,
+              "paragraphCount": 101,
+              "wordCount": 101
+            },
+            "requestId": "some string",
+            "success": true,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.data.characterCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.characterCountWithSpaces": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.paragraphCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.data.wordCount": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            },
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.characterCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.characterCountWithSpaces": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.paragraphCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.data.wordCount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a get document stats request without documentUri",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "request has missing documentUri"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "requestId": "e2490de5-5bd3-43d5-b7c4-526e33f71304"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.requestId": {
+              "type": "Uuid"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+                }
+              ]
+            }
+          }
+        },
+        "method": "POST",
+        "path": "/word/get/documentStats"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "4000",
+              "message": "some string"
+            },
+            "requestId": "some string",
+            "success": false,
+            "timestamp": 101
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "generators": {
+          "body": {
+            "$.timestamp": {
+              "max": 10,
+              "min": 0,
+              "type": "RandomInt"
+            }
+          }
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.requestId": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.timestamp": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
       "description": "a get selected content request",
       "pending": false,
       "providerStates": [

@@ -56,6 +56,7 @@ import {
   DocumentStructureResultSchema,
   GetDocumentStatsRequestSchema,
   GetDocumentStatsResponseSchema,
+  DocumentStatsResultSchema,
   StyleInfoSchema,
   GetStylesOptionsSchema,
   GetStylesRequestSchema,
@@ -161,6 +162,7 @@ export namespace WordProtocol {
   // word:get:documentStats
   export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;
   export type GetDocumentStatsResponse = z.infer<typeof GetDocumentStatsResponseSchema>;
+  export type DocumentStatsResult = z.infer<typeof DocumentStatsResultSchema>;
 
   // word:get:styles
   export type StyleInfo = z.infer<typeof StyleInfoSchema>;

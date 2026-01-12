@@ -476,4 +476,334 @@ describe('Word Socket.IO Contract Tests', () => {
         });
     });
   });
+
+  // ==========================================================================
+  // word:get:documentStats 契约测试
+  // word:get:documentStats contract tests
+  // ==========================================================================
+  describe('word:get:documentStats', () => {
+    it('should receive document stats response for successful request', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has content')
+        .uponReceiving('a get document stats request')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              characterCount: MatchersV3.integer(),
+              characterCountWithSpaces: MatchersV3.integer(),
+              wordCount: MatchersV3.integer(),
+              paragraphCount: MatchersV3.integer(),
+            },
+            timestamp: MatchersV3.integer(),
+            duration: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440100',
+                documentUri: 'file:///test.docx',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data).toBeDefined();
+          expect(data.data.characterCount).toBeDefined();
+          expect(data.data.characterCountWithSpaces).toBeDefined();
+          expect(data.data.wordCount).toBeDefined();
+          expect(data.data.paragraphCount).toBeDefined();
+        });
+    });
+
+    it('should receive document stats response with timestamp', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has content with timestamp')
+        .uponReceiving('a get document stats request with timestamp')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+              timestamp: MatchersV3.integer(),
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              characterCount: MatchersV3.integer(),
+              characterCountWithSpaces: MatchersV3.integer(),
+              wordCount: MatchersV3.integer(),
+              paragraphCount: MatchersV3.integer(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440101',
+                documentUri: 'file:///test.docx',
+                timestamp: Date.now(),
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+        });
+    });
+
+    it('should receive document stats response including pageCount', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has multiple pages')
+        .uponReceiving('a get document stats request for multi-page document')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: true,
+            data: {
+              characterCount: MatchersV3.integer(),
+              characterCountWithSpaces: MatchersV3.integer(),
+              wordCount: MatchersV3.integer(),
+              paragraphCount: MatchersV3.integer(),
+              pageCount: MatchersV3.integer(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440102',
+                documentUri: 'file:///test.docx',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(true);
+          expect(data.data.pageCount).toBeDefined();
+          expect(data.data.pageCount).toBeGreaterThan(0);
+        });
+    });
+
+    it('should handle validation error for missing documentUri', async () => {
+      await wordPact
+        .addInteraction()
+        .given('request has missing documentUri')
+        .uponReceiving('a get document stats request without documentUri')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              // Missing documentUri
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.VALIDATION_ERROR,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440103',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error).toBeDefined();
+          expect(data.error.code).toBe(ErrorCodeMatchers.VALIDATION_ERROR);
+        });
+    });
+
+    it('should handle validation error for invalid documentUri format', async () => {
+      await wordPact
+        .addInteraction()
+        .given('request has invalid documentUri format')
+        .uponReceiving('a get document stats request with invalid documentUri')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: 'not-a-valid-uri',
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.VALIDATION_ERROR,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440104',
+                documentUri: 'not-a-valid-uri',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error.code).toBe(ErrorCodeMatchers.VALIDATION_ERROR);
+        });
+    });
+
+    it('should handle Office API error response', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document has Office API error')
+        .uponReceiving('a get document stats request that causes Office API error')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.OFFICE_API_ERROR,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440105',
+                documentUri: 'file:///test.docx',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error).toBeDefined();
+          expect(data.error.code).toBe(ErrorCodeMatchers.OFFICE_API_ERROR);
+        });
+    });
+
+    it('should handle document not found error response', async () => {
+      await wordPact
+        .addInteraction()
+        .given('document not found')
+        .uponReceiving('a get document stats request for non-existent document')
+        .withRequest('POST', '/word/get/documentStats', (builder) => {
+          builder
+            .headers({ 'Content-Type': 'application/json' })
+            .jsonBody({
+              requestId: matchers.requestId,
+              documentUri: matchers.documentUri,
+            });
+        })
+        .willRespondWith(200, (builder) => {
+          builder.jsonBody({
+            requestId: MatchersV3.string(),
+            success: false,
+            error: {
+              code: ErrorCodeMatchers.DOCUMENT_NOT_FOUND,
+              message: MatchersV3.string(),
+            },
+            timestamp: MatchersV3.integer(),
+          });
+        })
+        .executeTest(async (mockServer) => {
+          const response = await fetch(
+            `${mockServer.url}/word/get/documentStats`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                requestId: '550e8400-e29b-41d4-a716-446655440106',
+                documentUri: 'file:///test.docx',
+              }),
+            }
+          );
+
+          expect(response.status).toBe(200);
+          const data = await response.json();
+          expect(data.success).toBe(false);
+          expect(data.error).toBeDefined();
+          expect(data.error.code).toBe(ErrorCodeMatchers.DOCUMENT_NOT_FOUND);
+        });
+    });
+  });
 });

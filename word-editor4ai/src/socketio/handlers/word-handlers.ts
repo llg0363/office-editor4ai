@@ -17,6 +17,7 @@ import { replaceSelection } from "@/word-tools";
 import { getDocumentStyles } from "@/word-tools";
 import { getVisibleContentForSocket } from "@/word-tools";
 import { getDocumentStructureStats } from "@/word-tools";
+import { getDocumentStats } from "@/word-tools";
 import type { TextFormatExtended, ProtocolImageData, StyleInfo } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
@@ -25,6 +26,7 @@ import {
   GetStylesRequestSchema,
   GetVisibleContentRequestSchema,
   GetDocumentStructureRequestSchema,
+  GetDocumentStatsRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -389,9 +391,80 @@ export class GetDocumentStructureHandler extends BaseHandler<WordProtocol.GetDoc
     // Call word-tools function
     const result = await getDocumentStructureStats();
 
-    this.log("debug", `Document structure retrieved: ${result.paragraphCount} paragraphs, ${result.tableCount} tables`);
+    this.log(
+      "debug",
+      `Document structure retrieved: ${result.paragraphCount} paragraphs, ${result.tableCount} tables`
+    );
 
     return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle document not found errors
+      if (message.includes("document") && message.includes("not found")) {
+        return ErrorCodes.DOCUMENT_NOT_FOUND;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:get:documentStats event
+ */
+export class GetDocumentStatsHandler extends BaseHandler<WordProtocol.GetDocumentStatsRequest> {
+  constructor(logger?: Logger) {
+    super("GetDocumentStats", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.GetDocumentStatsRequest {
+    try {
+      return GetDocumentStatsRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(
+    request: WordProtocol.GetDocumentStatsRequest
+  ): Promise<WordProtocol.DocumentStatsResult> {
+    this.log("debug", `Getting document stats (requestId: ${request.requestId})`);
+
+    // Call word-tools function
+    const stats = await getDocumentStats();
+
+    this.log(
+      "debug",
+      `Document stats retrieved: ${stats.wordCount} words, ${stats.characterCount} chars`
+    );
+
+    // Map word-tools DocumentStats to protocol DocumentStatsResult
+    // word-tools: characterCount (with spaces), characterCountNoSpaces
+    // protocol: characterCount (without spaces), characterCountWithSpaces
+    return {
+      characterCount: stats.characterCountNoSpaces,
+      characterCountWithSpaces: stats.characterCount,
+      wordCount: stats.wordCount,
+      paragraphCount: stats.paragraphCount,
+      pageCount: stats.pageCount,
+    };
   }
 
   protected getErrorCode(error: unknown): ErrorCode {
@@ -423,6 +496,7 @@ export class WordHandlers {
   private getStyles: GetStylesHandler;
   private getVisibleContent: GetVisibleContentHandler;
   private getDocumentStructure: GetDocumentStructureHandler;
+  private getDocumentStats: GetDocumentStatsHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -431,6 +505,7 @@ export class WordHandlers {
     this.getStyles = new GetStylesHandler(logger);
     this.getVisibleContent = new GetVisibleContentHandler(logger);
     this.getDocumentStructure = new GetDocumentStructureHandler(logger);
+    this.getDocumentStats = new GetDocumentStatsHandler(logger);
   }
 
   /**
@@ -444,6 +519,7 @@ export class WordHandlers {
       ["word:get:styles", this.getStyles],
       ["word:get:visibleContent", this.getVisibleContent],
       ["word:get:documentStructure", this.getDocumentStructure],
+      ["word:get:documentStats", this.getDocumentStats],
     ]);
   }
 

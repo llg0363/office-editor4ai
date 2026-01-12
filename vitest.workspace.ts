@@ -6,6 +6,9 @@
  * 版权: 2023 JQQ. All rights reserved.
  * 依赖: vitest
  * 描述: Vitest Workspace 配置文件，用于 monorepo 中的测试识别 | Vitest Workspace configuration for monorepo test recognition
+ *
+ * 修复: 添加 isolate: true 防止并发测试时的全局变量污染
+ * 问题: global.Office/global.PowerPoint/global.Word 在并发执行时互相覆盖
  */
 
 import { defineConfig } from 'vitest/config'
@@ -19,5 +22,8 @@ export default defineConfig({
       './ppt-editor4ai/vitest.config.ts',
       './word-editor4ai/vitest.config.ts',
     ],
+    // 关键修复：隔离测试环境，防止全局变量污染
+    // Critical fix: isolate test environments to prevent global variable pollution
+    isolate: true,
   },
 })

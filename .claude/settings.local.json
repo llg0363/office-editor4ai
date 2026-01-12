@@ -18,7 +18,10 @@
       "mcp__atlassian__lookupJiraAccountId",
       "mcp__atlassian__getJiraIssue",
       "Bash(pnpm --filter word-editor4ai vitest run:*)",
-      "Bash(pnpm --filter word-editor4ai test:*)"
+      "Bash(pnpm --filter word-editor4ai test:*)",
+      "Bash(pnpm --filter word-editor4ai build:*)",
+      "Bash(pnpm test:*)",
+      "Skill(testing-checklist)"
     ]
   }
 }

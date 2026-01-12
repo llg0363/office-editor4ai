@@ -438,7 +438,9 @@ export async function getDocumentStructureStats(): Promise<DocumentStructureStat
       };
     } catch (error) {
       console.error("获取文档结构统计失败 / Failed to get document structure stats:", error);
-      throw new Error(`获取文档结构统计失败 / Failed to get document structure stats: ${error.message}`);
+      throw new Error(
+        `获取文档结构统计失败 / Failed to get document structure stats: ${error.message}`
+      );
     }
   });
 }

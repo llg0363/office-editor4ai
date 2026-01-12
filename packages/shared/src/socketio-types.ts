@@ -162,6 +162,38 @@ export namespace WordEvents {
   export interface GetDocumentStatsRequest extends BaseRequest {}
 
   /**
+   * Response: Get document statistics
+   *
+   * data field structure: DocumentStatsResult
+   * Matches protocol specification in Confluence doc
+   */
+  export interface GetDocumentStatsResponse extends BaseResponse<DocumentStatsResult> {}
+
+  /**
+   * Result: Document statistics
+   */
+  export interface DocumentStatsResult {
+    /** Character count (without spaces) */
+    characterCount: number;
+    /** Character count (with spaces) */
+    characterCountWithSpaces: number;
+    /** Word count */
+    wordCount: number;
+    /** Paragraph count */
+    paragraphCount: number;
+    /** Page count (optional) */
+    pageCount?: number;
+  }
+
+  /**
+   * Request: Get document styles
+   * Event: word:get:styles
+   */
+  export interface GetStylesRequest extends BaseRequest {
+    options?: GetStylesOptions;
+  }
+
+  /**
    * Request: Get document styles
    * Event: word:get:styles
    */

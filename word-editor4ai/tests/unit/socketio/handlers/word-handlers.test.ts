@@ -5,11 +5,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, GetStylesHandler, GetVisibleContentHandler } from '@/socketio/handlers/word-handlers';
+import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStatsHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
 import * as styles from '@/word-tools/styles';
 import * as visibleContent from '@/word-tools/visibleContent';
+import * as documentStats from '@/word-tools/documentStats';
 import { ErrorCodes } from '@office4ai/shared';
 
 // Mock Word API functions
@@ -27,6 +28,10 @@ vi.mock('@/word-tools/styles', () => ({
 
 vi.mock('@/word-tools/visibleContent', () => ({
   getVisibleContentForSocket: vi.fn(),
+}));
+
+vi.mock('@/word-tools/documentStats', () => ({
+  getDocumentStats: vi.fn(),
 }));
 
 // Mock Word.run globally
@@ -707,5 +712,257 @@ describe('GetVisibleContentHandler', () => {
     expect(response.data.metadata?.paragraphCount).toBe(1);
     expect(response.data.metadata?.tableCount).toBe(1);
     expect(response.data.metadata?.imageCount).toBe(1);
+  });
+});
+
+describe('GetDocumentStatsHandler', () => {
+  let handler: GetDocumentStatsHandler;
+
+  beforeEach(() => {
+    handler = new GetDocumentStatsHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should handle get document stats request successfully', async () => {
+    const mockDocumentStats = {
+      characterCount: 1200,
+      characterCountNoSpaces: 1000,
+      wordCount: 200,
+      paragraphCount: 10,
+      pageCount: 1,
+      sectionCount: 1,
+      tableCount: 2,
+      imageCount: 3,
+      inlinePictureCount: 3,
+      contentControlCount: 0,
+      listCount: 1,
+      footnoteCount: 0,
+      endnoteCount: 0,
+      headingCounts: { 1: 2, 2: 1 },
+      totalHeadingCount: 3,
+    };
+
+    vi.mocked(documentStats.getDocumentStats).mockResolvedValue(mockDocumentStats);
+
+    const request = {
+      requestId: 'req-stats-1',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(documentStats.getDocumentStats).toHaveBeenCalledWith();
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual({
+      characterCount: 1000, // characterCountNoSpaces from word-tools
+      characterCountWithSpaces: 1200, // characterCount from word-tools
+      wordCount: 200,
+      paragraphCount: 10,
+      pageCount: 1,
+    });
+    expect(response.timestamp).toBeTypeOf('number');
+    expect(response.duration).toBeTypeOf('number');
+  });
+
+  it('should map document stats fields correctly', async () => {
+    const mockDocumentStats = {
+      characterCount: 5000,
+      characterCountNoSpaces: 4500,
+      wordCount: 800,
+      paragraphCount: 50,
+      pageCount: 3,
+      sectionCount: 5,
+      tableCount: 10,
+      imageCount: 5,
+      inlinePictureCount: 5,
+      contentControlCount: 2,
+      listCount: 3,
+      footnoteCount: 1,
+      endnoteCount: 2,
+      headingCounts: { 1: 5, 2: 3, 3: 2 },
+      totalHeadingCount: 10,
+    };
+
+    vi.mocked(documentStats.getDocumentStats).mockResolvedValue(mockDocumentStats);
+
+    const request = {
+      requestId: 'req-stats-2',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    // Verify the mapping from word-tools DocumentStats to protocol DocumentStatsResult
+    expect(response.data.characterCount).toBe(4500); // characterCountNoSpaces
+    expect(response.data.characterCountWithSpaces).toBe(5000); // characterCount
+    expect(response.data.wordCount).toBe(800);
+    expect(response.data.paragraphCount).toBe(50);
+    expect(response.data.pageCount).toBe(3);
+  });
+
+  it('should handle empty document stats', async () => {
+    const mockEmptyStats = {
+      characterCount: 0,
+      characterCountNoSpaces: 0,
+      wordCount: 0,
+      paragraphCount: 0,
+      pageCount: 1,
+      sectionCount: 1,
+      tableCount: 0,
+      imageCount: 0,
+      inlinePictureCount: 0,
+      contentControlCount: 0,
+      listCount: 0,
+      footnoteCount: 0,
+      endnoteCount: 0,
+      headingCounts: {},
+      totalHeadingCount: 0,
+    };
+
+    vi.mocked(documentStats.getDocumentStats).mockResolvedValue(mockEmptyStats);
+
+    const request = {
+      requestId: 'req-stats-empty',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data.characterCount).toBe(0);
+    expect(response.data.wordCount).toBe(0);
+    expect(response.data.paragraphCount).toBe(0);
+    expect(response.data.pageCount).toBe(1);
+  });
+
+  it('should handle Office API errors', async () => {
+    vi.mocked(documentStats.getDocumentStats).mockRejectedValue(
+      new Error('Failed to get document stats')
+    );
+
+    const request = {
+      requestId: 'req-stats-error',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+    expect(response.error?.message).toBe('Failed to get document stats');
+  });
+
+  it('should map document not found errors', async () => {
+    vi.mocked(documentStats.getDocumentStats).mockRejectedValue(
+      new Error('Document not found')
+    );
+
+    const request = {
+      requestId: 'req-stats-notfound',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.error?.code).toBe(ErrorCodes.DOCUMENT_NOT_FOUND);
+  });
+
+  it('should handle validation errors', async () => {
+    vi.mocked(documentStats.getDocumentStats).mockRejectedValue(
+      new Error('Validation failed: Invalid request')
+    );
+
+    const request = {
+      requestId: 'req-stats-validation',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with missing required fields', async () => {
+    const request = {
+      requestId: 'req-stats-missing-uri',
+      // Missing documentUri - should fail schema validation
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with invalid documentUri format', async () => {
+    const request = {
+      requestId: 'req-stats-invalid-uri',
+      documentUri: 'not-a-valid-uri',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should handle request with timestamp', async () => {
+    const mockDocumentStats = {
+      characterCount: 100,
+      characterCountNoSpaces: 90,
+      wordCount: 20,
+      paragraphCount: 2,
+      pageCount: 1,
+      sectionCount: 1,
+      tableCount: 0,
+      imageCount: 0,
+      inlinePictureCount: 0,
+      contentControlCount: 0,
+      listCount: 0,
+      footnoteCount: 0,
+      endnoteCount: 0,
+      headingCounts: {},
+      totalHeadingCount: 0,
+    };
+
+    vi.mocked(documentStats.getDocumentStats).mockResolvedValue(mockDocumentStats);
+
+    const request = {
+      requestId: 'req-stats-timestamp',
+      documentUri: 'file:///test.docx',
+      timestamp: Date.now(),
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data).toBeDefined();
   });
 });
