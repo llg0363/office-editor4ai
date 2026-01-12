@@ -201,15 +201,23 @@ export async function getPageContent(
       const pageInfo: PageInfo = {
         index: page.index - 1, // 将 1-based 转换为 0-based / Convert 1-based to 0-based
         elements: [],
-        text: includeText ? pageRange.text : undefined,
+        text: includeText ? "" : undefined, // 初始化为空字符串，稍后从已截断的元素中聚合 / Initialize as empty string, aggregate from truncated elements later
       };
+
+      // 存储已截断的段落文本，用于聚合 page.text / Store truncated paragraph texts for aggregating page.text
+      const paragraphTexts: string[] = [];
 
       // 处理段落 / Process paragraphs
       for (const paragraph of paragraphs.items) {
         try {
           let paragraphText = paragraph.text;
           if (maxTextLength && paragraphText.length > maxTextLength) {
-            paragraphText = paragraphText.substring(0, maxTextLength) + "...";
+            paragraphText = paragraphText.substring(0, maxTextLength - 3) + "...";
+          }
+
+          // 保存已截断的文本用于聚合 / Save truncated text for aggregation
+          if (includeText) {
+            paragraphTexts.push(paragraphText);
           }
 
           const paragraphElement: ParagraphElement = {
@@ -285,7 +293,7 @@ export async function getPageContent(
 
                     let cellText = cell.value;
                     if (maxTextLength && cellText.length > maxTextLength) {
-                      cellText = cellText.substring(0, maxTextLength) + "...";
+                      cellText = cellText.substring(0, maxTextLength - 3) + "...";
                     }
 
                     cellRow.push({
@@ -317,7 +325,7 @@ export async function getPageContent(
           for (const control of contentControls.items) {
             let controlText = control.text;
             if (maxTextLength && controlText.length > maxTextLength) {
-              controlText = controlText.substring(0, maxTextLength) + "...";
+              controlText = controlText.substring(0, maxTextLength - 3) + "...";
             }
 
             const controlElement: ContentControlElement = {
@@ -337,6 +345,13 @@ export async function getPageContent(
         } catch (error) {
           console.warn("获取内容控件失败 / Failed to get content controls:", error);
         }
+      }
+
+      // 🔴 从已截断的段落中聚合文本 / Aggregate text from truncated paragraphs
+      // 这确保 text 字段与 elements[].text 的一致性
+      // This ensures consistency between text field and elements[].text
+      if (includeText) {
+        pageInfo.text = paragraphTexts.join("\n\n");
       }
 
       return pageInfo;

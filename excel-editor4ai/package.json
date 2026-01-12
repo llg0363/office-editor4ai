@@ -21,7 +21,7 @@
     "lint:fix:profile": "NODE_OPTIONS='--prof' office-addin-lint fix --files 'src/**/*.{ts,tsx}'",
     "format": "prettier --write 'src/**/*.{ts,tsx,json,css,less}'",
     "format:check": "prettier --check 'src/**/*.{ts,tsx,json,css,less}'",
-    "prettier": "office-addin-lint prettier",
+    "prettier": "prettier --check 'src/**/*.{ts,tsx,json,css,less}'",
     "signin": "office-addin-dev-settings m365-account login",
     "signout": "office-addin-dev-settings m365-account logout",
     "start": "office-addin-debugging start manifest.xml",

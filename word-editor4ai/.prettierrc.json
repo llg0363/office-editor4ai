@@ -1,8 +1,0 @@
-{
-  "extends": "office-addin-prettier-config",
-  "overrides": [
-    {
-      "files": ["src/**/*.{ts,tsx,json,css,less}"]
-    }
-  ]
-}

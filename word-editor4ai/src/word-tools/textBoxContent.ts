@@ -231,7 +231,7 @@ export async function getTextBoxes(options: GetTextBoxOptions = {}): Promise<Tex
               let text = body.text;
 
               if (maxTextLength && text.length > maxTextLength) {
-                text = text.substring(0, maxTextLength) + "...";
+                text = text.substring(0, maxTextLength - 3) + "...";
               }
 
               textBoxInfo.text = includeText ? text : undefined;
@@ -248,7 +248,7 @@ export async function getTextBoxes(options: GetTextBoxOptions = {}): Promise<Tex
                     let paragraphText = paragraph.text;
 
                     if (maxTextLength && paragraphText.length > maxTextLength) {
-                      paragraphText = paragraphText.substring(0, maxTextLength) + "...";
+                      paragraphText = paragraphText.substring(0, maxTextLength - 3) + "...";
                     }
 
                     const paragraphElement: ParagraphElement = {

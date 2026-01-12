@@ -53,9 +53,8 @@ import type {
   TableElement,
   ContentControlElement,
   InlinePictureElement,
-  AnyContentElement,
   ProtocolImageData,
-} from "../socketio/types/protocol";
+} from "@/socketio/types/protocol";
 
 // ============================================================================
 // Additional types not covered by Zod schemas (Office-specific, enums, etc.)

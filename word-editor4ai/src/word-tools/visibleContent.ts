@@ -14,8 +14,26 @@ import type {
   InlinePictureElement,
   ContentControlElement,
   TableCellInfo,
-  WordContentElement,
 } from "./types";
+
+/**
+ * 页面内容元素联合类型
+ * Union type for page content elements
+ */
+type PageContentElement =
+  | ParagraphElement
+  | InlinePictureElement
+  | TableElement
+  | ContentControlElement;
+
+/**
+ * Socket.IO 协议元素类型
+ * Socket.IO protocol element type
+ */
+type ProtocolElement = {
+  type: "text" | "image" | "table" | "other";
+  content: PageContentElement;
+};
 
 /**
  * 获取可见内容的选项
@@ -173,15 +191,23 @@ export async function getVisibleContent(
         const pageInfo: PageInfo = {
           index: page.index,
           elements: [],
-          text: includeText ? pageRange.text : undefined,
+          text: includeText ? "" : undefined, // 初始化为空字符串，稍后从已截断的元素中聚合 / Initialize as empty string, aggregate from truncated elements later
         };
+
+        // 存储已截断的段落文本，用于聚合 page.text / Store truncated paragraph texts for aggregating page.text
+        const paragraphTexts: string[] = [];
 
         // 处理段落 / Process paragraphs
         for (const paragraph of pageRange.paragraphs.items) {
           try {
             let paragraphText = paragraph.text;
             if (maxTextLength && paragraphText.length > maxTextLength) {
-              paragraphText = paragraphText.substring(0, maxTextLength) + "...";
+              paragraphText = paragraphText.substring(0, maxTextLength - 3) + "...";
+            }
+
+            // 保存已截断的文本用于聚合 / Save truncated text for aggregation
+            if (includeText) {
+              paragraphTexts.push(paragraphText);
             }
 
             const paragraphElement: ParagraphElement = {
@@ -256,7 +282,7 @@ export async function getVisibleContent(
 
                       let cellText = cell.value;
                       if (maxTextLength && cellText.length > maxTextLength) {
-                        cellText = cellText.substring(0, maxTextLength) + "...";
+                        cellText = cellText.substring(0, maxTextLength - 3) + "...";
                       }
 
                       cellRow.push({
@@ -287,7 +313,7 @@ export async function getVisibleContent(
             for (const control of pageRange.contentControls.items) {
               let controlText = control.text;
               if (maxTextLength && controlText.length > maxTextLength) {
-                controlText = controlText.substring(0, maxTextLength) + "...";
+                controlText = controlText.substring(0, maxTextLength - 3) + "...";
               }
 
               const controlElement: ContentControlElement = {
@@ -307,6 +333,13 @@ export async function getVisibleContent(
           } catch (error) {
             console.warn("获取内容控件失败:", error);
           }
+        }
+
+        // 🔴 从已截断的段落中聚合文本 / Aggregate text from truncated paragraphs
+        // 这确保 text 字段与 elements[].text 的一致性
+        // This ensures consistency between text field and elements[].text
+        if (includeText) {
+          pageInfo.text = paragraphTexts.join("\n\n");
         }
 
         pageInfoList.push(pageInfo);
@@ -418,7 +451,7 @@ export async function getVisibleContentStats(): Promise<{
  */
 export async function getVisibleContentForSocket(options: GetVisibleContentOptions = {}): Promise<{
   text: string;
-  elements: any[]; // Protocol-compliant elements with type: 'text' | 'image' | 'table' | 'other'
+  elements: ProtocolElement[];
   metadata?: {
     isEmpty: boolean;
     characterCount: number;
@@ -431,7 +464,16 @@ export async function getVisibleContentForSocket(options: GetVisibleContentOptio
     const pages = await getVisibleContent(options);
 
     // 聚合所有页面的文本 / Aggregate text from all pages
-    const aggregatedText = pages.map((page) => page.text || "").join("\n\n");
+    let aggregatedText = pages.map((page) => page.text || "").join("\n\n");
+
+    // 🔴 协议要求：标准化换行符
+    // Word API 返回的文本可能包含 \r 或 \r\r，必须转换为标准的 \n
+    // Normalize line breaks to \n (LF) for protocol compliance
+    // Word API may return \r or \r\r as paragraph separators, must convert to \n
+    aggregatedText = aggregatedText
+      .replace(/\r\r/g, "\n") // Word double CR → \n
+      .replace(/\r\n/g, "\n") // Windows CRLF → \n
+      .replace(/\r/g, "\n"); // Single CR → \n
 
     // 类型映射：Word.js 类型 → Socket.IO 协议类型
     // Type mapping: Word.js types → Socket.IO protocol types
@@ -451,8 +493,7 @@ export async function getVisibleContentForSocket(options: GetVisibleContentOptio
     };
 
     // 聚合所有页面的元素，并应用类型映射 / Aggregate elements and apply type mapping
-    const aggregatedElements: Array<{ type: "text" | "image" | "table" | "other"; content: any }> =
-      [];
+    const aggregatedElements: ProtocolElement[] = [];
     for (const page of pages) {
       for (const element of page.elements) {
         const protocolType = mapWordTypeToProtocolType(element.type);

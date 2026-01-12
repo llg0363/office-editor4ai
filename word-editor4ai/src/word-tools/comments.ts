@@ -217,7 +217,7 @@ export async function getComments(options: GetCommentsOptions = {}): Promise<Com
 
           let content = comment.content;
           if (maxTextLength && content.length > maxTextLength) {
-            content = content.substring(0, maxTextLength) + "...";
+            content = content.substring(0, maxTextLength - 3) + "...";
           }
 
           const commentInfo: CommentInfo = {
@@ -344,7 +344,7 @@ export async function getComments(options: GetCommentsOptions = {}): Promise<Com
 
                 let associatedText = rangeText;
                 if (maxTextLength && associatedText.length > maxTextLength) {
-                  associatedText = associatedText.substring(0, maxTextLength) + "...";
+                  associatedText = associatedText.substring(0, maxTextLength - 3) + "...";
                 }
                 commentInfo.associatedText = associatedText;
 
@@ -415,7 +415,7 @@ export async function getComments(options: GetCommentsOptions = {}): Promise<Com
                 for (const reply of replies.items) {
                   let replyContent = reply.content;
                   if (maxTextLength && replyContent.length > maxTextLength) {
-                    replyContent = replyContent.substring(0, maxTextLength) + "...";
+                    replyContent = replyContent.substring(0, maxTextLength - 3) + "...";
                   }
 
                   const replyInfo: CommentReplyInfo = {

@@ -30,7 +30,7 @@ import {
   type TableElement,
   type InlinePictureElement,
   type ContentControlElement,
-} from "../../../word-tools";
+} from "@/word-tools";
 
 /**
  * 获取元素类型的友好显示名称

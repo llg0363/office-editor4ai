@@ -185,7 +185,7 @@ export async function getSelectedContent(
         try {
           let paragraphText = paragraph.text;
           if (maxTextLength && paragraphText.length > maxTextLength) {
-            paragraphText = paragraphText.substring(0, maxTextLength) + "...";
+            paragraphText = paragraphText.substring(0, maxTextLength - 3) + "...";
           }
 
           const paragraphElement: ParagraphElement = {
@@ -261,7 +261,7 @@ export async function getSelectedContent(
 
                     let cellText = cell.value;
                     if (maxTextLength && cellText.length > maxTextLength) {
-                      cellText = cellText.substring(0, maxTextLength) + "...";
+                      cellText = cellText.substring(0, maxTextLength - 3) + "...";
                     }
 
                     cellRow.push({
@@ -293,7 +293,7 @@ export async function getSelectedContent(
           for (const control of contentControls.items) {
             let controlText = control.text;
             if (maxTextLength && controlText.length > maxTextLength) {
-              controlText = controlText.substring(0, maxTextLength) + "...";
+              controlText = controlText.substring(0, maxTextLength - 3) + "...";
             }
 
             const controlElement: ContentControlElement = {
@@ -337,7 +337,7 @@ export async function getSelectedContent(
       // 处理文本长度限制 / Handle text length limit
       let selectionText = selection.text;
       if (maxTextLength && selectionText.length > maxTextLength) {
-        selectionText = selectionText.substring(0, maxTextLength) + "...";
+        selectionText = selectionText.substring(0, maxTextLength - 3) + "...";
       }
 
       return {

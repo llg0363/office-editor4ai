@@ -9,17 +9,23 @@
 
 import { describe, it, expect } from "vitest";
 import {
-  getVisibleContent,
-  getVisibleText,
-  getVisibleContentStats,
-  getVisibleContentForSocket,
   type PageInfo,
   type ParagraphElement,
   type TableElement,
-  type ImageElement,
+  type InlinePictureElement,
   type ContentControlElement,
-  type AnyContentElement,
-} from "../../../src/word-tools";
+  ImageElement,
+} from "@/word-tools";
+
+/**
+ * 页面内容元素联合类型（本地定义，用于测试）
+ * Union type for page content elements (local definition for testing)
+ */
+type PageContentElement =
+  | ParagraphElement
+  | InlinePictureElement
+  | TableElement
+  | ContentControlElement;
 
 /**
  * 注意：这些测试需要在 Word 环境中运行
@@ -179,24 +185,45 @@ describe("visibleContent", () => {
     it("应该返回协议格式的数据（type 使用通用类型）", async () => {
       // 模拟 Socket.IO 协议格式
       // type 应该是 'text' | 'image' | 'table' | 'other'
-      const mockContentInfo = {
+
+      // 定义 Socket.IO 协议元素类型
+      type ProtocolElementType = "text" | "image" | "table" | "other";
+
+      interface ProtocolElement {
+        type: ProtocolElementType;
+        content: PageContentElement;
+      }
+
+      interface ProtocolContentInfo {
+        text: string;
+        elements: ProtocolElement[];
+        metadata?: {
+          isEmpty: boolean;
+          characterCount: number;
+          paragraphCount: number;
+          tableCount: number;
+          imageCount: number;
+        };
+      }
+
+      const mockContentInfo: ProtocolContentInfo = {
         text: "第一页内容\n\n第二页内容",
         elements: [
           {
-            type: "text" as const,
+            type: "text",
             content: {
               id: "para-0-0",
               type: "Paragraph",
               text: "第一页内容",
-            },
+            } as ParagraphElement,
           },
           {
-            type: "text" as const,
+            type: "text",
             content: {
               id: "para-1-0",
               type: "Paragraph",
               text: "第二页内容",
-            },
+            } as ParagraphElement,
           },
         ],
         metadata: {
@@ -220,10 +247,10 @@ describe("visibleContent", () => {
     it("应该正确映射 Word 类型到协议类型", async () => {
       // 测试类型映射
       const typeMapping: Record<string, "text" | "image" | "table" | "other"> = {
-        "Paragraph": "text",
-        "InlinePicture": "image",
-        "Table": "table",
-        "ContentControl": "other",
+        Paragraph: "text",
+        InlinePicture: "image",
+        Table: "table",
+        ContentControl: "other",
       };
 
       expect(typeMapping["Paragraph"]).toBe("text");
@@ -234,6 +261,7 @@ describe("visibleContent", () => {
 
     it("应该正确聚合多个页面的内容", async () => {
       // 模拟聚合多个页面的结果
+      // 使用 WordContentElement 类型（PageInfo 中定义的元素类型）
       const mockPage1: PageInfo = {
         index: 0,
         elements: [
@@ -241,7 +269,7 @@ describe("visibleContent", () => {
             id: "para-0-0",
             type: "Paragraph",
             text: "第一页段落1",
-          } as AnyContentElement,
+          } as ParagraphElement,
         ],
         text: "第一页段落1",
       };
@@ -253,13 +281,13 @@ describe("visibleContent", () => {
             id: "para-1-0",
             type: "Paragraph",
             text: "第二页段落1",
-          } as AnyContentElement,
+          } as ParagraphElement,
         ],
         text: "第二页段落1",
       };
 
       // 模拟聚合逻辑
-      const aggregatedText = [mockPage1.text, mockPage2.text].join("\n\n");
+      const aggregatedText = [mockPage1.text ?? "", mockPage2.text ?? ""].join("\n\n");
       const aggregatedElements = [...mockPage1.elements, ...mockPage2.elements];
 
       expect(aggregatedText).toBe("第一页段落1\n\n第二页段落1");
@@ -268,22 +296,28 @@ describe("visibleContent", () => {
 
     it("应该正确处理协议类型映射", async () => {
       // 模拟 Word 元素到协议元素的映射
-      const wordElements: AnyContentElement[] = [
-        { id: "para-1", type: "Paragraph", text: "段落1" },
-        { id: "img-1", type: "InlinePicture", width: 100, height: 100 },
-        { id: "table-1", type: "Table", rowCount: 3, columnCount: 2 },
+      // 使用 PageContentElement 类型（Word 元素类型）
+      const wordElements: PageContentElement[] = [
+        { id: "para-1", type: "Paragraph", text: "段落1" } as PageContentElement,
+        { id: "img-1", type: "InlinePicture", width: 100, height: 100 } as PageContentElement,
+        { id: "table-1", type: "Table", rowCount: 3, columnCount: 2 } as PageContentElement,
       ];
 
-      // 应用类型映射
-      const protocolElements = wordElements.map((element) => ({
+      // 应用类型映射，生成协议元素
+      type ProtocolElement = {
+        type: "text" | "image" | "table" | "other";
+        content: PageContentElement;
+      };
+
+      const protocolElements: ProtocolElement[] = wordElements.map((element) => ({
         type:
           element.type === "Paragraph"
             ? ("text" as const)
             : element.type === "InlinePicture"
-            ? ("image" as const)
-            : element.type === "Table"
-            ? ("table" as const)
-            : ("other" as const),
+              ? ("image" as const)
+              : element.type === "Table"
+                ? ("table" as const)
+                : ("other" as const),
         content: element,
       }));
 
@@ -331,23 +365,23 @@ describe("visibleContent", () => {
 
 /**
  * 手动测试指南
- * 
+ *
  * 1. 在 Word 中打开一个包含多页内容的文档
  * 2. 确保文档包含：
  *    - 多个段落
  *    - 至少一个表格
  *    - 至少一张图片
  *    - 可选：内容控件
- * 
+ *
  * 3. 启动 Add-in 并导航到"可见内容获取"工具
- * 
+ *
  * 4. 测试场景：
  *    a. 默认选项获取可见内容
  *    b. 只获取文本（关闭其他选项）
  *    c. 获取详细元数据
  *    d. 滚动文档到不同位置，验证获取的内容是否正确
  *    e. 获取统计信息
- * 
+ *
  * 5. 验证点：
  *    - 页面数量是否正确
  *    - 元素类型是否正确识别

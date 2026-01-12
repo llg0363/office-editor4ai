@@ -8,10 +8,9 @@
  */
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 
-import { getVisibleContent, getVisibleText, getVisibleContentStats } from "../visibleContent";
-import type { PageInfo, WordContentElement, ParagraphElement } from "../types";
+import { getVisibleContent, getVisibleText, getVisibleContentStats } from "@/word-tools";
+import type { WordContentElement, ParagraphElement } from "../types";
 
 /**
  * 示例 1: 获取可见内容的基本用法

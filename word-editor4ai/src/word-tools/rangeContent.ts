@@ -214,7 +214,7 @@ export async function getRangeContent(
         try {
           let paragraphText = paragraph.text;
           if (maxTextLength && paragraphText.length > maxTextLength) {
-            paragraphText = paragraphText.substring(0, maxTextLength) + "...";
+            paragraphText = paragraphText.substring(0, maxTextLength - 3) + "...";
           }
 
           const paragraphElement: ParagraphElement = {
@@ -289,7 +289,7 @@ export async function getRangeContent(
 
                     let cellText = cell.value;
                     if (maxTextLength && cellText.length > maxTextLength) {
-                      cellText = cellText.substring(0, maxTextLength) + "...";
+                      cellText = cellText.substring(0, maxTextLength - 3) + "...";
                     }
 
                     cellRow.push({
@@ -320,7 +320,7 @@ export async function getRangeContent(
           for (const control of range.contentControls.items) {
             let controlText = control.text;
             if (maxTextLength && controlText.length > maxTextLength) {
-              controlText = controlText.substring(0, maxTextLength) + "...";
+              controlText = controlText.substring(0, maxTextLength - 3) + "...";
             }
 
             const controlElement: ContentControlElement = {
@@ -364,7 +364,7 @@ export async function getRangeContent(
       // 处理文本长度限制 / Handle text length limit
       let rangeText = range.text;
       if (maxTextLength && rangeText.length > maxTextLength) {
-        rangeText = rangeText.substring(0, maxTextLength) + "...";
+        rangeText = rangeText.substring(0, maxTextLength - 3) + "...";
       }
 
       return {
