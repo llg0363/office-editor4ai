@@ -7,23 +7,18 @@
  * 依赖: vitest
  * 描述: Vitest Workspace 配置文件，用于 monorepo 中的测试识别 | Vitest Workspace configuration for monorepo test recognition
  *
- * 修复: 添加 isolate: true 防止并发测试时的全局变量污染
- * 问题: global.Office/global.PowerPoint/global.Word 在并发执行时互相覆盖
+ * 注意：此文件仅用于 IDE 识别 monorepo 结构，实际测试执行使用 pnpm -r test:run 顺序执行
+ * 原因：Vitest workspace 统一调度会导致不同子项目的 global.Office/Word/PowerPoint 互相污染
  */
 
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    // Vitest 4.x 使用 projects 配置来支持 monorepo | Vitest 4.x uses projects config for monorepo support
     projects: [
-      // 使用 glob 模式指向配置文件 | Use glob pattern to point to config files
       './excel-editor4ai/vitest.config.ts',
       './ppt-editor4ai/vitest.config.ts',
       './word-editor4ai/vitest.config.ts',
     ],
-    // 关键修复：隔离测试环境，防止全局变量污染
-    // Critical fix: isolate test environments to prevent global variable pollution
-    isolate: true,
   },
 })

@@ -35,7 +35,7 @@
     "clean": "pnpm -r exec rm -rf node_modules dist && rm -rf node_modules",
     "clear-cache": "bash scripts/clear-office-cache.sh",
     "yo:office": "yo office",
-    "test": "pnpm -r --parallel test:run",
+    "test": "pnpm -r test:run",
     "test:ppt": "pnpm --filter ppt-editor4ai test",
     "test:excel": "pnpm --filter excel-editor4ai test",
     "test:word": "pnpm --filter word-editor4ai test",
