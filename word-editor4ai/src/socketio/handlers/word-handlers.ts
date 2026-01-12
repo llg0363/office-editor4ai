@@ -16,6 +16,7 @@ import { insertText } from "@/word-tools";
 import { replaceSelection } from "@/word-tools";
 import { getDocumentStyles } from "@/word-tools";
 import { getVisibleContentForSocket } from "@/word-tools";
+import { getDocumentStructureStats } from "@/word-tools";
 import type { TextFormatExtended, ProtocolImageData, StyleInfo } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
@@ -23,6 +24,7 @@ import {
   ReplaceSelectionRequestSchema,
   GetStylesRequestSchema,
   GetVisibleContentRequestSchema,
+  GetDocumentStructureRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -356,6 +358,62 @@ export class GetVisibleContentHandler extends BaseHandler<WordProtocol.GetVisibl
 }
 
 /**
+ * Handler for word:get:documentStructure event
+ */
+export class GetDocumentStructureHandler extends BaseHandler<WordProtocol.GetDocumentStructureRequest> {
+  constructor(logger?: Logger) {
+    super("GetDocumentStructure", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.GetDocumentStructureRequest {
+    try {
+      return GetDocumentStructureRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(
+    request: WordProtocol.GetDocumentStructureRequest
+  ): Promise<WordProtocol.DocumentStructureResult> {
+    this.log("debug", `Getting document structure (requestId: ${request.requestId})`);
+
+    // Call word-tools function
+    const result = await getDocumentStructureStats();
+
+    this.log("debug", `Document structure retrieved: ${result.paragraphCount} paragraphs, ${result.tableCount} tables`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle document not found errors
+      if (message.includes("document") && message.includes("not found")) {
+        return ErrorCodes.DOCUMENT_NOT_FOUND;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
@@ -364,6 +422,7 @@ export class WordHandlers {
   private replaceSelection: ReplaceSelectionHandler;
   private getStyles: GetStylesHandler;
   private getVisibleContent: GetVisibleContentHandler;
+  private getDocumentStructure: GetDocumentStructureHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -371,6 +430,7 @@ export class WordHandlers {
     this.replaceSelection = new ReplaceSelectionHandler(logger);
     this.getStyles = new GetStylesHandler(logger);
     this.getVisibleContent = new GetVisibleContentHandler(logger);
+    this.getDocumentStructure = new GetDocumentStructureHandler(logger);
   }
 
   /**
@@ -383,6 +443,7 @@ export class WordHandlers {
       ["word:replace:selection", this.replaceSelection],
       ["word:get:styles", this.getStyles],
       ["word:get:visibleContent", this.getVisibleContent],
+      ["word:get:documentStructure", this.getDocumentStructure],
     ]);
   }
 

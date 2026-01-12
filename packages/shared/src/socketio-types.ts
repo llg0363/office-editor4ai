@@ -134,6 +134,28 @@ export namespace WordEvents {
   export interface GetDocumentStructureRequest extends BaseRequest {}
 
   /**
+   * Response: Get document structure
+   *
+   * data field structure: DocumentStructureResult
+   * Matches protocol specification in Confluence doc
+   */
+  export interface GetDocumentStructureResponse extends BaseResponse<DocumentStructureResult> {}
+
+  /**
+   * Result: Document structure statistics
+   */
+  export interface DocumentStructureResult {
+    /** Number of sections in the document */
+    sectionCount: number;
+    /** Number of paragraphs in the document */
+    paragraphCount: number;
+    /** Number of tables in the document */
+    tableCount: number;
+    /** Number of images in the document */
+    imageCount: number;
+  }
+
+  /**
    * Request: Get document statistics
    * Event: word:get:documentStats
    */

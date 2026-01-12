@@ -53,6 +53,7 @@ import {
   GetVisibleContentResponseSchema,
   GetDocumentStructureRequestSchema,
   GetDocumentStructureResponseSchema,
+  DocumentStructureResultSchema,
   GetDocumentStatsRequestSchema,
   GetDocumentStatsResponseSchema,
   StyleInfoSchema,
@@ -155,6 +156,7 @@ export namespace WordProtocol {
   // word:get:documentStructure
   export type GetDocumentStructureRequest = z.infer<typeof GetDocumentStructureRequestSchema>;
   export type GetDocumentStructureResponse = z.infer<typeof GetDocumentStructureResponseSchema>;
+  export type DocumentStructureResult = z.infer<typeof DocumentStructureResultSchema>;
 
   // word:get:documentStats
   export type GetDocumentStatsRequest = z.infer<typeof GetDocumentStatsRequestSchema>;

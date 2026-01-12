@@ -548,10 +548,10 @@ export const GetDocumentStructureRequestSchema = BaseRequestSchema;
  * Document structure result schema
  */
 export const DocumentStructureResultSchema = z.object({
-  sections: z.number().int().nonnegative(),
-  paragraphs: z.number().int().nonnegative(),
-  tables: z.number().int().nonnegative(),
-  images: z.number().int().nonnegative(),
+  sectionCount: z.number().int().nonnegative(),
+  paragraphCount: z.number().int().nonnegative(),
+  tableCount: z.number().int().nonnegative(),
+  imageCount: z.number().int().nonnegative(),
 });
 
 /**
