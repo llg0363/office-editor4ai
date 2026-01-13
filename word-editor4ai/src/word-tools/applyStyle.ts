@@ -226,8 +226,14 @@ async function getRangeByLocator(
         throw new Error(`Paragraph index out of range`);
       }
 
-      // expandTo takes a Range object, not a string
-      return firstParagraph.getRange().expandTo(lastParagraph.getRange());
+      // Get ranges and load them before calling expandTo
+      const firstRange = firstParagraph.getRange();
+      const lastRange = lastParagraph.getRange();
+      firstRange.load("isEmpty");
+      lastRange.load("isEmpty");
+      await context.sync();
+
+      return firstRange.expandTo(lastRange);
     }
 
     case "section": {
