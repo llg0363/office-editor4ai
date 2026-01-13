@@ -31,7 +31,7 @@ import {
   type TableAlignment,
   type TableStyleType,
   type BorderStyle,
-} from "../../../word-tools";
+} from "@/word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -93,7 +93,7 @@ export const CreateTableDebug: React.FC = () => {
   const [headerRow, setHeaderRow] = useState<string>("");
   const [columnWidths, setColumnWidths] = useState<string>("");
   const [alignment, setAlignment] = useState<TableAlignment>("Left");
-  const [styleType, setStyleType] = useState<TableStyleType>(Word.BuiltInStyleName.tableGrid);
+  const [styleType, setStyleType] = useState<TableStyleType>(Word.BuiltInStyleName.gridTable1Light);
   const [firstColumn, setFirstColumn] = useState(true);
   const [lastColumn, setLastColumn] = useState(false);
   const [totalRow, setTotalRow] = useState(false);
