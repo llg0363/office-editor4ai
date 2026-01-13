@@ -471,7 +471,53 @@ export interface TableInsertOptions {
   rows: number;
   columns: number;
   data?: string[][];
-  style?: string;
+  headerRow?: string[];
+  columnWidths?: number | number[];
+  alignment?: "Left" | "Centered" | "Right" | "Justified";
+  styleOptions?: TableStyleOptions;
+  borderOptions?: TableBorderOptions;
+  headerFormat?: CellFormatOptions;
+  dataFormat?: CellFormatOptions;
+  title?: string;
+  description?: string;
+}
+
+/**
+ * Table style options
+ */
+export interface TableStyleOptions {
+  styleType?: string;
+  firstColumn?: boolean;
+  lastColumn?: boolean;
+  totalRow?: boolean;
+  bandedRows?: boolean;
+  bandedColumns?: boolean;
+}
+
+/**
+ * Table border options
+ */
+export interface TableBorderOptions {
+  style?: "Single" | "Dotted" | "Dashed" | "Double" | "None";
+  width?: number;
+  color?: string;
+  insideBorders?: boolean;
+  outsideBorders?: boolean;
+}
+
+/**
+ * Cell format options
+ */
+export interface CellFormatOptions {
+  alignment?: "Left" | "Centered" | "Right" | "Justified" | "Distributed";
+  verticalAlignment?: "Top" | "Center" | "Bottom";
+  backgroundColor?: string;
+  fontName?: string;
+  fontSize?: number;
+  bold?: boolean;
+  italic?: boolean;
+  fontColor?: string;
+  cellPadding?: number;
 }
 
 /**

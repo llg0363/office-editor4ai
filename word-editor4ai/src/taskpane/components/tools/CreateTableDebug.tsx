@@ -87,15 +87,18 @@ export const CreateTableDebug: React.FC = () => {
 
   // 插入表格选项 / Insert table options
   const [rows, setRows] = useState<string>("3");
-  const [cols, setCols] = useState<string>("3");
+  const [columns, setColumns] = useState<string>("3");
   const [insertLocation, setInsertLocation] = useState<InsertLocation>("End");
   const [tableData, setTableData] = useState<string>("");
   const [headerRow, setHeaderRow] = useState<string>("");
   const [columnWidths, setColumnWidths] = useState<string>("");
   const [alignment, setAlignment] = useState<TableAlignment>("Left");
   const [styleType, setStyleType] = useState<TableStyleType>(Word.BuiltInStyleName.tableGrid);
-  const [firstRow, setFirstRow] = useState(true);
+  const [firstColumn, setFirstColumn] = useState(true);
+  const [lastColumn, setLastColumn] = useState(false);
+  const [totalRow, setTotalRow] = useState(false);
   const [bandedRows, setBandedRows] = useState(false);
+  const [bandedColumns, setBandedColumns] = useState(false);
   const [borderStyle, setBorderStyle] = useState<BorderStyle>("Single");
   const [borderWidth, setBorderWidth] = useState<string>("1");
   const [borderColor, setBorderColor] = useState<string>("#000000");
@@ -129,7 +132,7 @@ export const CreateTableDebug: React.FC = () => {
     try {
       const options: InsertTableOptions = {
         rows: parseInt(rows),
-        cols: parseInt(cols),
+        columns: parseInt(columns),
         insertLocation,
         data: parseTableData(tableData),
         headerRow: parseHeaderRow(headerRow),
@@ -137,8 +140,11 @@ export const CreateTableDebug: React.FC = () => {
         alignment,
         styleOptions: {
           styleType,
-          firstRow,
+          firstColumn,
+          lastColumn,
+          totalRow,
           bandedRows,
+          bandedColumns,
         },
         borderOptions: {
           style: borderStyle,
@@ -189,8 +195,8 @@ export const CreateTableDebug: React.FC = () => {
             <Field label="列数" required>
               <Input
                 type="number"
-                value={cols}
-                onChange={(e) => setCols(e.target.value)}
+                value={columns}
+                onChange={(e) => setColumns(e.target.value)}
                 placeholder="3"
               />
             </Field>
@@ -282,15 +288,33 @@ export const CreateTableDebug: React.FC = () => {
           </Field>
 
           <Switch
-            label="首行特殊格式"
-            checked={firstRow}
-            onChange={(_, data) => setFirstRow(data.checked)}
+            label="首列特殊格式"
+            checked={firstColumn}
+            onChange={(_, data) => setFirstColumn(data.checked)}
+          />
+
+          <Switch
+            label="末列特殊格式"
+            checked={lastColumn}
+            onChange={(_, data) => setLastColumn(data.checked)}
+          />
+
+          <Switch
+            label="总计行（末行）"
+            checked={totalRow}
+            onChange={(_, data) => setTotalRow(data.checked)}
           />
 
           <Switch
             label="条纹行"
             checked={bandedRows}
             onChange={(_, data) => setBandedRows(data.checked)}
+          />
+
+          <Switch
+            label="条纹列"
+            checked={bandedColumns}
+            onChange={(_, data) => setBandedColumns(data.checked)}
           />
         </div>
       </div>

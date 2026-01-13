@@ -138,8 +138,8 @@ describe("InsertTableDebug 组件测试", () => {
     expect(styleDropdown).toHaveValue("GridTable2");
 
     // 使用 role 和 name 来定位 switch
-    const switchElement = screen.getByRole("switch", { name: /首行特殊格式/i });
-    // 初始状态是 checked (firstRow 默认为 true)
+    const switchElement = screen.getByRole("switch", { name: /首列特殊格式/i });
+    // 初始状态是 checked (firstColumn 默认为 true)
     expect(switchElement).toBeChecked();
     // 点击后变为 unchecked
     await user.click(switchElement);

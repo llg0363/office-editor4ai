@@ -102,8 +102,11 @@ export const UpdateTableDebug: React.FC = () => {
   const [updateData, setUpdateData] = useState<string>("");
   const [alignment, _setAlignment] = useState<TableAlignment>("Left");
   const [styleType, _setStyleType] = useState<TableStyleType>(Word.BuiltInStyleName.tableGrid);
-  const [firstRow, _setFirstRow] = useState(true);
+  const [firstColumn, _setFirstColumn] = useState(true);
+  const [lastColumn, _setLastColumn] = useState(false);
+  const [totalRow, _setTotalRow] = useState(false);
   const [bandedRows, _setBandedRows] = useState(false);
+  const [bandedColumns, _setBandedColumns] = useState(false);
 
   // 更新单元格选项 / Update cell options
   const [cellTableIndex, setCellTableIndex] = useState<string>("0");
@@ -152,8 +155,11 @@ export const UpdateTableDebug: React.FC = () => {
         alignment,
         styleOptions: {
           styleType,
-          firstRow,
+          firstColumn,
+          lastColumn,
+          totalRow,
           bandedRows,
+          bandedColumns,
         },
       };
 

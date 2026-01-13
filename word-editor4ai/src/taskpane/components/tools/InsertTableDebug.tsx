@@ -172,8 +172,11 @@ export const InsertTableDebug: React.FC = () => {
   const [styleType, setStyleType] = useState<TableStyleType>(
     getWordStyleName("tableGrid") as TableStyleType
   );
-  const [firstRow, setFirstRow] = useState(true);
+  const [firstColumn, setFirstColumn] = useState(true);
+  const [lastColumn, setLastColumn] = useState(false);
+  const [totalRow, setTotalRow] = useState(false);
   const [bandedRows, setBandedRows] = useState(false);
+  const [bandedColumns, setBandedColumns] = useState(false);
   const [borderStyle, setBorderStyle] = useState<BorderStyle>("Single");
   const [borderWidth, setBorderWidth] = useState<string>("1");
   const [borderColor, setBorderColor] = useState<string>("#000000");
@@ -242,7 +245,7 @@ export const InsertTableDebug: React.FC = () => {
     try {
       const options: InsertTableOptions = {
         rows: parseInt(rows),
-        cols: parseInt(cols),
+        columns: parseInt(cols),
         insertLocation,
         data: parseTableData(tableData),
         headerRow: parseHeaderRow(headerRow),
@@ -250,8 +253,11 @@ export const InsertTableDebug: React.FC = () => {
         alignment,
         styleOptions: {
           styleType,
-          firstRow,
+          firstColumn,
+          lastColumn,
+          totalRow,
           bandedRows,
+          bandedColumns,
         },
         borderOptions: {
           style: borderStyle,
@@ -297,8 +303,11 @@ export const InsertTableDebug: React.FC = () => {
         alignment,
         styleOptions: {
           styleType,
-          firstRow,
+          firstColumn,
+          lastColumn,
+          totalRow,
           bandedRows,
+          bandedColumns,
         },
       };
 
@@ -769,15 +778,33 @@ export const InsertTableDebug: React.FC = () => {
               </Field>
 
               <Switch
-                label="首行特殊格式"
-                checked={firstRow}
-                onChange={(_, data) => setFirstRow(data.checked)}
+                label="首列特殊格式"
+                checked={firstColumn}
+                onChange={(_, data) => setFirstColumn(data.checked)}
+              />
+
+              <Switch
+                label="末列特殊格式"
+                checked={lastColumn}
+                onChange={(_, data) => setLastColumn(data.checked)}
+              />
+
+              <Switch
+                label="总计行（末行）"
+                checked={totalRow}
+                onChange={(_, data) => setTotalRow(data.checked)}
               />
 
               <Switch
                 label="条纹行"
                 checked={bandedRows}
                 onChange={(_, data) => setBandedRows(data.checked)}
+              />
+
+              <Switch
+                label="条纹列"
+                checked={bandedColumns}
+                onChange={(_, data) => setBandedColumns(data.checked)}
               />
             </div>
           </div>

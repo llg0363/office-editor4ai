@@ -43,6 +43,7 @@ import { InsertEquationDebug } from "./tools/InsertEquationDebug";
 import { ExportContentDebug } from "./tools/ExportContentDebug";
 import { Styles } from "./tools/Styles";
 import { AddStyleDebug } from "./tools/AddStyleDebug";
+import { ApplyStyleDebug } from "./tools/ApplyStyleDebug";
 import { insertText as insertTextTool } from "../../word-tools";
 
 interface ToolsDebugPageProps {
@@ -441,6 +442,18 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
             </p>
             <div className={styles.toolContainer}>
               <AddStyleDebug />
+            </div>
+          </>
+        );
+      case "apply-style":
+        return (
+          <>
+            <h1 className={styles.title}>应用样式工具</h1>
+            <p className={styles.subtitle}>
+              应用指定样式到文档内容，支持应用到选区、段落或指定范围（书签、标题、节、内容控件）
+            </p>
+            <div className={styles.toolContainer}>
+              <ApplyStyleDebug />
             </div>
           </>
         );

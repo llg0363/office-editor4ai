@@ -83,14 +83,12 @@ export interface TableBorderOptions {
 export interface TableStyleOptions {
   /** 预设样式类型 / Preset style type */
   styleType?: TableStyleType;
-  /** 是否显示首行 / Show first row */
-  firstRow?: boolean;
-  /** 是否显示末行 / Show last row */
-  lastRow?: boolean;
   /** 是否显示首列 / Show first column */
   firstColumn?: boolean;
   /** 是否显示末列 / Show last column */
   lastColumn?: boolean;
+  /** 是否显示总计行（末行）/ Show total row (last row) */
+  totalRow?: boolean;
   /** 是否使用条纹行 / Use banded rows */
   bandedRows?: boolean;
   /** 是否使用条纹列 / Use banded columns */
@@ -104,7 +102,7 @@ export interface InsertTableOptions {
   /** 行数（必需）/ Row count (required) */
   rows: number;
   /** 列数（必需）/ Column count (required) */
-  cols: number;
+  columns: number;
   /** 插入位置，默认为 "End" / Insert location, default "End" */
   insertLocation?: InsertLocation;
   /** 表格数据（可选，按行列顺序填充）/ Table data (optional, fill by row and column order) */
@@ -202,7 +200,7 @@ export interface InsertTableResult {
 export async function insertTable(options: InsertTableOptions): Promise<InsertTableResult> {
   const {
     rows,
-    cols,
+    columns,
     insertLocation = "End",
     data,
     headerRow,
@@ -216,7 +214,7 @@ export async function insertTable(options: InsertTableOptions): Promise<InsertTa
   } = options;
 
   // 验证参数 / Validate parameters
-  if (rows < 1 || cols < 1) {
+  if (rows < 1 || columns < 1) {
     return {
       success: false,
       error: "行数和列数必须大于0 / Row and column count must be greater than 0",
@@ -262,7 +260,7 @@ export async function insertTable(options: InsertTableOptions): Promise<InsertTa
       // insertTable 的第四个参数需要 string[][]（二维数组）
       // The 4th parameter of insertTable requires string[][] (2D array)
       const initialValues = headerRow ? [headerRow] : data?.[0] ? [data[0]] : undefined;
-      const table = insertRange.insertTable(rows, cols, apiInsertLocation, initialValues);
+      const table = insertRange.insertTable(rows, columns, apiInsertLocation, initialValues);
 
       // 设置表格对齐方式 / Set table alignment
       table.alignment = alignment as Word.Alignment;
@@ -272,7 +270,7 @@ export async function insertTable(options: InsertTableOptions): Promise<InsertTa
         const startRow = headerRow ? 1 : 0; // 如果有表头，从第二行开始填充 / If has header, start from second row
         for (let i = 0; i < data.length && startRow + i < rows; i++) {
           const rowData = data[i];
-          for (let j = 0; j < rowData.length && j < cols; j++) {
+          for (let j = 0; j < rowData.length && j < columns; j++) {
             const cell = table.getCell(startRow + i, j);
             cell.value = rowData[j] || "";
           }
@@ -286,12 +284,12 @@ export async function insertTable(options: InsertTableOptions): Promise<InsertTa
 
         if (typeof columnWidths === "number") {
           // 所有列使用相同宽度 / All columns use same width
-          for (let j = 0; j < cols; j++) {
+          for (let j = 0; j < columns; j++) {
             table.columns.items[j].width = columnWidths;
           }
         } else if (Array.isArray(columnWidths)) {
           // 每列使用不同宽度 / Each column uses different width
-          for (let j = 0; j < Math.min(columnWidths.length, cols); j++) {
+          for (let j = 0; j < Math.min(columnWidths.length, columns); j++) {
             table.columns.items[j].width = columnWidths[j];
           }
         }
@@ -303,14 +301,14 @@ export async function insertTable(options: InsertTableOptions): Promise<InsertTa
           // 应用预设样式 / Apply preset style
           table.styleBuiltIn = styleOptions.styleType;
         }
-        if (styleOptions.firstRow !== undefined) {
-          table.styleFirstColumn = styleOptions.firstRow;
-        }
-        if (styleOptions.lastRow !== undefined) {
-          table.styleTotalRow = styleOptions.lastRow;
-        }
         if (styleOptions.firstColumn !== undefined) {
           table.styleFirstColumn = styleOptions.firstColumn;
+        }
+        if (styleOptions.lastColumn !== undefined) {
+          table.styleLastColumn = styleOptions.lastColumn;
+        }
+        if (styleOptions.totalRow !== undefined) {
+          table.styleTotalRow = styleOptions.totalRow;
         }
         if (styleOptions.bandedRows !== undefined) {
           table.styleBandedRows = styleOptions.bandedRows;
@@ -524,11 +522,14 @@ export async function updateTable(options: UpdateTableOptions): Promise<InsertTa
         if (styleOptions.styleType) {
           table.styleBuiltIn = styleOptions.styleType;
         }
-        if (styleOptions.firstRow !== undefined) {
-          table.styleFirstColumn = styleOptions.firstRow;
+        if (styleOptions.firstColumn !== undefined) {
+          table.styleFirstColumn = styleOptions.firstColumn;
         }
-        if (styleOptions.lastRow !== undefined) {
-          table.styleTotalRow = styleOptions.lastRow;
+        if (styleOptions.lastColumn !== undefined) {
+          table.styleLastColumn = styleOptions.lastColumn;
+        }
+        if (styleOptions.totalRow !== undefined) {
+          table.styleTotalRow = styleOptions.totalRow;
         }
         if (styleOptions.bandedRows !== undefined) {
           table.styleBandedRows = styleOptions.bandedRows;
