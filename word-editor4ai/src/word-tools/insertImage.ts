@@ -173,21 +173,23 @@ export async function insertImage(options: InsertImageOptions): Promise<InsertIm
           insertLocation
         );
 
-        // 设置图片属性 / Set image properties
+        // 先设置是否锁定纵横比，再设置尺寸（重要：顺序很重要）
+        // Set lockAspectRatio BEFORE setting width/height (important: order matters)
+        inlinePicture.lockAspectRatio = keepAspectRatio;
+
+        // 设置图片尺寸 / Set image dimensions
         if (width !== undefined) {
           inlinePicture.width = width;
         }
         if (height !== undefined) {
           inlinePicture.height = height;
         }
+        // 设置其他属性 / Set other properties
         if (altText) {
           inlinePicture.altTextTitle = altText;
         }
         if (description) {
           inlinePicture.altTextDescription = description;
-        }
-        if (keepAspectRatio) {
-          inlinePicture.lockAspectRatio = true;
         }
         if (hyperlink) {
           inlinePicture.hyperlink = hyperlink;
@@ -207,13 +209,8 @@ export async function insertImage(options: InsertImageOptions): Promise<InsertIm
         // Note: insertPictureFromBase64 requires WordApiDesktop 1.2
         const insertShapeOptions: Word.InsertShapeOptions = {};
 
-        // 设置位置和尺寸 / Set position and size
-        if (width !== undefined) {
-          insertShapeOptions.width = width;
-        }
-        if (height !== undefined) {
-          insertShapeOptions.height = height;
-        }
+        // 只设置位置，不设置尺寸（在插入后再设置）
+        // Only set position, not dimensions (will set after insertion)
         if (floatingOptions?.position?.left !== undefined) {
           insertShapeOptions.left = floatingOptions.position.left;
         }
@@ -224,7 +221,19 @@ export async function insertImage(options: InsertImageOptions): Promise<InsertIm
         // 插入浮动图片 / Insert floating picture
         const pictureShape = insertRange.insertPictureFromBase64(cleanBase64, insertShapeOptions);
 
-        // 设置形状属性 / Set shape properties
+        // 先设置是否锁定纵横比（必须在设置尺寸之前）
+        // Set lockAspectRatio FIRST (before setting dimensions)
+        pictureShape.lockAspectRatio = keepAspectRatio;
+
+        // 然后设置尺寸 / Then set dimensions
+        if (width !== undefined) {
+          pictureShape.width = width;
+        }
+        if (height !== undefined) {
+          pictureShape.height = height;
+        }
+
+        // 设置其他形状属性 / Set other shape properties
         // 注意：Word.Shape 只有 altTextDescription 属性，没有 altTextTitle
         // Note: Word.Shape only has altTextDescription property, not altTextTitle
         if (description) {
@@ -233,9 +242,6 @@ export async function insertImage(options: InsertImageOptions): Promise<InsertIm
           // 如果没有提供 description，使用 altText 作为 description
           // If description is not provided, use altText as description
           pictureShape.altTextDescription = altText;
-        }
-        if (keepAspectRatio) {
-          pictureShape.lockAspectRatio = true;
         }
 
         // 设置文字环绕 / Set text wrapping

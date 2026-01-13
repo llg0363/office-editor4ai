@@ -30,6 +30,8 @@ import {
   Comment24Regular,
   DesignIdeas24Regular,
   DocumentArrowDown24Regular,
+  Color24Regular,
+  Checkmark24Regular,
 } from "@fluentui/react-icons";
 import type { NavigationTreeConfig } from "@office4ai/shared";
 
@@ -108,6 +110,12 @@ export const wordNavigationConfig: NavigationTreeConfig = {
           icon: MathFormula24Regular,
           type: "item",
         },
+        {
+          id: "add-style",
+          label: "添加自定义样式",
+          icon: Color24Regular,
+          type: "item",
+        },
       ],
     },
     {
@@ -166,6 +174,12 @@ export const wordNavigationConfig: NavigationTreeConfig = {
           id: "update-toc",
           label: "更新目录",
           icon: DocumentTable24Regular,
+          type: "item",
+        },
+        {
+          id: "apply-style",
+          label: "应用样式",
+          icon: Checkmark24Regular,
           type: "item",
         },
       ],
@@ -234,12 +248,6 @@ export const wordNavigationConfig: NavigationTreeConfig = {
         {
           id: "styles",
           label: "样式获取",
-          icon: DesignIdeas24Regular,
-          type: "item",
-        },
-        {
-          id: "add-style",
-          label: "添加自定义样式",
           icon: DesignIdeas24Regular,
           type: "item",
         },
