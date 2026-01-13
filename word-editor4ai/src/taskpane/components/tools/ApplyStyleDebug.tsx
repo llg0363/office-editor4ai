@@ -146,7 +146,7 @@ export const ApplyStyleDebug: React.FC = () => {
       // Add locator if specified
       if (locatorType !== "none") {
         switch (locatorType) {
-          case "paragraph":
+          case "paragraph": {
             const startIdx = parseInt(locatorParams.startIndex || "0");
             const endIdx = locatorParams.endIndex ? parseInt(locatorParams.endIndex) : startIdx;
             options.locator = {
@@ -155,27 +155,36 @@ export const ApplyStyleDebug: React.FC = () => {
               endIndex: endIdx,
             };
             break;
-          case "bookmark":
+          }
+          case "bookmark": {
             options.locator = {
               type: "bookmark",
               name: locatorParams.bookmarkName || "",
             };
             break;
-          case "heading":
+          }
+          case "heading": {
             options.locator = {
               type: "heading",
               level: parseInt(locatorParams.headingLevel || "1"),
               index: parseInt(locatorParams.headingIndex || "0"),
             };
             break;
-          case "section":
+          }
+          case "section": {
             options.locator = {
               type: "section",
               index: parseInt(locatorParams.sectionIndex || "0"),
             };
             break;
-          case "contentControl":
-            const ccLocator: any = {
+          }
+          case "contentControl": {
+            const ccLocator: {
+              type: "contentControl";
+              title?: string;
+              tag?: string;
+              index?: number;
+            } = {
               type: "contentControl",
             };
             if (locatorParams.ccTitle) ccLocator.title = locatorParams.ccTitle;
@@ -183,6 +192,7 @@ export const ApplyStyleDebug: React.FC = () => {
             if (locatorParams.ccIndex) ccLocator.index = parseInt(locatorParams.ccIndex);
             options.locator = ccLocator;
             break;
+          }
         }
       }
 
@@ -447,7 +457,7 @@ export const ApplyStyleDebug: React.FC = () => {
           </Text>
           <Text size={200}>• 样式必须存在于当前文档中</Text>
           <Text size={200}>• 常见的内置样式：Normal, Heading 1-9, Caption, Quote</Text>
-          <Text size={200}>• 使用"添加自定义样式"工具可创建新样式</Text>
+          <Text size={200}>• 使用&ldquo;添加自定义样式&rdquo;工具可创建新样式</Text>
           <Text size={200}>• 使用定位器可以精确指定应用样式的位置</Text>
         </div>
 
