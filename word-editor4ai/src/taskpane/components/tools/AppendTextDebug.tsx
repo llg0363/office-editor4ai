@@ -19,9 +19,11 @@ import {
   Switch,
   Textarea,
   tokens,
+  Dropdown,
+  Option,
 } from "@fluentui/react-components";
 import { Image24Regular, Delete24Regular } from "@fluentui/react-icons";
-import { type AppendOptions, type ImageData } from "../../../word-tools";
+import { type AppendOptions, type ImageData, getDocumentStyles, type StyleInfo } from "../../../word-tools";
 
 interface AppendTextDebugProps {
   appendText?: (options: AppendOptions) => Promise<void>;
@@ -104,6 +106,13 @@ const useStyles = makeStyles({
   uploadButton: {
     width: "100%",
   },
+  dropdownContainer: {
+    position: "relative",
+    zIndex: 1,
+  },
+  styleDropdown: {
+    maxHeight: "200px",
+  },
 });
 
 export const AppendTextDebug: React.FC<AppendTextDebugProps> = ({ appendText, appendContent }) => {
@@ -119,6 +128,34 @@ export const AppendTextDebug: React.FC<AppendTextDebugProps> = ({ appendText, ap
   const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
   const [images, setImages] = useState<ImageData[]>([]);
 
+  // Word style related state
+  const [availableStyles, setAvailableStyles] = useState<StyleInfo[]>([]);
+  const [selectedStyle, setSelectedStyle] = useState<string>("");
+  const [loadingStyles, setLoadingStyles] = useState(false);
+
+  // Load available styles on mount
+  // ResizeObserver 错误处理已移至 index.tsx 全局处理
+  // ResizeObserver error handling has been moved to index.tsx global handler
+  React.useEffect(() => {
+    loadStyles();
+  }, []);
+
+  const loadStyles = async () => {
+    setLoadingStyles(true);
+    try {
+      const styles = await getDocumentStyles({
+        includeBuiltIn: true,
+        includeCustom: true,
+        includeUnused: false,
+      });
+      setAvailableStyles(styles);
+    } catch (error) {
+      console.error("加载样式失败:", error);
+    } finally {
+      setLoadingStyles(false);
+    }
+  };
+
   const handleAppendText = async () => {
     setLoading(true);
     setResult(null);
@@ -131,6 +168,7 @@ export const AppendTextDebug: React.FC<AppendTextDebugProps> = ({ appendText, ap
             bold,
             italic,
             color,
+            styleName: selectedStyle || undefined,
           }
         : undefined;
 
@@ -152,7 +190,7 @@ export const AppendTextDebug: React.FC<AppendTextDebugProps> = ({ appendText, ap
 
       setResult({
         success: true,
-        message: `内容已成功追加${text ? "（文本）" : ""}${images.length > 0 ? `（${images.length}张图片）` : ""}`,
+        message: `内容已成功追加${text ? "（文本）" : ""}${images.length > 0 ? `（${images.length}张图片）` : ""}${selectedStyle ? `，样式: ${selectedStyle}` : ""}`,
       });
     } catch (error) {
       console.error("追加内容失败:", error);
@@ -249,6 +287,27 @@ export const AppendTextDebug: React.FC<AppendTextDebugProps> = ({ appendText, ap
               onChange={(e) => setColor(e.target.value)}
               style={{ width: "60px", height: "30px", padding: "2px" }}
             />
+          </div>
+
+          <div className={styles.formRow}>
+            <Label>
+              Word 样式（可选，将覆盖直接格式）
+              {loadingStyles && <Spinner size="tiny" style={{ marginLeft: "8px" }} />}
+            </Label>
+            <Dropdown
+              placeholder="选择 Word 样式..."
+              selectedOptions={selectedStyle ? [selectedStyle] : []}
+              onOptionSelect={(_, data) => setSelectedStyle(data.selectedOptions[0] || "")}
+            >
+              {availableStyles.map((style) => (
+                <Option key={style.name} value={style.name} text={`${style.name} (${style.type})`}>
+                  {style.name} ({style.type})
+                </Option>
+              ))}
+            </Dropdown>
+            <Button appearance="subtle" size="small" onClick={loadStyles} disabled={loadingStyles}>
+              刷新样式列表
+            </Button>
           </div>
         </div>
       )}

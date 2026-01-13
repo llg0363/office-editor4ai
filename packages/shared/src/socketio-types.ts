@@ -211,6 +211,44 @@ export namespace WordEvents {
     styles: StyleInfo[];
   }> {}
 
+  /**
+   * Request: Add a new style to the document
+   * Event: word:add:style
+   */
+  export interface AddStyleRequest extends BaseRequest {
+    styleName: string;
+    styleType: "Paragraph" | "Character" | "Table" | "List";
+    basedOn?: string;
+  }
+
+  /**
+   * Response: Add a new style
+   */
+  export interface AddStyleResponse extends BaseResponse<{
+    success: boolean;
+    styleName: string;
+    message?: string;
+  }> {}
+
+  /**
+   * Request: Apply a style to selection or range
+   * Event: word:apply:style
+   */
+  export interface ApplyStyleRequest extends BaseRequest {
+    styleName: string;
+    target?: "selection" | "paragraph";
+    locator?: RangeLocator;
+  }
+
+  /**
+   * Response: Apply a style
+   */
+  export interface ApplyStyleResponse extends BaseResponse<{
+    success: boolean;
+    appliedCount: number;
+    message?: string;
+  }> {}
+
   // ------------------------------------------------------------------------
   // Text Operations
   // ------------------------------------------------------------------------
@@ -387,6 +425,7 @@ export interface TextFormat {
   fontName?: string;
   color?: string; // hex color
   underline?: string; // Underline type (e.g., "Single", "Double", "None")
+  styleName?: string; // Word style name (e.g., "Heading 1", "Normal", "Caption")
 }
 
 /**
@@ -502,6 +541,76 @@ export interface ContentInfo {
     imageCount?: number;
   };
 }
+
+/**
+ * Range locator types for targeting specific document ranges
+ */
+export type RangeLocatorType = "bookmark" | "heading" | "paragraph" | "section" | "contentControl";
+
+/**
+ * Bookmark locator - locates content by bookmark name
+ */
+export interface BookmarkLocator {
+  type: "bookmark";
+  /** Bookmark name */
+  name: string;
+}
+
+/**
+ * Heading locator - locates content by heading level and/or text
+ */
+export interface HeadingLocator {
+  type: "heading";
+  /** Heading text (exact or partial match) */
+  text?: string;
+  /** Heading level (1-9) */
+  level?: number;
+  /** Heading index (0-based, which one among same level) */
+  index?: number;
+}
+
+/**
+ * Paragraph locator - locates content by paragraph index
+ */
+export interface ParagraphLocator {
+  type: "paragraph";
+  /** Start paragraph index (0-based) */
+  startIndex: number;
+  /** End paragraph index (optional, if not specified only get single paragraph) */
+  endIndex?: number;
+}
+
+/**
+ * Section locator - locates content by section index
+ */
+export interface SectionLocator {
+  type: "section";
+  /** Section index (0-based) */
+  index: number;
+}
+
+/**
+ * Content control locator - locates content by content control properties
+ */
+export interface ContentControlLocator {
+  type: "contentControl";
+  /** Control title */
+  title?: string;
+  /** Control tag */
+  tag?: string;
+  /** Control index (0-based) */
+  index?: number;
+}
+
+/**
+ * Range locator union type - for targeting specific document ranges
+ */
+export type RangeLocator =
+  | BookmarkLocator
+  | HeadingLocator
+  | ParagraphLocator
+  | SectionLocator
+  | ContentControlLocator;
 
 /**
  * Generic content element

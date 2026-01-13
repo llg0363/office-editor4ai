@@ -130,6 +130,8 @@ export const ReplaceSelection: React.FC = () => {
   const [text, setText] = useState("这是要插入的文本内容");
   const [shouldReplace, setShouldReplace] = useState(true);
   const [applyFormat, setApplyFormat] = useState(false);
+  const [useStyle, setUseStyle] = useState(false);
+  const [styleName, setStyleName] = useState("Heading 1");
   const [fontName, setFontName] = useState("Arial");
   const [fontSize, setFontSize] = useState("14");
   const [bold, setBold] = useState(false);
@@ -208,6 +210,7 @@ export const ReplaceSelection: React.FC = () => {
       await replaceSelection({
         text: text.trim() || undefined,
         format,
+        styleName: useStyle ? styleName : undefined,
         images: images.length > 0 ? images : undefined,
         replaceSelection: shouldReplace,
       });
@@ -333,12 +336,46 @@ export const ReplaceSelection: React.FC = () => {
 
         <Divider />
 
+        {/* 样式选项 / Style option */}
+        <div className={styles.formRow}>
+          <Switch
+            checked={useStyle}
+            onChange={(_, data) => setUseStyle(data.checked)}
+            label="应用 Word 样式"
+          />
+        </div>
+
+        {useStyle && (
+          <div className={styles.formRow}>
+            <Label>样式名称</Label>
+            <Input
+              value={styleName}
+              onChange={(_, data) => setStyleName(data.value)}
+              placeholder="Heading 1, Normal, Title..."
+              list="word-styles"
+            />
+            <datalist id="word-styles">
+              <option value="Normal" />
+              <option value="Heading 1" />
+              <option value="Heading 2" />
+              <option value="Heading 3" />
+              <option value="Title" />
+              <option value="Subtitle" />
+              <option value="Quote" />
+              <option value="Intense Quote" />
+              <option value="List Paragraph" />
+            </datalist>
+          </div>
+        )}
+
+        <Divider />
+
         {/* 格式选项 / Format options */}
         <div className={styles.formRow}>
           <Switch
             checked={applyFormat}
             onChange={(_, data) => setApplyFormat(data.checked)}
-            label="应用自定义格式"
+            label="应用自定义格式（优先级高于样式）"
           />
         </div>
 

@@ -183,6 +183,22 @@ module.exports = async (env, options) => {
         options: env.WEBPACK_BUILD || options.https !== undefined ? options.https : await getHttpsOptions(),
       },
       port: process.env.npm_package_config_dev_server_port || 3000,
+      // 配置 overlay 过滤 ResizeObserver 错误（FluentUI Dropdown 已知问题）
+      // Configure overlay to filter ResizeObserver errors (known FluentUI Dropdown issue)
+      client: {
+        overlay: {
+          errors: true,
+          warnings: false,
+          runtimeErrors: (error) => {
+            // 过滤 ResizeObserver 循环错误，这是 FluentUI 的已知问题，不影响功能
+            // Filter ResizeObserver loop errors, this is a known FluentUI issue that doesn't affect functionality
+            if (error?.message?.includes('ResizeObserver loop')) {
+              return false;
+            }
+            return true;
+          },
+        },
+      },
     },
   };
 

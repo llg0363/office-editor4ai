@@ -29,6 +29,8 @@ import {
   GetVisibleContentRequestSchema,
   GetDocumentStructureRequestSchema,
   GetDocumentStatsRequestSchema,
+  AddStyleRequestSchema,
+  ApplyStyleRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -213,6 +215,7 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
       text: content.text,
       images: content.images as ProtocolImageData[] | undefined,
       format: content.format as TextFormatExtended | undefined,
+      styleName: content.styleName,
       replaceSelection: true,
     });
 
@@ -577,6 +580,126 @@ export class GetDocumentStatsHandler extends BaseHandler<WordProtocol.GetDocumen
 }
 
 /**
+ * Handler for word:add:style event
+ */
+export class AddStyleHandler extends BaseHandler<WordProtocol.AddStyleRequest> {
+  constructor(logger?: Logger) {
+    super("AddStyle", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.AddStyleRequest {
+    try {
+      return AddStyleRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.AddStyleRequest): Promise<{
+    success: boolean;
+    styleName: string;
+    message?: string;
+  }> {
+    const { styleName, styleType, basedOn } = request;
+
+    this.log("debug", `Adding style '${styleName}' (requestId: ${request.requestId})`);
+
+    // Call word-tools function
+    const { addStyle } = await import("@/word-tools");
+    const result = await addStyle({ styleName, styleType, basedOn });
+
+    this.log("debug", `Style added: ${result.success}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle style-specific errors
+      if (message.includes("style") && message.includes("exists")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:apply:style event
+ */
+export class ApplyStyleHandler extends BaseHandler<WordProtocol.ApplyStyleRequest> {
+  constructor(logger?: Logger) {
+    super("ApplyStyle", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.ApplyStyleRequest {
+    try {
+      return ApplyStyleRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.ApplyStyleRequest): Promise<{
+    success: boolean;
+    appliedCount: number;
+    message?: string;
+  }> {
+    const { styleName, target, locator } = request;
+
+    this.log("debug", `Applying style '${styleName}' (requestId: ${request.requestId})`);
+
+    // Call word-tools function
+    const { applyStyle } = await import("@/word-tools");
+    const result = await applyStyle({ styleName, target, locator });
+
+    this.log("debug", `Style applied: ${result.appliedCount} objects`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle style-specific errors
+      if (message.includes("style") && message.includes("not found")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
@@ -588,6 +711,8 @@ export class WordHandlers {
   private getVisibleContent: GetVisibleContentHandler;
   private getDocumentStructure: GetDocumentStructureHandler;
   private getDocumentStats: GetDocumentStatsHandler;
+  private addStyle: AddStyleHandler;
+  private applyStyle: ApplyStyleHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -598,6 +723,8 @@ export class WordHandlers {
     this.getVisibleContent = new GetVisibleContentHandler(logger);
     this.getDocumentStructure = new GetDocumentStructureHandler(logger);
     this.getDocumentStats = new GetDocumentStatsHandler(logger);
+    this.addStyle = new AddStyleHandler(logger);
+    this.applyStyle = new ApplyStyleHandler(logger);
   }
 
   /**
@@ -613,6 +740,8 @@ export class WordHandlers {
       ["word:get:visibleContent", this.getVisibleContent],
       ["word:get:documentStructure", this.getDocumentStructure],
       ["word:get:documentStats", this.getDocumentStats],
+      ["word:add:style", this.addStyle],
+      ["word:apply:style", this.applyStyle],
     ]);
   }
 

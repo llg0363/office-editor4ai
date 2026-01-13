@@ -106,6 +106,11 @@ function applyTextFormat(range: Word.Range, format: TextFormatExtended): void {
   if (format.subscript !== undefined) {
     font.subscript = format.subscript;
   }
+
+  // 应用 Word 样式（如果提供） / Apply Word style if provided
+  if (format.styleName) {
+    range.style = format.styleName;
+  }
 }
 
 /**

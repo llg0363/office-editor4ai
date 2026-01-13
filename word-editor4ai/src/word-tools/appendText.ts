@@ -44,6 +44,11 @@ export async function appendText(options: AppendOptions): Promise<void> {
           if (format.bold) font.bold = format.bold;
           if (format.italic) font.italic = format.italic;
           if (format.color) font.color = format.color;
+
+          // 应用 Word 样式（如果提供） / Apply Word style if provided
+          if (format.styleName) {
+            insertedRange.style = format.styleName;
+          }
         }
       }
 

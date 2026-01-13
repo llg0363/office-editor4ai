@@ -550,8 +550,30 @@ export interface TextFormatExtended {
 export interface ReplaceSelectionOptions {
   /** 文本内容 / Text content */
   text?: string;
-  /** 文本格式（可选，不指定则使用原格式）/ Text format (optional, use original format if not specified) */
+  /**
+   * 文本格式（可选，不指定则使用原格式或 styleName）
+   * Text format (optional, use original format or styleName if not specified)
+   *
+   * @remarks
+   * 优先级：format 优先。如果 format 存在（包括 format.styleName），则使用 format
+   * Priority: format takes precedence. If format exists (including format.styleName), use format
+   * 如果 format 为空，则使用 styleName（如果提供了）
+   * If format is empty, use styleName (if provided)
+   * 如果 format 和 styleName 都为空，则使用原选中范围的格式
+   * If both format and styleName are empty, use original selection format
+   */
   format?: TextFormatExtended;
+  /**
+   * Word 样式名称（可选，仅在 format 未提供时使用）
+   * Word style name (optional, only used when format is not provided)
+   *
+   * @remarks
+   * 这是 format.styleName 的简化版本，用于快速应用样式而不需要指定其他格式属性
+   * This is a simplified version of format.styleName, for quickly applying styles without specifying other format properties
+   * 示例：replaceSelection({ text: "标题", styleName: "Heading 1" })
+   * Example: replaceSelection({ text: "Title", styleName: "Heading 1" })
+   */
+  styleName?: string;
   /** 图片列表（可选，按顺序插入）/ Image list (optional, insert in order) */
   images?: ProtocolImageData[];
   /** 是否替换选中内容（默认为 true）/ Replace selection (default true) */

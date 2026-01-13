@@ -299,6 +299,111 @@ describe("replaceSelection - 替换选中内容工具", () => {
       expect(font.italic).toBeUndefined();
     });
   });
+
+  describe("样式应用 | Style application", () => {
+    it("应该应用样式 | Should apply style", async () => {
+      const mockContext = createMockContextForInsert(false);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceSelection({
+        text: "标题文本",
+        styleName: "Heading 1",
+      });
+
+      expect(mockContext.insertedRange.style).toBe("Heading 1");
+    });
+
+    it("应该优先使用 format 而不是 styleName | Should prioritize format over styleName", async () => {
+      const mockContext = createMockContextForInsert(false);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceSelection({
+        text: "文本",
+        styleName: "Heading 1",
+        format: {
+          styleName: "Heading 2",
+          bold: true,
+        },
+      });
+
+      // format.styleName 优先
+      expect(mockContext.insertedRange.style).toBe("Heading 2");
+      expect(mockContext.insertedRange.font.bold).toBe(true);
+    });
+
+    it("应该在没有 format 时使用 styleName | Should use styleName when format is not provided", async () => {
+      const mockContext = createMockContextForInsert(false);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceSelection({
+        text: "标题",
+        styleName: "Title",
+      });
+
+      expect(mockContext.insertedRange.style).toBe("Title");
+    });
+
+    it("应该使用原始格式当两者都没有提供时 | Should use original format when neither is provided", async () => {
+      const mockContext = createMockContextForInsert(true);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceSelection({
+        text: "文本",
+      });
+
+      // 应该加载原始格式
+      expect(mockContext.selection.font.load).toHaveBeenCalled();
+    });
+  });
+
+  describe("replaceTextAtSelection with styleName | replaceTextAtSelection with styleName", () => {
+    it("应该支持通过 options 传递 styleName | Should support styleName via options", async () => {
+      const mockContext = createMockContextForInsert(false);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceTextAtSelection("标题", {
+        styleName: "Heading 1",
+      });
+
+      expect(mockContext.insertedRange.style).toBe("Heading 1");
+    });
+
+    it("应该支持通过 options 传递 format | Should support format via options", async () => {
+      const mockContext = createMockContextForInsert(false);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceTextAtSelection("文本", {
+        format: {
+          bold: true,
+          fontSize: 14,
+        },
+      });
+
+      expect(mockContext.insertedRange.font.bold).toBe(true);
+      expect(mockContext.insertedRange.font.size).toBe(14);
+    });
+
+    it("应该优先使用 format.styleName | Should prioritize format.styleName", async () => {
+      const mockContext = createMockContextForInsert(false);
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      await replaceTextAtSelection("文本", {
+        styleName: "Heading 1",
+        format: {
+          styleName: "Heading 2",
+        },
+      });
+
+      expect(mockContext.insertedRange.style).toBe("Heading 2");
+    });
+  });
 });
 
 /**
@@ -340,6 +445,7 @@ function createMockContextForInsertWithSpy(hasSelection: boolean, insertPictureS
 
   const mockInsertedRange: any = {
     font: mockFont,
+    style: undefined,
     insertInlinePictureFromBase64: vi.fn((_base64, _location) => {
       if (insertPictureSpy) insertPictureSpy(_base64, _location);
       return mockInlinePicture;
@@ -431,6 +537,7 @@ function createMockContextForInsert(hasSelection: boolean) {
 
   const mockInsertedRange = {
     font: mockFont,
+    style: undefined,
     insertInlinePictureFromBase64: vi.fn((_base64, _location) => {
       return mockInlinePicture;
     }),

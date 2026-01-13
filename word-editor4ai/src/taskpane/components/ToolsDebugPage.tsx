@@ -23,7 +23,6 @@ import Comments from "./tools/Comments";
 import { ReplaceSelection } from "./tools/ReplaceSelection";
 import { ReplaceTextDebug } from "./tools/ReplaceTextDebug";
 import { ReplaceImageDebug } from "./tools/ReplaceImageDebug";
-import { insertText } from "../taskpane";
 import { appendText } from "../../word-tools";
 import { AppendTextDebug } from "./tools/AppendTextDebug";
 import { InsertImageDebug } from "./tools/InsertImageDebug";
@@ -43,6 +42,8 @@ import { QueryTableOfContents } from "./tools/QueryTableOfContents";
 import { InsertEquationDebug } from "./tools/InsertEquationDebug";
 import { ExportContentDebug } from "./tools/ExportContentDebug";
 import { Styles } from "./tools/Styles";
+import { AddStyleDebug } from "./tools/AddStyleDebug";
+import { insertText as insertTextTool } from "../../word-tools";
 
 interface ToolsDebugPageProps {
   selectedTool: string;
@@ -85,9 +86,9 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
         return (
           <>
             <h1 className={styles.title}>文本插入工具</h1>
-            <p className={styles.subtitle}>在文档中插入文本段落</p>
+            <p className={styles.subtitle}>在文档中插入文本段落，支持自定义格式和插入位置</p>
             <div className={styles.toolContainer}>
-              <TextInsertion insertText={insertText} />
+              <TextInsertion insertText={insertTextTool} />
             </div>
           </>
         );
@@ -428,6 +429,18 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
             </p>
             <div className={styles.toolContainer}>
               <Styles />
+            </div>
+          </>
+        );
+      case "add-style":
+        return (
+          <>
+            <h1 className={styles.title}>添加自定义样式工具</h1>
+            <p className={styles.subtitle}>
+              在文档中创建新的自定义样式，支持段落、字符、表格和列表样式
+            </p>
+            <div className={styles.toolContainer}>
+              <AddStyleDebug />
             </div>
           </>
         );

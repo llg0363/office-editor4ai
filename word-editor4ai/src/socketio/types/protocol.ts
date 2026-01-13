@@ -61,6 +61,10 @@ import {
   GetStylesOptionsSchema,
   GetStylesRequestSchema,
   GetStylesResponseSchema,
+  AddStyleRequestSchema,
+  AddStyleResponseSchema,
+  ApplyStyleRequestSchema,
+  ApplyStyleResponseSchema,
 } from "../schemas/word-schemas";
 
 /**
@@ -169,6 +173,14 @@ export namespace WordProtocol {
   export type GetStylesOptions = z.infer<typeof GetStylesOptionsSchema>;
   export type GetStylesRequest = z.infer<typeof GetStylesRequestSchema>;
   export type GetStylesResponse = z.infer<typeof GetStylesResponseSchema>;
+
+  // word:add:style
+  export type AddStyleRequest = z.infer<typeof AddStyleRequestSchema>;
+  export type AddStyleResponse = z.infer<typeof AddStyleResponseSchema>;
+
+  // word:apply:style
+  export type ApplyStyleRequest = z.infer<typeof ApplyStyleRequestSchema>;
+  export type ApplyStyleResponse = z.infer<typeof ApplyStyleResponseSchema>;
 }
 
 // ============================================================================
@@ -196,5 +208,13 @@ export type ProtocolImageData = z.infer<typeof ImageDataSchema>;
 export type ReplaceContent = z.infer<typeof ReplaceContentSchema>;
 export type ReplaceSelectionRequest = z.infer<typeof ReplaceSelectionRequestSchema>;
 export type ReplaceSelectionResponse = z.infer<typeof ReplaceSelectionResponseSchema>;
+export type StyleInfo = z.infer<typeof StyleInfoSchema>;
+export type GetStylesOptions = z.infer<typeof GetStylesOptionsSchema>;
+export type GetStylesRequest = z.infer<typeof GetStylesRequestSchema>;
+export type GetStylesResponse = z.infer<typeof GetStylesResponseSchema>;
+export type AddStyleRequest = z.infer<typeof AddStyleRequestSchema>;
+export type AddStyleResponse = z.infer<typeof AddStyleResponseSchema>;
+export type ApplyStyleRequest = z.infer<typeof ApplyStyleRequestSchema>;
+export type ApplyStyleResponse = z.infer<typeof ApplyStyleResponseSchema>;
 
 export default WordProtocol;

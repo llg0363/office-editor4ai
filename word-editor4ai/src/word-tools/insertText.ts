@@ -108,6 +108,11 @@ export async function insertText(options: InsertTextOptions): Promise<InsertText
         if (format.color !== undefined) {
           font.color = format.color;
         }
+
+        // 应用 Word 样式（如果提供） / Apply Word style if provided
+        if (format.styleName) {
+          insertedRange.style = format.styleName;
+        }
       }
 
       await context.sync();

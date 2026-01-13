@@ -45,6 +45,9 @@ export const OfficeErrors = {
   SELECTION_EMPTY: "3002",
   OPERATION_FAILED: "3003",
   FILE_NOT_ACCESSIBLE: "3004",
+  STYLE_ALREADY_EXISTS: "3005",
+  STYLE_NOT_FOUND: "3006",
+  INVALID_STYLE_TYPE: "3007",
 } as const;
 
 /**
@@ -90,6 +93,9 @@ export function getErrorMessage(code: ErrorCode): string {
     "3002": "Selection is empty",
     "3003": "Operation failed",
     "3004": "File not accessible",
+    "3005": "Style already exists in document",
+    "3006": "Style not found",
+    "3007": "Invalid style type",
     "4000": "Validation error",
     "4001": "Missing required parameter",
     "4002": "Invalid parameter value",

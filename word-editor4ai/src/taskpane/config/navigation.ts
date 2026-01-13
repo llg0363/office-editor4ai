@@ -238,6 +238,12 @@ export const wordNavigationConfig: NavigationTreeConfig = {
           type: "item",
         },
         {
+          id: "add-style",
+          label: "添加自定义样式",
+          icon: DesignIdeas24Regular,
+          type: "item",
+        },
+        {
           id: "query-table",
           label: "查询表格",
           icon: Table24Regular,

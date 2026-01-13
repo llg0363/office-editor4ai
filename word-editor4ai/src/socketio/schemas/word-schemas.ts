@@ -210,6 +210,7 @@ export const TextFormatSchema = z.object({
     .regex(/^#[0-9A-Fa-f]{6}$/, "Color must be hex format (#RRGGBB)")
     .optional(),
   underline: z.string().optional(),
+  styleName: z.string().optional(),
 });
 
 /**
@@ -252,6 +253,12 @@ export const ReplaceContentSchema = z.object({
   text: z.string().optional(),
   images: z.array(ImageDataSchema).optional(),
   format: TextFormatSchema.optional(),
+  /**
+   * Word style name (optional, only used when format is not provided)
+   * 优先级：format 优先，如果 format 为空则使用 styleName
+   * Priority: format takes precedence, use styleName if format is empty
+   */
+  styleName: z.string().optional(),
 });
 
 /**
@@ -671,3 +678,64 @@ export type StyleInfo = z.infer<typeof StyleInfoSchema>;
 export type GetStylesOptions = z.infer<typeof GetStylesOptionsSchema>;
 export type GetStylesRequest = z.infer<typeof GetStylesRequestSchema>;
 export type GetStylesResponse = z.infer<typeof GetStylesResponseSchema>;
+
+/**
+ * Request schema for word:add:style
+ */
+export const AddStyleRequestSchema = BaseRequestSchema.extend({
+  styleName: z.string().min(1, "Style name is required"),
+  styleType: z.enum(["Paragraph", "Character", "Table", "List"]),
+  basedOn: z.string().optional(),
+});
+
+/**
+ * Add style result schema
+ */
+export const AddStyleResultSchema = z.object({
+  success: z.boolean(),
+  styleName: z.string(),
+  message: z.string().optional(),
+});
+
+/**
+ * Response schema for word:add:style
+ */
+export const AddStyleResponseSchema = BaseResponseSchema.extend({
+  data: AddStyleResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:apply:style
+ */
+export const ApplyStyleRequestSchema = BaseRequestSchema.extend({
+  styleName: z.string().min(1, "Style name is required"),
+  target: z.enum(["selection", "paragraph"]).optional(),
+  locator: z.any().optional(), // Locator is complex, use any for now
+});
+
+/**
+ * Apply style result schema
+ */
+export const ApplyStyleResultSchema = z.object({
+  success: z.boolean(),
+  appliedCount: z.number().int().nonnegative(),
+  message: z.string().optional(),
+});
+
+/**
+ * Response schema for word:apply:style
+ */
+export const ApplyStyleResponseSchema = BaseResponseSchema.extend({
+  data: ApplyStyleResultSchema.optional(),
+});
+
+// ============================================================================
+// Additional Style Type Exports
+// ============================================================================
+
+export type AddStyleRequest = z.infer<typeof AddStyleRequestSchema>;
+export type AddStyleResult = z.infer<typeof AddStyleResultSchema>;
+export type AddStyleResponse = z.infer<typeof AddStyleResponseSchema>;
+export type ApplyStyleRequest = z.infer<typeof ApplyStyleRequestSchema>;
+export type ApplyStyleResult = z.infer<typeof ApplyStyleResultSchema>;
+export type ApplyStyleResponse = z.infer<typeof ApplyStyleResponseSchema>;

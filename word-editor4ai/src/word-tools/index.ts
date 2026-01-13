@@ -41,3 +41,5 @@ export * from "./insertEquation";
 export * from "./replaceText";
 export * from "./exportContent";
 export * from "./styles";
+export * from "./addStyle";
+export * from "./applyStyle";
