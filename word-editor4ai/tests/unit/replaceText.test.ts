@@ -8,7 +8,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import type { ReplaceTextOptions } from "../../src/word-tools";
+import type { ReplaceTextOptions } from "@/word-tools";
 
 describe("replaceText", () => {
   beforeEach(() => {

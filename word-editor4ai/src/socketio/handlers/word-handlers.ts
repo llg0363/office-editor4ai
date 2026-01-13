@@ -14,6 +14,7 @@ import { BaseHandler } from "./base-handler";
 import { getSelectedContent } from "@/word-tools";
 import { insertText } from "@/word-tools";
 import { replaceSelection } from "@/word-tools";
+import { replaceText } from "@/word-tools";
 import { getDocumentStyles } from "@/word-tools";
 import { getVisibleContentForSocket } from "@/word-tools";
 import { getDocumentStructureStats } from "@/word-tools";
@@ -23,6 +24,7 @@ import {
   GetSelectedContentRequestSchema,
   InsertTextRequestSchema,
   ReplaceSelectionRequestSchema,
+  ReplaceTextRequestSchema,
   GetStylesRequestSchema,
   GetVisibleContentRequestSchema,
   GetDocumentStructureRequestSchema,
@@ -240,6 +242,94 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
       }
     }
 
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:replace:text event
+ */
+export class ReplaceTextHandler extends BaseHandler<WordProtocol.ReplaceTextRequest> {
+  constructor(logger?: Logger) {
+    super("ReplaceText", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.ReplaceTextRequest {
+    try {
+      return ReplaceTextRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.ReplaceTextRequest): Promise<{
+    replaceCount: number;
+  }> {
+    const { searchText, replaceText: replacementText, options } = request;
+
+    this.log("debug", `Replacing text "${searchText}" with "${replacementText}" (requestId: ${request.requestId})`);
+
+    // Call word-tools replaceText function
+    // Note: word-tools uses 'newText' parameter, but protocol uses 'replaceText'
+    const result = await replaceText({
+      locator: {
+        type: "search",
+        searchText,
+        searchOptions: {
+          matchCase: options?.matchCase,
+          matchWholeWord: options?.matchWholeWord,
+        },
+      },
+      newText: replacementText, // Map protocol's 'replaceText' to word-tools' 'newText'
+      replaceAll: options?.replaceAll ?? false,
+    });
+
+    if (!result.success) {
+      throw new Error(result.error || "Failed to replace text");
+    }
+
+    this.log("debug", `Text replaced successfully: ${result.count} occurrence(s)`);
+
+    return {
+      replaceCount: result.count,
+    };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors from Schema layer (Zod)
+      // These errors have specific format: "Validation failed: {details}"
+      if (message.startsWith("validation failed:")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle missing parameters from word-tools
+      // But not general "validation" messages which should be OFFICE_API_ERROR
+      if (message.includes("searchtext") || message.includes("required") || message.includes("min")) {
+        return ErrorCodes.MISSING_PARAM;
+      }
+
+      // Handle document not found errors
+      if (message.includes("document") && message.includes("not found")) {
+        return ErrorCodes.DOCUMENT_NOT_FOUND;
+      }
+
+      // Note: word-tools validation errors should NOT map to VALIDATION_ERROR
+      // VALIDATION_ERROR is reserved for Schema layer (Zod) validation failures
+      // word-tools validation errors default to OFFICE_API_ERROR
+    }
+
+    // Default error for all other cases (including word-tools validation errors)
     return ErrorCodes.OFFICE_API_ERROR;
   }
 }
@@ -493,6 +583,7 @@ export class WordHandlers {
   private getSelectedContent: GetSelectedContentHandler;
   private insertText: InsertTextHandler;
   private replaceSelection: ReplaceSelectionHandler;
+  private replaceText: ReplaceTextHandler;
   private getStyles: GetStylesHandler;
   private getVisibleContent: GetVisibleContentHandler;
   private getDocumentStructure: GetDocumentStructureHandler;
@@ -502,6 +593,7 @@ export class WordHandlers {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
     this.insertText = new InsertTextHandler(logger);
     this.replaceSelection = new ReplaceSelectionHandler(logger);
+    this.replaceText = new ReplaceTextHandler(logger);
     this.getStyles = new GetStylesHandler(logger);
     this.getVisibleContent = new GetVisibleContentHandler(logger);
     this.getDocumentStructure = new GetDocumentStructureHandler(logger);
@@ -516,6 +608,7 @@ export class WordHandlers {
       ["word:get:selectedContent", this.getSelectedContent],
       ["word:insert:text", this.insertText],
       ["word:replace:selection", this.replaceSelection],
+      ["word:replace:text", this.replaceText],
       ["word:get:styles", this.getStyles],
       ["word:get:visibleContent", this.getVisibleContent],
       ["word:get:documentStructure", this.getDocumentStructure],

@@ -5,11 +5,13 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStatsHandler } from '@/socketio/handlers/word-handlers';
+import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, ReplaceTextHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStructureHandler, GetDocumentStatsHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
+import * as replaceText from '@/word-tools/replaceText';
 import * as styles from '@/word-tools/styles';
 import * as visibleContent from '@/word-tools/visibleContent';
+import * as documentStructure from '@/word-tools/documentStructure';
 import * as documentStats from '@/word-tools/documentStats';
 import { ErrorCodes } from '@office4ai/shared';
 
@@ -22,6 +24,10 @@ vi.mock('@/word-tools/replaceSelection', () => ({
   replaceSelection: vi.fn(),
 }));
 
+vi.mock('@/word-tools/replaceText', () => ({
+  replaceText: vi.fn(),
+}));
+
 vi.mock('@/word-tools/styles', () => ({
   getDocumentStyles: vi.fn(),
 }));
@@ -32,6 +38,10 @@ vi.mock('@/word-tools/visibleContent', () => ({
 
 vi.mock('@/word-tools/documentStats', () => ({
   getDocumentStats: vi.fn(),
+}));
+
+vi.mock('@/word-tools/documentStructure', () => ({
+  getDocumentStructureStats: vi.fn(),
 }));
 
 // Mock Word.run globally
@@ -964,5 +974,451 @@ describe('GetDocumentStatsHandler', () => {
 
     expect(response.success).toBe(true);
     expect(response.data).toBeDefined();
+  });
+});
+
+describe('GetDocumentStructureHandler', () => {
+  let handler: GetDocumentStructureHandler;
+
+  beforeEach(() => {
+    handler = new GetDocumentStructureHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should handle get document structure request successfully', async () => {
+    const mockStructureStats = {
+      sectionCount: 1,
+      paragraphCount: 50,
+      tableCount: 3,
+      imageCount: 5,
+    };
+
+    vi.mocked(documentStructure.getDocumentStructureStats).mockResolvedValue(mockStructureStats);
+
+    const request = {
+      requestId: 'req-structure-1',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(documentStructure.getDocumentStructureStats).toHaveBeenCalledWith();
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual(mockStructureStats);
+    expect(response.data.sectionCount).toBe(1);
+    expect(response.data.paragraphCount).toBe(50);
+    expect(response.data.tableCount).toBe(3);
+    expect(response.data.imageCount).toBe(5);
+    expect(response.timestamp).toBeTypeOf('number');
+    expect(response.duration).toBeTypeOf('number');
+  });
+
+  it('should handle Office API errors', async () => {
+    vi.mocked(documentStructure.getDocumentStructureStats).mockRejectedValue(
+      new Error('Failed to get document structure')
+    );
+
+    const request = {
+      requestId: 'req-structure-error',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+    expect(response.error?.message).toBe('Failed to get document structure');
+  });
+
+  it('should map document not found errors', async () => {
+    vi.mocked(documentStructure.getDocumentStructureStats).mockRejectedValue(
+      new Error('Document not found')
+    );
+
+    const request = {
+      requestId: 'req-structure-notfound',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.error?.code).toBe(ErrorCodes.DOCUMENT_NOT_FOUND);
+  });
+
+  it('should handle validation errors', async () => {
+    vi.mocked(documentStructure.getDocumentStructureStats).mockRejectedValue(
+      new Error('Validation failed: Invalid request')
+    );
+
+    const request = {
+      requestId: 'req-structure-validation',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should handle document with no content', async () => {
+    const mockEmptyStats = {
+      sectionCount: 1,
+      paragraphCount: 0,
+      tableCount: 0,
+      imageCount: 0,
+    };
+
+    vi.mocked(documentStructure.getDocumentStructureStats).mockResolvedValue(mockEmptyStats);
+
+    const request = {
+      requestId: 'req-structure-empty',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data.paragraphCount).toBe(0);
+    expect(response.data.tableCount).toBe(0);
+    expect(response.data.imageCount).toBe(0);
+  });
+
+  it('should validate request with missing required fields', async () => {
+    const request = {
+      requestId: 'req-structure-missing-uri',
+      // Missing documentUri - should fail schema validation
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+});
+
+describe('ReplaceTextHandler', () => {
+  let handler: ReplaceTextHandler;
+
+  beforeEach(() => {
+    handler = new ReplaceTextHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should replace text successfully with default options', async () => {
+    const mockResult = {
+      count: 3,
+      success: true,
+    };
+
+    vi.mocked(replaceText.replaceText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-replace-1',
+      documentUri: 'file:///test.docx',
+      searchText: 'old text',
+      replaceText: 'new text',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(replaceText.replaceText).toHaveBeenCalledWith({
+      locator: {
+        type: 'search',
+        searchText: 'old text',
+        searchOptions: {
+          matchCase: undefined,
+          matchWholeWord: undefined,
+        },
+      },
+      newText: 'new text',
+      replaceAll: false,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data.replaceCount).toBe(3);
+  });
+
+  it('should replace all occurrences with options', async () => {
+    const mockResult = {
+      count: 5,
+      success: true,
+    };
+
+    vi.mocked(replaceText.replaceText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-replace-2',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+      replaceText: 'exam',
+      options: {
+        matchCase: true,
+        matchWholeWord: true,
+        replaceAll: true,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(replaceText.replaceText).toHaveBeenCalledWith({
+      locator: {
+        type: 'search',
+        searchText: 'test',
+        searchOptions: {
+          matchCase: true,
+          matchWholeWord: true,
+        },
+      },
+      newText: 'exam',
+      replaceAll: true,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data.replaceCount).toBe(5);
+  });
+
+  it('should handle no matches found', async () => {
+    const mockResult = {
+      count: 0,
+      success: false,
+      error: 'No matching text found "nonexistent"',
+    };
+
+    vi.mocked(replaceText.replaceText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-replace-3',
+      documentUri: 'file:///test.docx',
+      searchText: 'nonexistent',
+      replaceText: 'replacement',
+      options: {
+        replaceAll: true,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+  });
+
+  it('should handle replaceText function error', async () => {
+    vi.mocked(replaceText.replaceText).mockRejectedValue(
+      new Error('Document not found')
+    );
+
+    const request = {
+      requestId: 'req-replace-error',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+      replaceText: 'replacement',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    // Error contains "document" and "not found", should map to DOCUMENT_NOT_FOUND
+    expect(response.error?.code).toBe(ErrorCodes.DOCUMENT_NOT_FOUND);
+  });
+
+  it('should validate request with missing searchText', async () => {
+    const request = {
+      requestId: 'req-replace-validation',
+      documentUri: 'file:///test.docx',
+      replaceText: 'new text',
+      // Missing searchText - should fail schema validation
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with empty searchText', async () => {
+    const request = {
+      requestId: 'req-replace-empty',
+      documentUri: 'file:///test.docx',
+      searchText: '', // Empty searchText should fail validation
+      replaceText: 'new text',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should handle case-sensitive replacement', async () => {
+    const mockResult = {
+      count: 1,
+      success: true,
+    };
+
+    vi.mocked(replaceText.replaceText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-replace-case',
+      documentUri: 'file:///test.docx',
+      searchText: 'Test',
+      replaceText: 'Replacement',
+      options: {
+        matchCase: true,
+        replaceAll: false,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(replaceText.replaceText).toHaveBeenCalledWith({
+      locator: {
+        type: 'search',
+        searchText: 'Test',
+        searchOptions: {
+          matchCase: true,
+          matchWholeWord: undefined,
+        },
+      },
+      newText: 'Replacement',
+      replaceAll: false,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data.replaceCount).toBe(1);
+  });
+
+  describe('ReplaceTextHandler - Schema Validation Tests', () => {
+    let handler: ReplaceTextHandler;
+
+    beforeEach(() => {
+      handler = new ReplaceTextHandler();
+      vi.clearAllMocks();
+    });
+
+    it('should validate request with invalid documentUri format', async () => {
+      const request = {
+        requestId: 'req-replace-invalid-uri',
+        documentUri: 'not-a-valid-uri', // Invalid URI format
+        searchText: 'test',
+        replaceText: 'replacement',
+      };
+
+      let response: any;
+      const callback = (res: any) => { response = res; };
+
+      await handler.handle(request as any, callback);
+
+      expect(response.success).toBe(false);
+      expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+    });
+
+    it('should validate request with wrong type for searchText', async () => {
+      const request = {
+        requestId: 'req-replace-wrong-type',
+        documentUri: 'file:///test.docx',
+        searchText: 12345 as any, // Should be string, not number
+        replaceText: 'replacement',
+      };
+
+      let response: any;
+      const callback = (res: any) => { response = res; };
+
+      await handler.handle(request as any, callback);
+
+      expect(response.success).toBe(false);
+      expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+    });
+
+    it('should validate request with invalid boolean value for matchCase', async () => {
+      const request = {
+        requestId: 'req-replace-invalid-bool',
+        documentUri: 'file:///test.docx',
+        searchText: 'test',
+        replaceText: 'replacement',
+        options: {
+          matchCase: 'yes' as any, // Should be boolean, not string
+        },
+      };
+
+      let response: any;
+      const callback = (res: any) => { response = res; };
+
+      await handler.handle(request as any, callback);
+
+      expect(response.success).toBe(false);
+      expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+    });
+
+    it('should apply default values for optional options', async () => {
+      const mockResult = {
+        count: 1,
+        success: true,
+      };
+
+      vi.mocked(replaceText.replaceText).mockResolvedValue(mockResult);
+
+      const request = {
+        requestId: 'req-replace-defaults',
+        documentUri: 'file:///test.docx',
+        searchText: 'test',
+        replaceText: 'replacement',
+        // No options provided - should use defaults
+      };
+
+      let response: any;
+      const callback = (res: any) => { response = res; };
+
+      await handler.handle(request, callback);
+
+      expect(replaceText.replaceText).toHaveBeenCalledWith({
+        locator: {
+          type: 'search',
+          searchText: 'test',
+          searchOptions: {
+            matchCase: undefined,
+            matchWholeWord: undefined,
+          },
+        },
+        newText: 'replacement',
+        replaceAll: false, // Default value
+      });
+      expect(response.success).toBe(true);
+    });
   });
 });

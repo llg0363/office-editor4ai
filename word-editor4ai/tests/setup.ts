@@ -96,12 +96,49 @@ global.Word = {
     };
 
     const mockBody = {
+      text: 'Mock document text with sufficient content to generate at least one page when divided by 1800 characters per page estimation.',
       paragraphs: {
         items: [mockParagraph],
-        load: vi.fn(),
+        load: vi.fn(function(this: any) {
+          // Simulate sync - items are already available
+          return this;
+        }),
+      },
+      tables: {
+        items: [],
+        load: vi.fn(function(this: any) {
+          return this;
+        }),
+      },
+      inlinePictures: {
+        items: [],
+        load: vi.fn(function(this: any) {
+          return this;
+        }),
+      },
+      contentControls: {
+        items: [],
+        load: vi.fn(function(this: any) {
+          return this;
+        }),
+      },
+      footnotes: {
+        items: [],
+        load: vi.fn(function(this: any) {
+          return this;
+        }),
+      },
+      endnotes: {
+        items: [],
+        load: vi.fn(function(this: any) {
+          return this;
+        }),
       },
       getRange: vi.fn().mockReturnValue(mockRange),
-      load: vi.fn(),
+      load: vi.fn(function(this: any) {
+        // Simulate Office.js load - text is already available
+        return this;
+      }),
     };
 
     const context = {
