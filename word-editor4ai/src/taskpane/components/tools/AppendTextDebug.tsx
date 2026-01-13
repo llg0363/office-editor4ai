@@ -23,7 +23,12 @@ import {
   Option,
 } from "@fluentui/react-components";
 import { Image24Regular, Delete24Regular } from "@fluentui/react-icons";
-import { type AppendOptions, type ImageData, getDocumentStyles, type StyleInfo } from "../../../word-tools";
+import {
+  type AppendOptions,
+  type ImageData,
+  getDocumentStyles,
+  type StyleInfo,
+} from "../../../word-tools";
 
 interface AppendTextDebugProps {
   appendText?: (options: AppendOptions) => Promise<void>;

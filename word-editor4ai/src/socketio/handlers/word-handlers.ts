@@ -216,7 +216,6 @@ export class ReplaceSelectionHandler extends BaseHandler<WordProtocol.ReplaceSel
       images: content.images as ProtocolImageData[] | undefined,
       format: content.format as TextFormatExtended | undefined,
       styleName: content.styleName,
-      replaceSelection: true,
     });
 
     // Calculate character count
@@ -278,7 +277,10 @@ export class ReplaceTextHandler extends BaseHandler<WordProtocol.ReplaceTextRequ
   }> {
     const { searchText, replaceText: replacementText, options } = request;
 
-    this.log("debug", `Replacing text "${searchText}" with "${replacementText}" (requestId: ${request.requestId})`);
+    this.log(
+      "debug",
+      `Replacing text "${searchText}" with "${replacementText}" (requestId: ${request.requestId})`
+    );
 
     // Call word-tools replaceText function
     // Note: word-tools uses 'newText' parameter, but protocol uses 'replaceText'
@@ -318,7 +320,11 @@ export class ReplaceTextHandler extends BaseHandler<WordProtocol.ReplaceTextRequ
 
       // Handle missing parameters from word-tools
       // But not general "validation" messages which should be OFFICE_API_ERROR
-      if (message.includes("searchtext") || message.includes("required") || message.includes("min")) {
+      if (
+        message.includes("searchtext") ||
+        message.includes("required") ||
+        message.includes("min")
+      ) {
         return ErrorCodes.MISSING_PARAM;
       }
 

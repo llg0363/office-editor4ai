@@ -61,7 +61,7 @@ export const ApiVersionInfo: React.FC = () => {
         const supports15 = Office.context.requirements.isSetSupported("WordApi", 1.5);
 
         // 确定当前版本
-        let currentVersion = "Unknown";
+        let currentVersion: string;
         if (supports16) {
           currentVersion = "1.6 或更高";
         } else if (supports15) {
@@ -153,13 +153,27 @@ export const ApiVersionInfo: React.FC = () => {
         </div>
 
         {apiVersion.wordApi16Supported ? (
-          <div style={{ marginTop: "12px", padding: "8px", backgroundColor: tokens.colorPaletteGreenBackground1, borderRadius: tokens.borderRadiusSmall }}>
+          <div
+            style={{
+              marginTop: "12px",
+              padding: "8px",
+              backgroundColor: tokens.colorPaletteGreenBackground1,
+              borderRadius: tokens.borderRadiusSmall,
+            }}
+          >
             <Text size={200} className={styles.supported}>
               ✅ 您的 Word 版本支持设置 baseStyle 属性！
             </Text>
           </div>
         ) : (
-          <div style={{ marginTop: "12px", padding: "8px", backgroundColor: "#FFF4CE", borderRadius: tokens.borderRadiusSmall }}>
+          <div
+            style={{
+              marginTop: "12px",
+              padding: "8px",
+              backgroundColor: "#FFF4CE",
+              borderRadius: tokens.borderRadiusSmall,
+            }}
+          >
             <Text size={200} className={styles.warning}>
               ⚠️ 您的 Word 版本可能不支持设置 baseStyle 属性（需要 WordApi 1.6）。
               <br />

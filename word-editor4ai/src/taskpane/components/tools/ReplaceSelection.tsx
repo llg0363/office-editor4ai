@@ -29,7 +29,7 @@ import {
   replaceTextAtSelection,
   type TextFormatExtended,
   type ProtocolImageData,
-} from "../../../word-tools";
+} from "@/word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -212,7 +212,6 @@ export const ReplaceSelection: React.FC = () => {
         format,
         styleName: useStyle ? styleName : undefined,
         images: images.length > 0 ? images : undefined,
-        replaceSelection: shouldReplace,
       });
 
       setResult({

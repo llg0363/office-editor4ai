@@ -7,8 +7,8 @@
  * 描述: 替换选中内容工具的测试文件 | Test file for replace selection tool
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { replaceSelection, replaceTextAtSelection } from "../../../src/word-tools";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { replaceSelection, replaceTextAtSelection } from "@/word-tools";
 
 describe("replaceSelection - 替换选中内容工具", () => {
   let originalWordRun: any;
@@ -137,19 +137,6 @@ describe("replaceSelection - 替换选中内容工具", () => {
       });
 
       expect(mockContext.selection.insertInlinePictureFromBase64).toHaveBeenCalled();
-    });
-
-    it("应该在 replaceSelection=false 时插入而不替换 | Should insert without replacing when replaceSelection=false", async () => {
-      const mockContext = createMockContextForInsert(false);
-
-      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
-
-      await replaceSelection({
-        text: "插入的文本",
-        replaceSelection: false,
-      });
-
-      expect(mockContext.selection.getRange).toHaveBeenCalledWith("End");
     });
 
     it("应该在没有文本和图片时抛出错误 | Should throw error when no text or images provided", async () => {
@@ -486,7 +473,7 @@ function createMockContextForInsertWithSpy(hasSelection: boolean, insertPictureS
     load: vi.fn().mockReturnThis(),
   };
 
-  const mockContext = {
+  return {
     document: {
       getSelection: vi.fn().mockReturnValue(mockSelection),
     },
@@ -495,8 +482,6 @@ function createMockContextForInsertWithSpy(hasSelection: boolean, insertPictureS
     insertedRange: mockInsertedRange,
     inlinePicture: mockInlinePicture,
   };
-
-  return mockContext;
 }
 
 /**
@@ -576,7 +561,7 @@ function createMockContextForInsert(hasSelection: boolean) {
     load: vi.fn().mockReturnThis(),
   };
 
-  const mockContext = {
+  return {
     document: {
       getSelection: vi.fn().mockReturnValue(mockSelection),
     },
@@ -585,6 +570,4 @@ function createMockContextForInsert(hasSelection: boolean) {
     insertedRange: mockInsertedRange,
     inlinePicture: mockInlinePicture,
   };
-
-  return mockContext;
 }

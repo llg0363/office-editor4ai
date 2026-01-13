@@ -231,7 +231,7 @@ describe("Word Socket.IO Integration Tests", () => {
         text: request.content.text,
         format: undefined,
         images: undefined,
-        replaceSelection: true,
+        styleName: undefined,
       });
 
       // Verify response

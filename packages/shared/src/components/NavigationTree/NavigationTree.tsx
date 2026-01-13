@@ -5,7 +5,7 @@
  */
 
 import * as React from 'react';
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, forwardRef } from 'react';
 import {
   makeStyles,
   tokens,
@@ -25,7 +25,6 @@ import type {
 
 const useStyles = makeStyles({
   root: {
-    width: '180px',
     height: '100vh',
     backgroundColor: tokens.colorNeutralBackground2,
     borderRight: `1px solid ${tokens.colorNeutralStroke1}`,
@@ -159,14 +158,29 @@ const useStyles = makeStyles({
  * - 键盘导航
  * - 无障碍支持
  */
-export const NavigationTree: React.FC<NavigationTreeProps> = ({
+export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
   config,
   selectedId,
   isCollapsed,
   onSelectionChange,
   onCollapsedChange,
-}) => {
+  width = '180px',
+  isResizing = false,
+}, ref) => {
   const styles = useStyles();
+
+  // 计算实际宽度值（辅助函数）
+  // Calculate actual width value (helper function)
+  const getWidthValue = (w: string | number): string => {
+    return typeof w === 'number' ? `${w}px` : w;
+  };
+
+  // 计算实际宽度样式
+  // 拖拽时禁用 transition 以避免动画延迟 / Disable transition during resize to avoid animation lag
+  const rootStyle: React.CSSProperties = {
+    width: isCollapsed ? '56px' : getWidthValue(width),
+    transition: isResizing ? 'none' : 'width 0.3s ease',
+  };
 
   // 初始化展开状态
   const initialExpandedState = useMemo(() => {
@@ -359,7 +373,11 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
 
 
   return (
-    <div className={`${styles.root} ${isCollapsed ? styles.rootCollapsed : ''}`}>
+    <div
+      ref={ref}
+      className={`${styles.root} ${isCollapsed ? styles.rootCollapsed : ''}`}
+      style={rootStyle}
+    >
       {/* 折叠/展开按钮 */}
       <div
         className={`${styles.toggleButtonWrapper} ${
@@ -407,6 +425,8 @@ export const NavigationTree: React.FC<NavigationTreeProps> = ({
       </div>
     </div>
   );
-};
+});
+
+NavigationTree.displayName = 'NavigationTree';
 
 export default NavigationTree;

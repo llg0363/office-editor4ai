@@ -7,13 +7,29 @@ import { socketLogger, setSocketClient, getSocketClient } from "./socket-instanc
 import { SocketProvider } from "./SocketContext";
 import { getStableDocumentUri } from "@/socketio/utils";
 
+// DOM type definitions for event handlers
+type DOMEvent = {
+  stopImmediatePropagation(): void;
+  stopPropagation(): void;
+  preventDefault(): void;
+};
+
+type DOMErrorEvent = DOMEvent & {
+  message?: string;
+};
+
+type DOMPromiseRejectionEvent = DOMEvent & {
+  reason?: { message?: string };
+};
+
 // 抑制 ResizeObserver 循环错误（FluentUI Dropdown 已知问题 - GitHub Issue #33220）
 // Suppress ResizeObserver loop errors (known FluentUI Dropdown issue - GitHub Issue #33220)
 // 这个错误不影响功能，只是浏览器的性能保护机制
 // This error doesn't affect functionality, it's just a browser performance protection mechanism
 const suppressResizeObserverError = () => {
-  const resizeObserverErr = (e: ErrorEvent) => {
-    if (e.message?.includes("ResizeObserver loop")) {
+  const resizeObserverErr = (e: DOMEvent) => {
+    const errorEvent = e as DOMErrorEvent;
+    if (errorEvent.message?.includes("ResizeObserver loop")) {
       e.stopImmediatePropagation();
       e.stopPropagation();
       e.preventDefault();
@@ -23,8 +39,9 @@ const suppressResizeObserverError = () => {
 
   // 同时处理 unhandledrejection 事件（某些情况下错误可能以 Promise rejection 形式出现）
   // Also handle unhandledrejection event (in some cases the error may appear as Promise rejection)
-  const resizeObserverRejection = (e: PromiseRejectionEvent) => {
-    if (e.reason?.message?.includes("ResizeObserver loop")) {
+  const resizeObserverRejection = (e: DOMEvent) => {
+    const rejectionEvent = e as DOMPromiseRejectionEvent;
+    if (rejectionEvent.reason?.message?.includes("ResizeObserver loop")) {
       e.preventDefault();
     }
   };

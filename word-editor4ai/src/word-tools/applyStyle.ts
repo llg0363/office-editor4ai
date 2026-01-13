@@ -6,7 +6,14 @@
  * @module word-tools/applyStyle
  */
 
-import type { RangeLocator } from "./types";
+import type {
+  BookmarkLocator,
+  ContentControlLocator,
+  HeadingLocator,
+  ParagraphLocator,
+  RangeLocator,
+  SectionLocator,
+} from "./types";
 
 /**
  * Options for applying a style
@@ -98,7 +105,7 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
           paragraphs.load("items");
           await context.sync();
 
-          const { startIndex, endIndex = startIndex } = locator as any;
+          const { startIndex, endIndex = startIndex } = locator as ParagraphLocator;
           const targetParagraphs = paragraphs.items.slice(startIndex, endIndex + 1);
 
           for (const paragraph of targetParagraphs) {
@@ -152,7 +159,7 @@ async function getRangeByLocator(
         bookmarks.load("items");
         await context.sync();
 
-        const bookmarkName = (locator as any).name;
+        const bookmarkName = (locator as BookmarkLocator).name;
         let foundBookmark: Word.Bookmark | undefined;
 
         for (const bookmark of bookmarks.items) {
@@ -174,8 +181,8 @@ async function getRangeByLocator(
         foundBookmark.load("range");
         await context.sync();
         return foundBookmark.range;
-      } catch (error) {
-        throw new Error(`Bookmark '${(locator as any).name}' not found`);
+      } catch {
+        throw new Error(`Bookmark '${(locator as BookmarkLocator).name}' not found`);
       }
     }
 
@@ -185,8 +192,8 @@ async function getRangeByLocator(
       await context.sync();
 
       // Find heading by level and/or text
-      const level = (locator as any).level;
-      const index = (locator as any).index || 0;
+      const level = (locator as HeadingLocator).level;
+      const index = (locator as HeadingLocator).index || 0;
 
       let matchCount = 0;
       for (const paragraph of paragraphs.items) {
@@ -211,7 +218,7 @@ async function getRangeByLocator(
       paragraphs.load("items");
       await context.sync();
 
-      const { startIndex, endIndex = startIndex } = locator as any;
+      const { startIndex, endIndex = startIndex } = locator as ParagraphLocator;
       const firstParagraph = paragraphs.items[startIndex];
       const lastParagraph = paragraphs.items[endIndex];
 
@@ -228,7 +235,7 @@ async function getRangeByLocator(
       sections.load("items");
       await context.sync();
 
-      const { index } = locator as any;
+      const { index } = locator as SectionLocator;
       const section = sections.items[index];
 
       if (!section) {
@@ -243,9 +250,9 @@ async function getRangeByLocator(
       contentControls.load("items");
       await context.sync();
 
-      const { title, tag, index = 0 } = locator as any;
+      const { title, tag, index = 0 } = locator as ContentControlLocator;
 
-      let matchedControls: Word.ContentControl[] = [];
+      const matchedControls: Word.ContentControl[] = [];
 
       // load() only accepts one parameter (property names as string or object)
       for (const control of contentControls.items) {
@@ -267,7 +274,9 @@ async function getRangeByLocator(
       return targetControl.getRange();
     }
 
-    default:
-      throw new Error(`Unsupported locator type: ${(locator as any).type}`);
+    default: {
+      // Type assertion for exhaustive check (TypeScript narrows to 'never' after all cases)
+      throw new Error(`Unsupported locator type: ${(locator as RangeLocator).type}`);
+    }
   }
 }

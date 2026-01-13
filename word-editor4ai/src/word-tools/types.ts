@@ -532,6 +532,8 @@ export interface TextFormatExtended {
   color?: string;
   /** 下划线类型 / Underline type */
   underline?: string;
+  /** Word 样式名称（如 "Heading 1", "Normal", "Caption"）/ Word style name (e.g., "Heading 1", "Normal", "Caption") */
+  styleName?: string;
 
   // Office 特定扩展属性 / Office-specific extension properties
   /** 高亮颜色 / Highlight color */
@@ -576,8 +578,6 @@ export interface ReplaceSelectionOptions {
   styleName?: string;
   /** 图片列表（可选，按顺序插入）/ Image list (optional, insert in order) */
   images?: ProtocolImageData[];
-  /** 是否替换选中内容（默认为 true）/ Replace selection (default true) */
-  replaceSelection?: boolean;
 }
 
 /**

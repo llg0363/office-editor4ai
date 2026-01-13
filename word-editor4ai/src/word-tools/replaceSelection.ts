@@ -111,12 +111,10 @@ async function getOriginalFormat(range: Word.Range): Promise<TextFormatExtended>
  *
  * @remarks
  * 此函数替换当前选中的内容为新的文本和图片。
- * 如果指定了 replaceSelection 为 true（默认），则会替换选中的内容（包括文本和图片）。
  * 如果未指定格式，则使用原选中范围的格式。
  * 图片会按顺序插入到文本之后。
  *
  * This function replaces the currently selected content with new text and images.
- * If replaceSelection is true (default), it will replace the selected content (including text and images).
  * If format is not specified, it will use the original selection format.
  * Images will be inserted in order after the text.
  *
@@ -170,16 +168,10 @@ async function getOriginalFormat(range: Word.Range): Promise<TextFormatExtended>
  *     }
  *   ]
  * });
- *
- * // 在选中位置后插入内容，不替换
- * await replaceSelection({
- *   text: "插入的文本",
- *   replaceSelection: false
- * });
  * ```
  */
 export async function replaceSelection(options: ReplaceSelectionOptions): Promise<void> {
-  const { text, format, styleName, images, replaceSelection = true } = options;
+  const { text, format, styleName, images } = options;
 
   // 验证参数 / Validate parameters
   if (!text && (!images || images.length === 0)) {
@@ -218,20 +210,13 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
         formatToApply = originalFormat;
       }
 
-      // 处理替换或插入 / Handle replace or insert
-      let targetRange: Word.Range;
-
-      if (replaceSelection) {
-        // 替换模式：清空选中内容 / Replace mode: clear selection
-        if (!selection.isEmpty) {
-          selection.clear();
-          await context.sync();
-        }
-        targetRange = selection;
-      } else {
-        // 插入模式：在选中位置后插入 / Insert mode: insert after selection
-        targetRange = selection.getRange("End");
+      // 替换选中内容 / Replace selected content
+      if (!selection.isEmpty) {
+        selection.clear();
+        await context.sync();
       }
+
+      const targetRange = selection;
 
       // 插入文本 / Insert text
       let insertedRange: Word.Range | undefined;
@@ -298,15 +283,10 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
         }
       }
 
-      console.log(
-        `成功${replaceSelection ? "替换" : "插入"}内容 / Successfully ${replaceSelection ? "replaced" : "inserted"} content`
-      );
+      console.log("成功替换内容 / Successfully replaced content");
     });
   } catch (error) {
-    console.error(
-      `${replaceSelection ? "替换" : "插入"}内容失败 / Failed to ${replaceSelection ? "replace" : "insert"} content:`,
-      error
-    );
+    console.error("替换内容失败 / Failed to replace content:", error);
     throw error;
   }
 }
@@ -366,7 +346,10 @@ export async function replaceTextAtSelection(
 
   if (!formatOrOptions) {
     options = {};
-  } else if (typeof formatOrOptions === "object" && ("format" in formatOrOptions || "styleName" in formatOrOptions)) {
+  } else if (
+    typeof formatOrOptions === "object" &&
+    ("format" in formatOrOptions || "styleName" in formatOrOptions)
+  ) {
     // 新方式：选项对象 / New way: options object
     options = formatOrOptions as { format?: TextFormatExtended; styleName?: string };
   } else {
@@ -377,6 +360,5 @@ export async function replaceTextAtSelection(
   return replaceSelection({
     text,
     ...options,
-    replaceSelection: true,
   });
 }

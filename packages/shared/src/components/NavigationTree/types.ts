@@ -45,6 +45,10 @@ export interface NavigationTreeProps {
   onSelectionChange: (itemId: string, parentId?: string) => void;
   /** 折叠状态变化回调 */
   onCollapsedChange: () => void;
+  /** 自定义宽度（可选，默认 180px） */
+  width?: string | number;
+  /** 是否正在拖拽调整大小（可选，用于禁用 transition 动画） / Whether resizing is in progress (optional, used to disable transition animation) */
+  isResizing?: boolean;
 }
 
 /** 展开状态映射（记录哪些分组被展开） */

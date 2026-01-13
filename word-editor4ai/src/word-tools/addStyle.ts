@@ -182,7 +182,9 @@ export async function addStyle(options: AddStyleOptions): Promise<AddStyleResult
             // Try to set baseStyle property (may or may not work depending on Word version)
             try {
               newStyle.set({ baseStyle: basedOn });
-              console.log(`baseStyle property set to '${basedOn}' (may not result in actual inheritance)`);
+              console.log(
+                `baseStyle property set to '${basedOn}' (may not result in actual inheritance)`
+              );
             } catch (error) {
               console.warn(`Could not set baseStyle property:`, error);
             }

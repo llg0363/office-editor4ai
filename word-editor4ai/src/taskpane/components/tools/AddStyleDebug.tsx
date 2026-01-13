@@ -24,8 +24,8 @@ import {
   Dropdown,
   Option,
 } from "@fluentui/react-components";
-import { Info24Regular, Warning24Regular } from "@fluentui/react-icons";
-import { addStyle, type AddStyleOptions, getDocumentStyles, type StyleInfo } from "../../../word-tools";
+import { Warning24Regular } from "@fluentui/react-icons";
+import { addStyle, type AddStyleOptions, getDocumentStyles, type StyleInfo } from "@/word-tools";
 import { ApiVersionInfo } from "./ApiVersionInfo";
 
 const useStyles = makeStyles({
@@ -85,7 +85,9 @@ const useStyles = makeStyles({
 export const AddStyleDebug: React.FC = () => {
   const styles = useStyles();
   const [styleName, setStyleName] = useState("MyCustomStyle");
-  const [styleType, setStyleType] = useState<"Paragraph" | "Character" | "Table" | "List">("Paragraph");
+  const [styleType, setStyleType] = useState<"Paragraph" | "Character" | "Table" | "List">(
+    "Paragraph"
+  );
   const [basedOn, setBasedOn] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{ success: boolean; message: string } | null>(null);
@@ -194,11 +196,6 @@ export const AddStyleDebug: React.FC = () => {
     setBasedOnWarning(null);
   };
 
-  const handleClear = () => {
-    setResult(null);
-    setBasedOnWarning(null);
-  };
-
   return (
     <div className={styles.container}>
       {/* API 版本信息 */}
@@ -284,15 +281,9 @@ export const AddStyleDebug: React.FC = () => {
           <Text size={200}>
             <strong>提示 / Tips:</strong>
           </Text>
-          <Text size={200}>
-            • 样式名称在文档中必须唯一
-          </Text>
-          <Text size={200}>
-            • 常见的内置样式：Normal, Heading 1-3, Caption, Quote
-          </Text>
-          <Text size={200}>
-            • 基于"Normal"创建段落样式是最常见的方式
-          </Text>
+          <Text size={200}>• 样式名称在文档中必须唯一</Text>
+          <Text size={200}>• 常见的内置样式：Normal, Heading 1-3, Caption, Quote</Text>
+          <Text size={200}>• 基于&quot;Normal&quot;创建段落样式是最常见的方式</Text>
         </div>
 
         <div className={styles.buttonGroup}>
@@ -328,17 +319,11 @@ export const AddStyleDebug: React.FC = () => {
               下一步 / Next Steps
             </Text>
           </CardHeader>
+          <Text size={200}>样式已成功添加！您现在可以：</Text>
+          <Text size={200}>1. 在&quot;获取样式&quot;工具中验证新样式</Text>
+          <Text size={200}>2. 使用&quot;应用样式&quot;工具将此样式应用到文档内容</Text>
           <Text size={200}>
-            样式已成功添加！您现在可以：
-          </Text>
-          <Text size={200}>
-            1. 在"获取样式"工具中验证新样式
-          </Text>
-          <Text size={200}>
-            2. 使用"应用样式"工具将此样式应用到文档内容
-          </Text>
-          <Text size={200}>
-            3. 在"追加文本"或"插入文本"工具的格式选项中使用此样式
+            3. 在&quot;追加文本&quot;或&quot;插入文本&quot;工具的格式选项中使用此样式
           </Text>
         </Card>
       )}

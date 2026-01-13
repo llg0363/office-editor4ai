@@ -2,13 +2,14 @@
  * 文件名: Sidebar.tsx
  * 作者: JQQ
  * 创建日期: 2025/11/28
- * 最后修改日期: 2025/1/9
+ * 最后修改日期: 2025/1/13
  * 版权: 2023 JQQ. All rights reserved.
  * 依赖: @fluentui/react-components
  * 描述: Word 侧边栏导航组件，使用共享的 NavigationTree
  */
 
 import * as React from "react";
+import { forwardRef } from "react";
 import { NavigationTree } from "@office4ai/shared";
 import { wordNavigationConfig } from "../config/navigation";
 
@@ -16,6 +17,8 @@ interface SidebarProps {
   currentPage: string;
   currentTool: string;
   isCollapsed: boolean;
+  width?: number;
+  isResizing?: boolean;
   onNavigate: (page: string, tool?: string) => void;
   onToggleCollapse: () => void;
 }
@@ -24,14 +27,17 @@ interface SidebarProps {
  * Sidebar 组件
  *
  * 使用共享的 NavigationTree 组件渲染导航菜单
+ * 使用 forwardRef 支持 ref 转发，用于直接操作 DOM
  */
-const Sidebar: React.FC<SidebarProps> = ({
+const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({
   currentPage,
   currentTool,
   isCollapsed,
+  width,
+  isResizing,
   onNavigate,
   onToggleCollapse,
-}) => {
+}, ref) => {
   // 计算当前选中的项 ID
   const selectedId = React.useMemo(() => {
     if (currentPage === "home") {
@@ -82,13 +88,18 @@ const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <NavigationTree
+      ref={ref}
       config={wordNavigationConfig}
       selectedId={selectedId}
       isCollapsed={isCollapsed}
+      width={width}
+      isResizing={isResizing}
       onSelectionChange={handleSelectionChange}
       onCollapsedChange={onToggleCollapse}
     />
   );
-};
+});
+
+Sidebar.displayName = 'Sidebar';
 
 export default Sidebar;

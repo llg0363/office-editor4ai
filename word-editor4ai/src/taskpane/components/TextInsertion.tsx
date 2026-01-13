@@ -12,7 +12,6 @@ import * as React from "react";
 import { useState } from "react";
 import {
   Button,
-  Field,
   Textarea,
   tokens,
   makeStyles,
@@ -23,7 +22,7 @@ import {
   Dropdown,
   Option,
 } from "@fluentui/react-components";
-import { type InsertTextOptions, getDocumentStyles, type StyleInfo } from "../../word-tools";
+import { type InsertTextOptions, getDocumentStyles, type StyleInfo } from "@/word-tools";
 
 interface TextInsertionProps {
   // 插入文本的回调函数 / Callback function to insert text

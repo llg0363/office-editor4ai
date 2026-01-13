@@ -280,7 +280,7 @@ describe('ReplaceSelectionHandler', () => {
       text: 'New content',
       format: undefined,
       images: undefined,
-      replaceSelection: true,
+      styleName: undefined,
     });
     expect(response.success).toBe(true);
   });
