@@ -20,6 +20,11 @@ import { mergeConfig } from "./config";
 import { HandlerRegistry } from "./handlers";
 import { WordHandlers } from "./handlers";
 import { generateClientId } from "./utils";
+import { RequestQueue, RequestPriority } from "./queue";
+import { TimeoutManager } from "./timeout";
+import { DiagnosticLogger } from "./diagnostic";
+import { EnhancedErrorHandler } from "./error";
+import type { BaseRequest, BaseResponse } from "@office4ai/shared";
 
 /**
  * Word Socket.IO Client
@@ -35,6 +40,12 @@ export class WordSocketClient {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private statusListeners: Set<StatusChangeListener> = new Set();
 
+  // New components for request queue, timeout, diagnostic logging, and error handling
+  private requestQueue: RequestQueue;
+  private timeoutManager: TimeoutManager;
+  private diagnosticLogger: DiagnosticLogger;
+  private errorHandler: EnhancedErrorHandler;
+
   constructor(config?: Partial<SocketIOConfig>, logger?: Logger) {
     this.config = mergeConfig(config);
     this.logger = logger;
@@ -47,6 +58,28 @@ export class WordSocketClient {
 
     // Initialize handler registry
     this.registry = new HandlerRegistry(logger);
+
+    // 🔴 Initialize new components
+    this.diagnosticLogger = new DiagnosticLogger(this.config.diagnosticConfig, logger);
+    this.timeoutManager = new TimeoutManager(logger);
+    this.errorHandler = new EnhancedErrorHandler(logger, this.diagnosticLogger);
+    this.requestQueue = new RequestQueue(
+      {
+        maxSize: this.config.queueConfig?.maxSize ?? 50,
+        concurrency: this.config.queueConfig?.concurrency ?? 1,
+        defaultTimeout: this.config.queueConfig?.defaultTimeout ?? 30000,
+        queueFullStrategy: this.config.queueConfig?.queueFullStrategy ?? "reject",
+      },
+      logger,
+      {
+        onProcessingStarted: (request) => {
+          this.diagnosticLogger.logProcessingStarted(request.id);
+        },
+        onProcessingCompleted: (requestId, success, error) => {
+          this.diagnosticLogger.logCompleted(requestId, success, error);
+        },
+      }
+    );
 
     // Register Word handlers
     this.registerWordHandlers();
@@ -241,6 +274,20 @@ export class WordSocketClient {
     this.statusListeners.delete(callback);
   }
 
+  /**
+   * Get diagnostic information (for debugging)
+   *
+   * @returns Diagnostic information including queue status, metrics, and recent lifecycles
+   */
+  getDiagnostics() {
+    return {
+      queueStatus: this.requestQueue.getStatus(),
+      performanceMetrics: this.diagnosticLogger.getMetrics(),
+      recentLifecycles: this.diagnosticLogger.getRecentLifecycles(10),
+      report: this.diagnosticLogger.generateReport(),
+    };
+  }
+
   // ==========================================================================
   // Private Methods
   // ==========================================================================
@@ -257,6 +304,31 @@ export class WordSocketClient {
     });
 
     this.log("debug", `Registered ${handlers.size} Word handlers`);
+  }
+
+  /**
+   * Get priority for an event
+   *
+   * @param event - Event name
+   * @returns Request priority
+   */
+  private getEventPriority(event: string): RequestPriority {
+    // User interaction operations (high priority)
+    if (
+      event.startsWith("word:insert") ||
+      event.startsWith("word:replace") ||
+      event.startsWith("word:delete")
+    ) {
+      return RequestPriority.HIGH;
+    }
+
+    // Content retrieval operations (medium priority)
+    if (event.startsWith("word:get")) {
+      return RequestPriority.MEDIUM;
+    }
+
+    // Background tasks (low priority)
+    return RequestPriority.LOW;
   }
 
   /**
@@ -348,13 +420,77 @@ export class WordSocketClient {
     this.log("debug", `Registering ${events.length} event handlers...`);
 
     events.forEach((event) => {
-      this.socket!.on(event, async (data, callback) => {
-        try {
-          await this.registry.handle(event, data, callback);
-        } catch (error) {
-          this.log("error", `Handler failed for event: ${event}`, error);
+      // 🔴 Critical: Remove old listeners before registering new ones to prevent accumulation
+      // This prevents duplicate handlers from being registered on reconnect
+      this.socket!.off(event);
+
+      this.socket!.on(
+        event,
+        async (data: BaseRequest, callback: (response: BaseResponse) => void) => {
+          const requestId = data.requestId;
+
+          try {
+            // 1. Log event received
+            this.diagnosticLogger.logEventReceived(requestId, event, data);
+
+            // 2. Set timeout
+            const timeout = this.config.requestTimeout;
+            this.timeoutManager.setTimeout(requestId, event, timeout, callback);
+
+            // 3. Execute handler (with try-catch to ensure callback is always called)
+            try {
+              await this.registry.handle(event, data, (response: BaseResponse) => {
+                // Clear timeout
+                this.timeoutManager.clearTimeout(requestId);
+
+                // Log completion
+                const success = response.success;
+                this.diagnosticLogger.logCompleted(
+                  requestId,
+                  success,
+                  success ? undefined : new Error(response.error?.message ?? "Unknown error")
+                );
+
+                // Call original callback
+                callback(response);
+              });
+            } catch (handlerError) {
+              // Handler threw an error
+              this.timeoutManager.clearTimeout(requestId);
+
+              this.log("error", `Handler execution failed for ${requestId}:`, handlerError);
+
+              // Handle error with enhanced error handler
+              this.errorHandler.handleError(
+                {
+                  requestId,
+                  event,
+                  error: handlerError,
+                  stack: handlerError instanceof Error ? handlerError.stack : undefined,
+                },
+                callback
+              );
+            }
+          } catch (error) {
+            // 🔴 Outer error (e.g., logging failed)
+            this.log("error", `Unexpected error handling ${requestId}:`, error);
+
+            // Clear timeout if set
+            this.timeoutManager.clearTimeout(requestId);
+
+            // Handle error with enhanced error handler
+            this.errorHandler.handleError(
+              {
+                requestId,
+                event,
+                error,
+                stack: error instanceof Error ? error.stack : undefined,
+              },
+              callback
+            );
+          }
         }
-      });
+      );
     });
 
     this.log("debug", "Event handlers registered");

@@ -7,6 +7,37 @@
  */
 
 /**
+ * Request queue configuration
+ */
+export interface QueueConfig {
+  /** Maximum number of requests in queue (default: 50) */
+  maxSize: number;
+
+  /** Number of concurrent requests (default: 1 = serial execution) */
+  concurrency: number;
+
+  /** Default timeout for requests in milliseconds (default: 30000) */
+  defaultTimeout: number;
+
+  /** Strategy when queue is full (default: 'reject') */
+  queueFullStrategy: "reject" | "drop_oldest" | "wait";
+}
+
+/**
+ * Diagnostic logging configuration
+ */
+export interface DiagnosticConfig {
+  /** Whether diagnostic logging is enabled (default: true) */
+  enabled: boolean;
+
+  /** Maximum number of lifecycle histories to keep (default: 100) */
+  maxLifecycleHistory: number;
+
+  /** Log level for diagnostic messages (default: 'debug') */
+  logLevel: "debug" | "info" | "warn" | "error";
+}
+
+/**
  * Socket.IO client configuration options
  */
 export interface SocketIOConfig {
@@ -39,6 +70,12 @@ export interface SocketIOConfig {
 
   /** Client ID (auto-generated if not provided) */
   clientId?: string;
+
+  /** Request queue configuration (optional) */
+  queueConfig?: QueueConfig;
+
+  /** Diagnostic logging configuration (optional) */
+  diagnosticConfig?: DiagnosticConfig;
 }
 
 /**
@@ -55,6 +92,17 @@ export const defaultConfig: SocketIOConfig = {
   reconnectionDelayMax: 5000,
   autoReconnect: true,
   requestTimeout: 30000,
+  queueConfig: {
+    maxSize: 50,
+    concurrency: 1, // Serial execution to prevent Office.js conflicts
+    defaultTimeout: 30000,
+    queueFullStrategy: "reject",
+  },
+  diagnosticConfig: {
+    enabled: true,
+    maxLifecycleHistory: 100,
+    logLevel: "debug",
+  },
 };
 
 /**
@@ -64,6 +112,17 @@ export const productionConfig: SocketIOConfig = {
   ...defaultConfig,
   enableLogging: false,
   reconnectionAttempts: 3,
+  queueConfig: {
+    maxSize: 100,
+    concurrency: 1,
+    defaultTimeout: 30000,
+    queueFullStrategy: "reject",
+  },
+  diagnosticConfig: {
+    enabled: true, // Keep diagnostic enabled in production for monitoring
+    maxLifecycleHistory: 50,
+    logLevel: "info",
+  },
 };
 
 /**

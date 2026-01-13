@@ -29,77 +29,74 @@ interface SidebarProps {
  * 使用共享的 NavigationTree 组件渲染导航菜单
  * 使用 forwardRef 支持 ref 转发，用于直接操作 DOM
  */
-const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(({
-  currentPage,
-  currentTool,
-  isCollapsed,
-  width,
-  isResizing,
-  onNavigate,
-  onToggleCollapse,
-}, ref) => {
-  // 计算当前选中的项 ID
-  const selectedId = React.useMemo(() => {
-    if (currentPage === "home") {
-      return "home";
-    }
-    if (currentTool) {
-      return currentTool;
-    }
-    return currentPage;
-  }, [currentPage, currentTool]);
-
-  // 处理选择变化
-  const handleSelectionChange = React.useCallback(
-    (itemId: string, parentId?: string) => {
-      // 判断是否是首页
-      if (itemId === "home") {
-        onNavigate("home");
-        return;
+const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
+  (
+    { currentPage, currentTool, isCollapsed, width, isResizing, onNavigate, onToggleCollapse },
+    ref
+  ) => {
+    // 计算当前选中的项 ID
+    const selectedId = React.useMemo(() => {
+      if (currentPage === "home") {
+        return "home";
       }
+      if (currentTool) {
+        return currentTool;
+      }
+      return currentPage;
+    }, [currentPage, currentTool]);
 
-      // 判断是否是分组项（父级）
-      const group = wordNavigationConfig.groups.find((g) => g.id === itemId);
-      if (group && group.type === "group") {
-        // 点击分组，导航到第一个子项
-        if (group.children && group.children.length > 0) {
-          onNavigate(itemId, group.children[0].id);
+    // 处理选择变化
+    const handleSelectionChange = React.useCallback(
+      (itemId: string, parentId?: string) => {
+        // 判断是否是首页
+        if (itemId === "home") {
+          onNavigate("home");
+          return;
         }
-        return;
-      }
 
-      // 查找所属分组
-      if (parentId) {
-        onNavigate(parentId, itemId);
-      } else {
-        // 在所有分组中查找
-        for (const group of wordNavigationConfig.groups) {
-          if (group.children?.some((child) => child.id === itemId)) {
-            onNavigate(group.id, itemId);
-            return;
+        // 判断是否是分组项（父级）
+        const group = wordNavigationConfig.groups.find((g) => g.id === itemId);
+        if (group && group.type === "group") {
+          // 点击分组，导航到第一个子项
+          if (group.children && group.children.length > 0) {
+            onNavigate(itemId, group.children[0].id);
           }
+          return;
         }
-        // 如果找不到，直接导航
-        onNavigate(itemId);
-      }
-    },
-    [onNavigate]
-  );
 
-  return (
-    <NavigationTree
-      ref={ref}
-      config={wordNavigationConfig}
-      selectedId={selectedId}
-      isCollapsed={isCollapsed}
-      width={width}
-      isResizing={isResizing}
-      onSelectionChange={handleSelectionChange}
-      onCollapsedChange={onToggleCollapse}
-    />
-  );
-});
+        // 查找所属分组
+        if (parentId) {
+          onNavigate(parentId, itemId);
+        } else {
+          // 在所有分组中查找
+          for (const group of wordNavigationConfig.groups) {
+            if (group.children?.some((child) => child.id === itemId)) {
+              onNavigate(group.id, itemId);
+              return;
+            }
+          }
+          // 如果找不到，直接导航
+          onNavigate(itemId);
+        }
+      },
+      [onNavigate]
+    );
 
-Sidebar.displayName = 'Sidebar';
+    return (
+      <NavigationTree
+        ref={ref}
+        config={wordNavigationConfig}
+        selectedId={selectedId}
+        isCollapsed={isCollapsed}
+        width={width}
+        isResizing={isResizing}
+        onSelectionChange={handleSelectionChange}
+        onCollapsedChange={onToggleCollapse}
+      />
+    );
+  }
+);
+
+Sidebar.displayName = "Sidebar";
 
 export default Sidebar;

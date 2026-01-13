@@ -117,24 +117,27 @@ const App: React.FC = () => {
   }, [isResizing]);
 
   // 开始拖拽 / Start resizing
-  const handleMouseDown = useCallback((e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    setIsResizing(true);
-    startXRef.current = e.clientX;
-    startWidthRef.current = sidebarWidth;
+      setIsResizing(true);
+      startXRef.current = e.clientX;
+      startWidthRef.current = sidebarWidth;
 
-    // 添加全局事件监听
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp, { once: true });
-  }, [sidebarWidth, handleMouseMove, handleMouseUp]);
+      // 添加全局事件监听
+      document.addEventListener("mousemove", handleMouseMove);
+      document.addEventListener("mouseup", handleMouseUp, { once: true });
+    },
+    [sidebarWidth, handleMouseMove, handleMouseUp]
+  );
 
   // 清理事件监听
   React.useEffect(() => {
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
       }
@@ -170,7 +173,7 @@ const App: React.FC = () => {
       />
       {!isSidebarCollapsed && (
         <div
-          className={`${styles.resizer} ${isResizing ? 'resizing' : ''}`}
+          className={`${styles.resizer} ${isResizing ? "resizing" : ""}`}
           onMouseDown={handleMouseDown}
         />
       )}

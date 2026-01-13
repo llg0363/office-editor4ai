@@ -25,7 +25,12 @@ import {
   Option,
 } from "@fluentui/react-components";
 import { Warning24Regular, Checkmark24Regular } from "@fluentui/react-icons";
-import { applyStyle, type ApplyStyleOptions, getDocumentStyles, type StyleInfo } from "@/word-tools";
+import {
+  applyStyle,
+  type ApplyStyleOptions,
+  getDocumentStyles,
+  type StyleInfo,
+} from "@/word-tools";
 import { ApiVersionInfo } from "./ApiVersionInfo";
 
 const useStyles = makeStyles({
@@ -83,7 +88,11 @@ export const ApplyStyleDebug: React.FC = () => {
   const [locatorType, setLocatorType] = useState<LocatorType>("none");
   const [locatorParams, setLocatorParams] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<{ success: boolean; message: string; appliedCount?: number } | null>(null);
+  const [result, setResult] = useState<{
+    success: boolean;
+    message: string;
+    appliedCount?: number;
+  } | null>(null);
 
   // Available styles
   const [availableStyles, setAvailableStyles] = useState<StyleInfo[]>([]);
@@ -279,7 +288,10 @@ export const ApplyStyleDebug: React.FC = () => {
                 placeholder="选择标题级别"
                 selectedOptions={locatorParams.headingLevel ? [locatorParams.headingLevel] : []}
                 onOptionSelect={(_, data) =>
-                  setLocatorParams({ ...locatorParams, headingLevel: data.selectedOptions[0] || "" })
+                  setLocatorParams({
+                    ...locatorParams,
+                    headingLevel: data.selectedOptions[0] || "",
+                  })
                 }
               >
                 <Option value="1">Heading 1</Option>
@@ -300,7 +312,9 @@ export const ApplyStyleDebug: React.FC = () => {
                 type="number"
                 min={0}
                 value={locatorParams.headingIndex || "0"}
-                onChange={(e) => setLocatorParams({ ...locatorParams, headingIndex: e.target.value })}
+                onChange={(e) =>
+                  setLocatorParams({ ...locatorParams, headingIndex: e.target.value })
+                }
               />
             </div>
           </>
@@ -396,7 +410,9 @@ export const ApplyStyleDebug: React.FC = () => {
                 ))}
               </Dropdown>
               <Text size={200} style={{ color: tokens.colorNeutralForeground3, marginTop: "4px" }}>
-                {loadingStyles ? "正在加载可用样式..." : `已加载 ${availableStyles.length} 个可用样式`}
+                {loadingStyles
+                  ? "正在加载可用样式..."
+                  : `已加载 ${availableStyles.length} 个可用样式`}
               </Text>
             </div>
           </div>
@@ -435,7 +451,7 @@ export const ApplyStyleDebug: React.FC = () => {
             placeholder="选择定位器类型..."
             selectedOptions={locatorType !== "none" ? [locatorType] : []}
             onOptionSelect={(_, data) => {
-              const newType = data.selectedOptions[0] as LocatorType || "none";
+              const newType = (data.selectedOptions[0] as LocatorType) || "none";
               setLocatorType(newType);
               setLocatorParams({});
             }}
@@ -494,12 +510,8 @@ export const ApplyStyleDebug: React.FC = () => {
               操作结果 / Operation Result
             </Text>
           </CardHeader>
-          <Text size={200}>
-            样式已成功应用到 {result.appliedCount} 个对象
-          </Text>
-          <Text size={200}>
-            您可以在 Word 文档中查看样式应用效果
-          </Text>
+          <Text size={200}>样式已成功应用到 {result.appliedCount} 个对象</Text>
+          <Text size={200}>您可以在 Word 文档中查看样式应用效果</Text>
         </Card>
       )}
     </div>

@@ -16,6 +16,8 @@ type BaseRequest = WordProtocol.BaseRequest;
 type BaseResponse = WordProtocol.BaseResponse;
 import type { Logger } from "../types";
 import { ValidationError } from "../utils/validators";
+import type { DiagnosticLogger } from "../diagnostic";
+import type { EnhancedErrorHandler } from "../error";
 
 /**
  * Abstract base class for event handlers
@@ -23,10 +25,19 @@ import { ValidationError } from "../utils/validators";
 export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
   protected logger?: Logger;
   protected logPrefix: string;
+  protected diagnosticLogger?: DiagnosticLogger;
+  protected errorHandler?: EnhancedErrorHandler;
 
-  constructor(logPrefix: string, logger?: Logger) {
+  constructor(
+    logPrefix: string,
+    logger?: Logger,
+    diagnosticLogger?: DiagnosticLogger,
+    errorHandler?: EnhancedErrorHandler
+  ) {
     this.logPrefix = logPrefix;
     this.logger = logger;
+    this.diagnosticLogger = diagnosticLogger;
+    this.errorHandler = errorHandler;
   }
 
   /**
@@ -52,8 +63,12 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
       response.duration = Date.now() - startTime;
 
       this.log("debug", `Request succeeded: ${request.requestId} (${response.duration}ms)`);
+
+      // 🔴 Critical: Ensure callback is always called
       callback(response);
     } catch (error) {
+      this.log("error", `Request failed: ${request.requestId}`, error);
+
       // Create error response
       const errorCode = this.getErrorCode(error);
       const response = createErrorResponse(
@@ -63,7 +78,7 @@ export abstract class BaseHandler<TRequest extends BaseRequest = BaseRequest> {
       );
       response.duration = Date.now() - startTime;
 
-      this.log("error", `Request failed: ${request.requestId}`, error);
+      // 🔴 Critical: Ensure callback is always called, even on error
       callback(response);
     }
   }

@@ -226,12 +226,9 @@ async function getRangeByLocator(
         throw new Error(`Paragraph index out of range`);
       }
 
-      // Get ranges and load them before calling expandTo
+      // Get ranges and expand
       const firstRange = firstParagraph.getRange();
       const lastRange = lastParagraph.getRange();
-      firstRange.load("isEmpty");
-      lastRange.load("isEmpty");
-      await context.sync();
 
       return firstRange.expandTo(lastRange);
     }
