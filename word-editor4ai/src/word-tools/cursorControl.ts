@@ -263,21 +263,61 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
             // Use search to position: search text before target position, then select its end
             // 注意：这是一个近似方法，因为 Word JS API 没有精确的字符偏移定位
             // Note: This is an approximate method since Word JS API lacks precise character offset positioning
-            const textBefore = bodyRange.text.substring(0, targetPos);
-            const searchResults = context.document.body.search(textBefore, { matchCase: true, matchWholeWord: false });
-            searchResults.load("items");
-            await context.sync();
 
-            if (searchResults.items.length > 0) {
-              // 选中第一个匹配结果的末尾位置
-              // Select the end position of first match result
-              const matchRange = searchResults.items[0].getRange(Word.RangeLocation.end);
-              matchRange.select();
+            // Word API 搜索字符串长度限制为 255 个字符
+            // Word API search string length limit is 255 characters
+            const MAX_SEARCH_LENGTH = 255;
+            const textBefore = bodyRange.text.substring(0, targetPos);
+
+            // 如果搜索字符串过长，直接跳转到文档末尾
+            // If search string is too long, jump to document end
+            if (textBefore.length > MAX_SEARCH_LENGTH) {
+              console.warn(
+                `搜索字符串过长 (${textBefore.length} > ${MAX_SEARCH_LENGTH})，跳转到文档末尾 / ` +
+                  `Search string too long, jumping to document end`
+              );
+              const bodyEndRange = context.document.body.getRange(Word.RangeLocation.end);
+              bodyEndRange.select();
             } else {
-              // 如果搜索失败，回退到文档起始位置
-              // If search fails, fallback to document start
-              console.warn("无法精确定位到指定位置，回退到文档起始 / Cannot precisely position, fallback to document start");
-              bodyStartRange.select();
+              try {
+                const searchResults = context.document.body.search(textBefore, {
+                  matchCase: true,
+                  matchWholeWord: false,
+                });
+                searchResults.load("items");
+                await context.sync();
+
+                if (searchResults.items.length > 0) {
+                  // 选中第一个匹配结果的末尾位置
+                  // Select the end position of first match result
+                  const matchRange = searchResults.items[0].getRange(Word.RangeLocation.end);
+                  matchRange.select();
+                } else {
+                  // 如果搜索失败，回退到文档起始位置
+                  // If search fails, fallback to document start
+                  console.warn(
+                    "无法精确定位到指定位置，回退到文档起始 / Cannot precisely position, fallback to document start"
+                  );
+                  bodyStartRange.select();
+                }
+              } catch (searchError: unknown) {
+                // 捕获搜索错误（如 SearchStringInvalidOrTooLong），跳转到文档末尾
+                // Catch search errors (like SearchStringInvalidOrTooLong), jump to document end
+                const errorMessage =
+                  searchError instanceof Error ? searchError.message : String(searchError);
+                if (
+                  errorMessage.includes("SearchStringInvalidOrTooLong") ||
+                  errorMessage.includes("TooLong")
+                ) {
+                  console.warn(
+                    `搜索字符串无效或过长，跳转到文档末尾 / Search string invalid or too long, jumping to document end`
+                  );
+                  const bodyEndRange = context.document.body.getRange(Word.RangeLocation.end);
+                  bodyEndRange.select();
+                } else {
+                  throw searchError;
+                }
+              }
             }
           }
         }
@@ -343,21 +383,61 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
           } else {
             // 使用搜索来定位：搜索目标位置前的文本，然后选中其末尾
             // Use search to position: search text before target position, then select its end
-            const textBefore = bodyRange.text.substring(0, targetPos);
-            const searchResults = context.document.body.search(textBefore, { matchCase: true, matchWholeWord: false });
-            searchResults.load("items");
-            await context.sync();
 
-            if (searchResults.items.length > 0) {
-              // 选中第一个匹配结果的末尾位置
-              // Select the end position of first match result
-              const matchRange = searchResults.items[0].getRange(Word.RangeLocation.end);
-              matchRange.select();
+            // Word API 搜索字符串长度限制为 255 个字符
+            // Word API search string length limit is 255 characters
+            const MAX_SEARCH_LENGTH = 255;
+            const textBefore = bodyRange.text.substring(0, targetPos);
+
+            // 如果搜索字符串过长，直接跳转到文档末尾
+            // If search string is too long, jump to document end
+            if (textBefore.length > MAX_SEARCH_LENGTH) {
+              console.warn(
+                `搜索字符串过长 (${textBefore.length} > ${MAX_SEARCH_LENGTH})，跳转到文档末尾 / ` +
+                  `Search string too long, jumping to document end`
+              );
+              const bodyEndRange = context.document.body.getRange(Word.RangeLocation.end);
+              bodyEndRange.select();
             } else {
-              // 如果搜索失败，回退到文档起始位置
-              // If search fails, fallback to document start
-              console.warn("无法精确定位到指定位置，回退到文档起始 / Cannot precisely position, fallback to document start");
-              bodyStartRange.select();
+              try {
+                const searchResults = context.document.body.search(textBefore, {
+                  matchCase: true,
+                  matchWholeWord: false,
+                });
+                searchResults.load("items");
+                await context.sync();
+
+                if (searchResults.items.length > 0) {
+                  // 选中第一个匹配结果的末尾位置
+                  // Select the end position of first match result
+                  const matchRange = searchResults.items[0].getRange(Word.RangeLocation.end);
+                  matchRange.select();
+                } else {
+                  // 如果搜索失败，回退到文档起始位置
+                  // If search fails, fallback to document start
+                  console.warn(
+                    "无法精确定位到指定位置，回退到文档起始 / Cannot precisely position, fallback to document start"
+                  );
+                  bodyStartRange.select();
+                }
+              } catch (searchError: unknown) {
+                // 捕获搜索错误（如 SearchStringInvalidOrTooLong），跳转到文档末尾
+                // Catch search errors (like SearchStringInvalidOrTooLong), jump to document end
+                const errorMessage =
+                  searchError instanceof Error ? searchError.message : String(searchError);
+                if (
+                  errorMessage.includes("SearchStringInvalidOrTooLong") ||
+                  errorMessage.includes("TooLong")
+                ) {
+                  console.warn(
+                    `搜索字符串无效或过长，跳转到文档末尾 / Search string invalid or too long, jumping to document end`
+                  );
+                  const bodyEndRange = context.document.body.getRange(Word.RangeLocation.end);
+                  bodyEndRange.select();
+                } else {
+                  throw searchError;
+                }
+              }
             }
           }
         }
@@ -365,26 +445,27 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
         await context.sync();
       }
       // 模式4: 语义跳转 / Mode 4: Semantic navigation (WordApiDesktop 1.4)
+      // 注意：此功能需要 WordApiDesktop 1.4，仅在 Windows 桌面版 Word 上可用
+      // Note: This feature requires WordApiDesktop 1.4, only available on Windows Desktop Word
+      // 参考 / Reference:
+      // - https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview#methods
       else if ("goTo" in options) {
-        // 平台检测 / Platform detection
-        if (!isSelectionApiAvailable()) {
+        const { what, which = "next" } = options.goTo;
+
+        // 运行时检测方法是否存在 / Runtime check if method exists
+        const goToMethod = which === "next" ? selection.goToNext : selection.goToPrevious;
+        if (typeof goToMethod !== "function") {
           throw new Error(
-            "PLATFORM_NOT_SUPPORTED: goTo mode requires WordApiDesktop 1.4 (Windows Desktop only). " +
-              "Current platform: " +
-              Office.context.platform +
-              ". " +
-              "Please use absolutePosition or relativeOffset modes instead, or run on Windows Desktop."
+            `API_NOT_AVAILABLE: goTo mode (goTo${which === "next" ? "Next" : "Previous"}) requires WordApiDesktop 1.4. ` +
+              `This API is only available on Windows Desktop Word. ` +
+              `Current platform: ${Office.context.platform}. ` +
+              `Please use absolutePosition or relativeOffset modes instead.`
           );
         }
 
-        const { what, which = "next", count: _count = 1 } = options.goTo;
-
         // 使用 goToNext 或 goToPrevious / Use goToNext or goToPrevious
-        // 参考 / Reference:
-        // - https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview#methods
-        const range =
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Word API enum type compatibility
-          which === "next" ? selection.goToNext(what as any) : selection.goToPrevious(what as any);
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Word API enum type compatibility
+        const range = goToMethod.call(selection, what as any);
 
         // 选中返回的 Range / Select the returned Range
         range.select();
@@ -443,21 +524,23 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
  * @see {@link https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview | Word.Selection.expand()}
  */
 export async function expandSelection(options: ExpandSelectionOptions): Promise<SelectionInfo> {
-  // 平台检测 / Platform detection
-  if (!isSelectionApiAvailable()) {
-    throw new Error(
-      "PLATFORM_NOT_SUPPORTED: Selection control API is only available on Word Desktop (Windows). " +
-        "Current platform: " +
-        Office.context.platform
-    );
-  }
-
+  // 注意：此功能需要 WordApiDesktop 1.4，仅在 Windows 桌面版 Word 上可用
+  // Note: This feature requires WordApiDesktop 1.4, only available on Windows Desktop Word
   const { unit, direction = "forward" } = options;
 
   try {
     return await Word.run(async (context) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
       const selection = context.document.getSelection() as any;
+
+      // 运行时检测 expand 方法是否存在 / Runtime check if expand method exists
+      if (typeof selection.expand !== "function") {
+        throw new Error(
+          `API_NOT_AVAILABLE: Selection.expand() requires WordApiDesktop 1.4. ` +
+            `This API is only available on Windows Desktop Word. ` +
+            `Current platform: ${Office.context.platform}.`
+        );
+      }
 
       // 检查当前选区状态 / Check current selection state
       selection.load("isEmpty");
@@ -529,19 +612,21 @@ export async function expandSelection(options: ExpandSelectionOptions): Promise<
  * @see {@link https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview | Word.Selection.collapse()}
  */
 export async function collapseSelection(): Promise<SelectionInfo> {
-  // 平台检测 / Platform detection
-  if (!isSelectionApiAvailable()) {
-    throw new Error(
-      "PLATFORM_NOT_SUPPORTED: Selection control API is only available on Word Desktop (Windows). " +
-        "Current platform: " +
-        Office.context.platform
-    );
-  }
-
+  // 注意：此功能需要 WordApiDesktop 1.4，仅在 Windows 桌面版 Word 上可用
+  // Note: This feature requires WordApiDesktop 1.4, only available on Windows Desktop Word
   try {
     return await Word.run(async (context) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
       const selection = context.document.getSelection() as any;
+
+      // 运行时检测 collapse 方法是否存在 / Runtime check if collapse method exists
+      if (typeof selection.collapse !== "function") {
+        throw new Error(
+          `API_NOT_AVAILABLE: Selection.collapse() requires WordApiDesktop 1.4. ` +
+            `This API is only available on Windows Desktop Word. ` +
+            `Current platform: ${Office.context.platform}.`
+        );
+      }
 
       // 折叠到结束位置（最常用）/ Collapse to end position (most common)
       selection.collapse("End");
@@ -561,27 +646,4 @@ export async function collapseSelection(): Promise<SelectionInfo> {
     console.error("折叠选区失败 / Failed to collapse selection:", error);
     throw error;
   }
-}
-
-// ============================================================================
-// 辅助函数 / Helper Functions
-// ============================================================================
-
-/**
- * 检测 Selection API 是否可用
- * Check if Selection API is available
- *
- * @returns boolean API 是否可用 / Whether API is available
- *
- * @remarks
- * Word.Selection API 需要 WordApiDesktop 1.4 且仅在桌面版 Windows 可用
- * Word.Selection API requires WordApiDesktop 1.4 and is only available on Windows Desktop
- *
- * @see {@link https://learn.microsoft.com/en-us/javascript/api/requirement-sets/word/word-api-desktop-1.4-requirement-set?view=word-js-preview | WordApiDesktop 1.4 Requirement Set}
- */
-function isSelectionApiAvailable(): boolean {
-  return (
-    Office.context.requirements.isSetSupported("WordApi", "1.4") &&
-    Office.context.platform === Office.PlatformType.PC
-  );
 }
