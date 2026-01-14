@@ -49,11 +49,13 @@ export class RequestQueue {
    */
   async enqueue(request: QueuedRequest): Promise<void> {
     // Handle queue full scenario
-    if (this.queue.length >= this.config.maxSize) {
+    // maxSize includes both queued and processing items
+    const totalPending = this.queue.length + this.processing.size;
+    if (totalPending >= this.config.maxSize) {
       switch (this.config.queueFullStrategy) {
         case "reject": {
           const error = new QueueFullError(
-            `Queue is full (${this.queue.length}/${this.config.maxSize})`
+            `Queue is full (${totalPending}/${this.config.maxSize})`
           );
           this.log("warn", `Rejecting request ${request.id}:`, error.message);
           throw error;
@@ -68,7 +70,7 @@ export class RequestQueue {
         case "wait":
           // Wait until there's space (poll every 100ms)
           this.log("debug", `Queue full, waiting for space for request ${request.id}...`);
-          while (this.queue.length >= this.config.maxSize) {
+          while (this.queue.length + this.processing.size >= this.config.maxSize) {
             await new Promise((resolve) => setTimeout(resolve, 100));
           }
           break;

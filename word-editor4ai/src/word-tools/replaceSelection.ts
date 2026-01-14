@@ -188,9 +188,18 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
       selection.load(["text", "isEmpty", "font"]);
       await context.sync();
 
+      // ⚠️ 协议合规性检查 / Protocol compliance check
+      // word:replace:selection 必须有非空选择（高亮文本）
+      // word:replace:selection requires a non-empty selection (highlighted text)
+      if (selection.isEmpty) {
+        throw new Error(
+          "SELECTION_EMPTY: Current selection is empty (cursor position, no highlighted text). Use word:insert:text instead."
+        );
+      }
+
       // 保存原始格式（如果需要）/ Save original format (if needed)
       let originalFormat: TextFormatExtended | undefined;
-      if (!format && !styleName && !selection.isEmpty) {
+      if (!format && !styleName) {
         originalFormat = await getOriginalFormat(selection);
         await context.sync();
       }
@@ -211,10 +220,10 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
       }
 
       // 替换选中内容 / Replace selected content
-      if (!selection.isEmpty) {
-        selection.clear();
-        await context.sync();
-      }
+      // 注意：由于前面已经检查了 selection.isEmpty，这里 selection 一定是非空的
+      // Note: Since we checked selection.isEmpty above, selection is guaranteed to be non-empty here
+      selection.clear();
+      await context.sync();
 
       const targetRange = selection;
 

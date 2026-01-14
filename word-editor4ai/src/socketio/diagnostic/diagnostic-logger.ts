@@ -261,6 +261,7 @@ export class DiagnosticLogger {
     ...args: unknown[]
   ): void {
     if (!this.logger) return;
+    if (!this.config.enabled) return;
 
     // Check log level
     const levels = ["debug", "info", "warn", "error"];
