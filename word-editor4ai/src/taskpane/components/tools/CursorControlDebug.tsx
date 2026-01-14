@@ -120,12 +120,6 @@ export const CursorControlDebug: React.FC = () => {
     data?: SelectionInfo;
   } | null>(null);
 
-  const [moveDirectionResult, setMoveDirectionResult] = useState<{
-    error?: string;
-    success?: string;
-    data?: SelectionInfo;
-  } | null>(null);
-
   const [moveAbsoluteResult, setMoveAbsoluteResult] = useState<{
     error?: string;
     success?: string;
@@ -172,33 +166,7 @@ export const CursorControlDebug: React.FC = () => {
     }
   };
 
-  // moveCursor - 模式1: 方向移动
-  const [moveDirection, setMoveDirection] = useState<"left" | "right" | "up" | "down">("right");
-  const [moveCount, setMoveCount] = useState<string>("1");
-  const [moveUnit, setMoveUnit] = useState<"character" | "word" | "sentence" | "paragraph">("character");
-
-  const handleMoveDirection = async () => {
-    setLoading(true);
-    setMoveDirectionResult(null);
-
-    try {
-      const count = parseInt(moveCount) || 1;
-      const options: MoveCursorOptions = {
-        direction: moveDirection,
-        count,
-        unit: moveUnit,
-      };
-      const info = await moveCursor(options);
-      setMoveDirectionResult({ success: `✅ 移动光标成功: ${moveDirection} ${count} ${moveUnit}`, data: info });
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : String(err);
-      setMoveDirectionResult({ error: "❌ 移动失败: " + errorMessage });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // moveCursor - 模式2: 绝对位置
+  // moveCursor - 模式1: 绝对位置
   const [absolutePosition, setAbsolutePosition] = useState<string>("100");
 
   const handleMoveAbsolute = async () => {
@@ -218,7 +186,7 @@ export const CursorControlDebug: React.FC = () => {
     }
   };
 
-  // moveCursor - 模式3: 相对偏移
+  // moveCursor - 模式2: 相对偏移
   const [relativeOffset, setRelativeOffset] = useState<string>("10");
 
   const handleMoveRelative = async () => {
@@ -238,9 +206,9 @@ export const CursorControlDebug: React.FC = () => {
     }
   };
 
-  // moveCursor - 模式4: 语义跳转
+  // moveCursor - 模式3: 语义跳转
   const [goToWhat, setGoToWhat] = useState<"Page" | "Table" | "Heading" | "Section">("Page");
-  const [goToWhich, setGoToWhich] = useState<"next" | "previous" | "absolute">("next");
+  const [goToWhich, setGoToWhich] = useState<"next" | "previous">("next");
   const [goToCount, setGoToCount] = useState<string>("1");
 
   const handleGoTo = async () => {
@@ -306,20 +274,6 @@ export const CursorControlDebug: React.FC = () => {
   };
 
   // 下拉选项 / Dropdown options (FluentUI v9 format)
-  const directionOptions = [
-    { id: "left", children: "向左" },
-    { id: "right", children: "向右" },
-    { id: "up", children: "向上" },
-    { id: "down", children: "向下" },
-  ];
-
-  const moveUnitOptions = [
-    { id: "character", children: "字符" },
-    { id: "word", children: "单词" },
-    { id: "sentence", children: "句子" },
-    { id: "paragraph", children: "段落" },
-  ];
-
   const expandUnitOptions = [
     { id: "Character", children: "字符" },
     { id: "Word", children: "单词" },
@@ -347,7 +301,6 @@ export const CursorControlDebug: React.FC = () => {
   const goToWhichOptions = [
     { id: "next", children: "下一个" },
     { id: "previous", children: "上一个" },
-    { id: "absolute", children: "第N个" },
   ];
 
   // 结果展示组件 / Result display component
@@ -394,48 +347,10 @@ export const CursorControlDebug: React.FC = () => {
         <ResultDisplay result={getSelectionResult} />
       </Card>
 
-      {/* 2. moveCursor - 方向移动 */}
+      {/* 2. moveCursor - 绝对位置 */}
       <Card className={styles.section}>
         <CardHeader>
-          <Text className={styles.sectionTitle}>2. 移动光标 - 方向移动</Text>
-        </CardHeader>
-        <div className={styles.inputRow}>
-          <Dropdown
-            selectedOptions={[moveDirection]}
-            onOptionSelect={(_, data) => setMoveDirection(data.selectedOptions[0] as typeof moveDirection)}
-            className={styles.inputField}
-          >
-            {directionOptions.map((option) => (
-              <Option key={option.id}>{option.children}</Option>
-            ))}
-          </Dropdown>
-          <Input
-            type="number"
-            value={moveCount}
-            onChange={(_, data) => setMoveCount(data.value)}
-            placeholder="数量"
-            className={styles.inputField}
-          />
-          <Dropdown
-            selectedOptions={[moveUnit]}
-            onOptionSelect={(_, data) => setMoveUnit(data.selectedOptions[0] as typeof moveUnit)}
-            className={styles.inputField}
-          >
-            {moveUnitOptions.map((option) => (
-              <Option key={option.id}>{option.children}</Option>
-            ))}
-          </Dropdown>
-          <Button appearance="primary" onClick={handleMoveDirection} disabled={loading}>
-            移动
-          </Button>
-        </div>
-        <ResultDisplay result={moveDirectionResult} />
-      </Card>
-
-      {/* 3. moveCursor - 绝对位置 */}
-      <Card className={styles.section}>
-        <CardHeader>
-          <Text className={styles.sectionTitle}>3. 移动光标 - 绝对位置</Text>
+          <Text className={styles.sectionTitle}>2. 移动光标 - 绝对位置</Text>
         </CardHeader>
         <div className={styles.inputRow}>
           <Input
@@ -452,10 +367,10 @@ export const CursorControlDebug: React.FC = () => {
         <ResultDisplay result={moveAbsoluteResult} />
       </Card>
 
-      {/* 4. moveCursor - 相对偏移 */}
+      {/* 3. moveCursor - 相对偏移 */}
       <Card className={styles.section}>
         <CardHeader>
-          <Text className={styles.sectionTitle}>4. 移动光标 - 相对偏移</Text>
+          <Text className={styles.sectionTitle}>3. 移动光标 - 相对偏移</Text>
         </CardHeader>
         <div className={styles.inputRow}>
           <Input
@@ -472,10 +387,10 @@ export const CursorControlDebug: React.FC = () => {
         <ResultDisplay result={moveRelativeResult} />
       </Card>
 
-      {/* 5. moveCursor - 语义跳转 */}
+      {/* 4. moveCursor - 语义跳转 */}
       <Card className={styles.section}>
         <CardHeader>
-          <Text className={styles.sectionTitle}>5. 移动光标 - 语义跳转</Text>
+          <Text className={styles.sectionTitle}>4. 移动光标 - 语义跳转</Text>
         </CardHeader>
         <div className={styles.inputRow}>
           <Dropdown
@@ -510,10 +425,10 @@ export const CursorControlDebug: React.FC = () => {
         <ResultDisplay result={goToResult} />
       </Card>
 
-      {/* 6. expandSelection */}
+      {/* 5. expandSelection */}
       <Card className={styles.section}>
         <CardHeader>
-          <Text className={styles.sectionTitle}>6. 扩展选区</Text>
+          <Text className={styles.sectionTitle}>5. 扩展选区</Text>
         </CardHeader>
         <div className={styles.inputRow}>
           <Dropdown
@@ -541,10 +456,10 @@ export const CursorControlDebug: React.FC = () => {
         <ResultDisplay result={expandSelectionResult} />
       </Card>
 
-      {/* 7. collapseSelection */}
+      {/* 6. collapseSelection */}
       <Card className={styles.section}>
         <CardHeader>
-          <Text className={styles.sectionTitle}>7. 折叠选区</Text>
+          <Text className={styles.sectionTitle}>6. 折叠选区</Text>
         </CardHeader>
         <div className={styles.buttonContainer}>
           <Tooltip content="将选区折叠为光标点" relationship="label">

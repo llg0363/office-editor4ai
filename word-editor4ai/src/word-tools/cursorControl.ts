@@ -36,8 +36,8 @@ export type SelectionInfo = {
  * ⚠️ 重要提示 / IMPORTANT:
  * - direction 模式在 Word JavaScript API 中不可用
  * - direction mode is NOT available in Word JavaScript API
- * - 请使用 goTo、absolutePosition 或 relativeOffset 模式
- * - Please use goTo, absolutePosition, or relativeOffset modes
+ * - 请使用 goToNext/goToPrevious、absolutePosition 或 relativeOffset 模式
+ * - Please use goToNext/goToPrevious, absolutePosition, or relativeOffset modes
  *
  * 模式1 - 方向移动（不可用）/ Mode 1 - Directional movement (NOT available):
  * { direction: "left|right|up|down", count?, unit? }
@@ -49,7 +49,7 @@ export type SelectionInfo = {
  * { relativeOffset: number }
  *
  * 模式4 - 语义跳转 / Mode 4 - Semantic navigation:
- * { goTo: { what, which?, count? } }
+ * { goTo: { what, which?: "next"|"previous", count? } }
  */
 export type MoveCursorOptions =
   | {
@@ -62,7 +62,7 @@ export type MoveCursorOptions =
   | {
       goTo: {
         what: GoToTargetType;
-        which?: "next" | "previous" | "absolute";
+        which?: "next" | "previous";
         count?: number;
       };
     };
@@ -79,6 +79,10 @@ export type ExpandSelectionOptions = {
 
 /**
  * 跳转目标类型 / Go To Target Type
+ *
+ * @remarks
+ * 这些值对应 Word.GoToItem 枚举
+ * These values correspond to the Word.GoToItem enum
  */
 export type GoToTargetType =
   | "Page" // 页面 / Page
@@ -130,16 +134,16 @@ export async function getSelection(): Promise<SelectionInfo> {
   try {
     return await Word.run(async (context) => {
       // 获取当前选区 / Get current selection
-      const selection = context.document.getSelection();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
+      const selection = context.document.getSelection() as any;
 
       // 加载选区属性 / Load selection properties
-      // eslint-disable-next-line office-addins/no-navigational-load -- 必须加载选区属性 / Must load selection properties
       selection.load(["text", "isEmpty", "start", "end", "type"]);
       await context.sync();
 
       return {
         isEmpty: selection.isEmpty,
-        type: selection.type,
+        type: selection.type as "NoSelection" | "InsertionPoint" | "Normal",
         start: selection.start,
         end: selection.end,
         text: selection.text,
@@ -154,15 +158,15 @@ export async function getSelection(): Promise<SelectionInfo> {
 /**
  * 2. moveCursor - 统一的光标移动工具 / Unified Cursor Movement Tool
  *
- * 移动光标或定位到指定位置（支持 3 种模式）
- * Moves cursor or positions to specified location (supports 3 modes)
+ * 移动光标或定位到指定位置（支持 4 种模式）
+ * Moves cursor or positions to specified location (supports 4 modes)
  *
  * @param options - 移动选项 / Movement options
  * @returns Promise<SelectionInfo> 移动后的选区信息 / Selection info after movement
  *
  * @remarks
- * 此函数支持 3 种移动模式，通过参数类型区分
- * This function supports 3 movement modes, distinguished by parameter types
+ * 此函数支持 4 种移动模式，通过参数类型区分
+ * This function supports 4 movement modes, distinguished by parameter types
  *
  * **⚠️ 重要 / IMPORTANT:**
  * - 方向移动模式 (direction) 在 Word JavaScript API 中不可用
@@ -182,12 +186,16 @@ export async function getSelection(): Promise<SelectionInfo> {
  *
  * **模式3 - 语义跳转 / Mode 3 - Semantic Navigation:**
  * ```typescript
- * await moveCursor({ goTo: { what: "Table", which: "next", count: 1 } });
+ * // 跳转到下一个表格
+ * await moveCursor({ goTo: { what: "Table", which: "next" } });
+ *
+ * // 跳转到上一个页面
+ * await moveCursor({ goTo: { what: "Page", which: "previous" } });
  * ```
  *
  * 平台要求 / Platform Requirements:
- * - WordApi 1.1+: absolutePosition, relativeOffset (all platforms)
- * - WordApiDesktop 1.4: goTo mode (Desktop only - Windows)
+ * - WordApi 1.1+: absolutePosition, relativeOffset (所有平台 / all platforms)
+ * - WordApiDesktop 1.4: goTo mode (仅桌面版 Windows / Desktop only)
  *
  * @see {@link https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview | Word.Selection API}
  * @see {@link https://learn.microsoft.com/en-us/javascript/api/word/word.range?view=word-js-preview | Word.Range API}
@@ -195,7 +203,8 @@ export async function getSelection(): Promise<SelectionInfo> {
 export async function moveCursor(options: MoveCursorOptions): Promise<SelectionInfo> {
   try {
     return await Word.run(async (context) => {
-      const selection = context.document.getSelection();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
+      const selection = context.document.getSelection() as any;
 
       // 模式1: 方向移动（不可用）/ Mode 1: Directional movement (NOT available)
       if ("direction" in options) {
@@ -207,17 +216,71 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
             "  - goTo mode for semantic navigation (e.g., { goTo: { what: 'Line', which: 'next' } })\n" +
             "  - absolutePosition for absolute positioning\n" +
             "  - relativeOffset for relative offset\n\n" +
-            "Reference: https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview"
+            "References:\n" +
+            "  - goToNext/goToPrevious: https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview#methods\n" +
+            "  - Range.getRange(): https://learn.microsoft.com/en-us/javascript/api/word/word.range?view=word-js-preview#methods\n"
         );
       }
       // 模式2: 绝对位置 / Mode 2: Absolute position
       else if ("absolutePosition" in options) {
         const pos = options.absolutePosition;
 
-        // 使用 Document.getBody().getRange() 获取指定位置的 Range，然后选中
-        // Use Document.getBody().getRange() to get Range at position, then select
-        const range = context.document.body.getRange(pos, pos);
-        range.select();
+        // 使用 RangeLocation 定位到指定字符位置
+        // Use RangeLocation to position to specified character offset
+        // 参考 / Reference:
+        // - https://learn.microsoft.com/en-us/javascript/api/word/word.body?view=word-js-preview#word-word-body-getrange-member(1)
+        // - Word JS API 不支持直接的字符偏移定位，需要通过获取文档内容来计算
+        // - Word JS API doesn't support direct character offset positioning, need to calculate via document content
+
+        // 获取文档 body 的起始位置范围
+        // Get the start position range of document body
+        const bodyStartRange = context.document.body.getRange(Word.RangeLocation.start);
+
+        // 如果目标位置是 0，直接选中起始位置
+        // If target position is 0, directly select start position
+        if (pos <= 0) {
+          bodyStartRange.select();
+        } else {
+          // 获取整个文档的文本内容来计算位置
+          // Get entire document text content to calculate position
+          const bodyRange = context.document.body.getRange(Word.RangeLocation.whole);
+          bodyRange.load("text");
+          await context.sync();
+
+          // 计算实际可用的位置（不超过文档长度）
+          // Calculate actual available position (not exceeding document length)
+          const textLength = bodyRange.text.length;
+          const targetPos = Math.max(0, Math.min(pos, textLength));
+
+          if (targetPos === 0) {
+            bodyStartRange.select();
+          } else if (targetPos >= textLength) {
+            // 定位到文档末尾 / Position to document end
+            const bodyEndRange = context.document.body.getRange(Word.RangeLocation.end);
+            bodyEndRange.select();
+          } else {
+            // 使用搜索来定位：搜索目标位置前的文本，然后选中其末尾
+            // Use search to position: search text before target position, then select its end
+            // 注意：这是一个近似方法，因为 Word JS API 没有精确的字符偏移定位
+            // Note: This is an approximate method since Word JS API lacks precise character offset positioning
+            const textBefore = bodyRange.text.substring(0, targetPos);
+            const searchResults = context.document.body.search(textBefore, { matchCase: true, matchWholeWord: false });
+            searchResults.load("items");
+            await context.sync();
+
+            if (searchResults.items.length > 0) {
+              // 选中第一个匹配结果的末尾位置
+              // Select the end position of first match result
+              const matchRange = searchResults.items[0].getRange(Word.RangeLocation.end);
+              matchRange.select();
+            } else {
+              // 如果搜索失败，回退到文档起始位置
+              // If search fails, fallback to document start
+              console.warn("无法精确定位到指定位置，回退到文档起始 / Cannot precisely position, fallback to document start");
+              bodyStartRange.select();
+            }
+          }
+        }
 
         await context.sync();
       }
@@ -226,26 +289,78 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
         const offset = options.relativeOffset;
 
         // 获取当前选区位置 / Get current selection position
-        const currentRange = selection.getRange();
-        // eslint-disable-next-line office-addins/no-navigational-load -- 必须加载位置信息 / Must load position info
-        currentRange.load("start");
+        // 注意：Selection 本身就是一个 Range，可以直接加载 start 属性
+        // Note: Selection itself is a Range, can directly load start property
+        selection.load("start");
         await context.sync();
 
-        const newPos = currentRange.start + offset;
+        // 使用 selection.start 作为当前位置
+        // Use selection.start as current position
+        const currentStart = selection.start;
+
+        // 计算新位置（相对于文档开头）
+        // Calculate new position (relative to document start)
+        // 注意：selection.start 是绝对位置
+        // Note: selection.start is absolute position
+        const newPos = currentStart + offset;
 
         if (newPos < 0) {
           throw new Error(
             "INVALID_PARAM: Relative offset results in negative position. " +
               "Current position: " +
-              currentRange.start +
+              currentStart +
               ", Offset: " +
               offset
           );
         }
 
-        // 获取新位置的 Range 并选中 / Get Range at new position and select
-        const range = context.document.body.getRange(newPos, newPos);
-        range.select();
+        // 获取文档范围并定位到新位置
+        // Get document range and position to new location
+        const bodyStartRange = context.document.body.getRange(Word.RangeLocation.start);
+
+        // 如果新位置是 0 或负数，直接选中起始位置
+        // If new position is 0 or negative, directly select start position
+        if (newPos <= 0) {
+          bodyStartRange.select();
+        } else {
+          // 获取整个文档的文本内容来计算位置
+          // Get entire document text content to calculate position
+          const bodyRange = context.document.body.getRange(Word.RangeLocation.whole);
+          bodyRange.load("text");
+          await context.sync();
+
+          // 计算实际可用的位置（不超过文档长度）
+          // Calculate actual available position (not exceeding document length)
+          const textLength = bodyRange.text.length;
+          const targetPos = Math.max(0, Math.min(newPos, textLength));
+
+          if (targetPos === 0) {
+            bodyStartRange.select();
+          } else if (targetPos >= textLength) {
+            // 定位到文档末尾 / Position to document end
+            const bodyEndRange = context.document.body.getRange(Word.RangeLocation.end);
+            bodyEndRange.select();
+          } else {
+            // 使用搜索来定位：搜索目标位置前的文本，然后选中其末尾
+            // Use search to position: search text before target position, then select its end
+            const textBefore = bodyRange.text.substring(0, targetPos);
+            const searchResults = context.document.body.search(textBefore, { matchCase: true, matchWholeWord: false });
+            searchResults.load("items");
+            await context.sync();
+
+            if (searchResults.items.length > 0) {
+              // 选中第一个匹配结果的末尾位置
+              // Select the end position of first match result
+              const matchRange = searchResults.items[0].getRange(Word.RangeLocation.end);
+              matchRange.select();
+            } else {
+              // 如果搜索失败，回退到文档起始位置
+              // If search fails, fallback to document start
+              console.warn("无法精确定位到指定位置，回退到文档起始 / Cannot precisely position, fallback to document start");
+              bodyStartRange.select();
+            }
+          }
+        }
 
         await context.sync();
       }
@@ -262,49 +377,28 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
           );
         }
 
-        const { what, which = "next", count = 1 } = options.goTo;
+        const { what, which = "next", count: _count = 1 } = options.goTo;
 
-        // 映射 GoToTargetType 到 Word.GoToItem / Map GoToTargetType to Word.GoToItem
-        const whatMap: Record<GoToTargetType, Word.GoToItem> = {
-          Page: "Page",
-          Section: "Section",
-          Heading: "Heading",
-          Line: "Line",
-          Table: "Table",
-          Comment: "Comment",
-          Bookmark: "Bookmark",
-          Field: "Field",
-          Graphic: "Graphic",
-          Equation: "Equation",
-          Endnote: "Endnote",
-          Footnote: "Footnote",
-        };
+        // 使用 goToNext 或 goToPrevious / Use goToNext or goToPrevious
+        // 参考 / Reference:
+        // - https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview#methods
+        const range =
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Word API enum type compatibility
+          which === "next" ? selection.goToNext(what as any) : selection.goToPrevious(what as any);
 
-        // 映射方向到 Word.GoToDirection / Map direction to Word.GoToDirection
-        const whichMap: Record<string, Word.GoToDirection> = {
-          next: "Next",
-          previous: "Previous",
-          absolute: "Absolute",
-        };
-
-        const wordWhat = whatMap[what];
-        const wordWhich = whichMap[which];
-
-        // 使用 Selection.goTo() 方法 / Use Selection.goTo() method
-        // 参考 / Reference: https://learn.microsoft.com/en-us/javascript/api/word/word.selection?view=word-js-preview
-        selection.goTo(wordWhat, wordWhich, count);
+        // 选中返回的 Range / Select the returned Range
+        range.select();
 
         await context.sync();
       }
 
       // 加载并返回选区信息 / Load and return selection info
-      // eslint-disable-next-line office-addins/no-navigational-load -- 必须加载选区属性 / Must load selection properties
       selection.load(["text", "isEmpty", "start", "end", "type"]);
       await context.sync();
 
       return {
         isEmpty: selection.isEmpty,
-        type: selection.type,
+        type: selection.type as "NoSelection" | "InsertionPoint" | "Normal",
         start: selection.start,
         end: selection.end,
         text: selection.text,
@@ -362,36 +456,39 @@ export async function expandSelection(options: ExpandSelectionOptions): Promise<
 
   try {
     return await Word.run(async (context) => {
-      const selection = context.document.getSelection();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
+      const selection = context.document.getSelection() as any;
 
       // 检查当前选区状态 / Check current selection state
-      // eslint-disable-next-line office-addins/no-navigational-load -- 必须加载 isEmpty 属性 / Must load isEmpty property
       selection.load("isEmpty");
       await context.sync();
 
+      // 使用 expand() 方法 / Use expand() method
       if (selection.isEmpty && direction === "both") {
         // 光标模式下，双向扩展等同于向前扩展
         // In cursor mode, bidirectional expansion equals forward expansion
         selection.expand(unit);
+        await context.sync();
       } else if (direction === "forward") {
         // 向前扩展 / Expand forward
         selection.expand(unit);
+        await context.sync();
       } else if (direction === "backward") {
         // 向后扩展（需要先折叠到起始位置）
         // Expand backward (need to collapse to start first)
         selection.collapse("Start");
         await context.sync();
         selection.expand(unit);
+        await context.sync();
       }
 
       // 加载并返回选区信息 / Load and return selection info
-      // eslint-disable-next-line office-addins/no-navigational-load -- 必须加载选区属性 / Must load selection properties
       selection.load(["text", "isEmpty", "start", "end", "type"]);
       await context.sync();
 
       return {
         isEmpty: selection.isEmpty,
-        type: selection.type,
+        type: selection.type as "NoSelection" | "InsertionPoint" | "Normal",
         start: selection.start,
         end: selection.end,
         text: selection.text,
@@ -443,19 +540,19 @@ export async function collapseSelection(): Promise<SelectionInfo> {
 
   try {
     return await Word.run(async (context) => {
-      const selection = context.document.getSelection();
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
+      const selection = context.document.getSelection() as any;
 
       // 折叠到结束位置（最常用）/ Collapse to end position (most common)
       selection.collapse("End");
 
       // 加载并返回选区信息 / Load and return selection info
-      // eslint-disable-next-line office-addins/no-navigational-load -- 必须加载选区属性 / Must load selection properties
       selection.load(["isEmpty", "start", "end", "type"]);
       await context.sync();
 
       return {
         isEmpty: true,
-        type: "InsertionPoint",
+        type: "InsertionPoint" as const,
         start: selection.start,
         end: selection.end,
       };
@@ -480,7 +577,7 @@ export async function collapseSelection(): Promise<SelectionInfo> {
  * Word.Selection API 需要 WordApiDesktop 1.4 且仅在桌面版 Windows 可用
  * Word.Selection API requires WordApiDesktop 1.4 and is only available on Windows Desktop
  *
- * @see {@link https://learn.microsoft.com/en-us/javascript/api/requirement-sets/word/word-api-desktop-1.4-requirement-set?view=word-js-preview | WordApiDesktop 1.4}
+ * @see {@link https://learn.microsoft.com/en-us/javascript/api/requirement-sets/word/word-api-desktop-1.4-requirement-set?view=word-js-preview | WordApiDesktop 1.4 Requirement Set}
  */
 function isSelectionApiAvailable(): boolean {
   return (
