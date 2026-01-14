@@ -4,8 +4,9 @@
  * 测试超时管理器的核心功能。
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, Mock } from "vitest";
 import { TimeoutManager } from "@/socketio/timeout/timeout-manager";
+import type { BaseResponse } from "@/socketio/types/protocol";
 
 describe("TimeoutManager", () => {
   let manager: TimeoutManager;
@@ -456,7 +457,7 @@ describe("TimeoutManager", () => {
     });
 
     it("should include request ID in response", () => {
-      const callback = vi.fn();
+      const callback = vi.fn<(response: BaseResponse<unknown>) => void>();
       manager.setTimeout("my-request-id", "test:event", 5000, callback);
 
       vi.advanceTimersByTime(5000);
@@ -466,7 +467,7 @@ describe("TimeoutManager", () => {
     });
 
     it("should set success to false in response", () => {
-      const callback = vi.fn();
+      const callback = vi.fn<(response: BaseResponse<unknown>) => void>();
       manager.setTimeout("req1", "test:event", 5000, callback);
 
       vi.advanceTimersByTime(5000);
@@ -490,10 +491,10 @@ describe("TimeoutManager", () => {
 
   describe("concurrent timeout handling", () => {
     it("should handle many concurrent timeouts", () => {
-      const callbacks: ReturnType<typeof vi.fn>[] = [];
+      const callbacks: Array<Mock<(response: BaseResponse<unknown>) => void>> = [];
 
       for (let i = 0; i < 100; i++) {
-        callbacks.push(vi.fn());
+        callbacks.push(vi.fn<(response: BaseResponse<unknown>) => void>());
         manager.setTimeout(`req${i}`, "test:event", 5000 + i * 100, callbacks[i]);
       }
 
@@ -515,7 +516,9 @@ describe("TimeoutManager", () => {
     });
 
     it("should handle timeouts firing in rapid succession", () => {
-      const callbacks = Array.from({ length: 10 }, (_, _i) => vi.fn());
+      const callbacks = Array.from({ length: 10 }, () =>
+        vi.fn<(response: BaseResponse<unknown>) => void>()
+      );
 
       // Set timeouts with very small differences
       for (let i = 0; i < 10; i++) {

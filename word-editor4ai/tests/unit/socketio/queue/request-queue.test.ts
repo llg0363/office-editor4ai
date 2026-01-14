@@ -431,7 +431,7 @@ describe("RequestQueue", () => {
 
       vi.advanceTimersByTime(1000);
 
-      const response = request.callback.mock.calls[0][0];
+      const response = (request.callback as ReturnType<typeof vi.fn>).mock.calls[0][0];
       expect(response.success).toBe(false);
       expect(response.error?.code).toBe("1002");
       expect(response.error?.message).toContain("timeout");
@@ -466,7 +466,7 @@ describe("RequestQueue", () => {
 
       vi.advanceTimersByTime(timeout);
 
-      const response = request.callback.mock.calls[0][0];
+      const response = (request.callback as ReturnType<typeof vi.fn>).mock.calls[0][0];
       expect(response.error?.details?.timeout).toBe(timeout);
       expect(response.error?.details?.enqueuedAt).toBeDefined();
     });
