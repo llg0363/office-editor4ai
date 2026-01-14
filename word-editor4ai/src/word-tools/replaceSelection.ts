@@ -173,10 +173,12 @@ async function getOriginalFormat(range: Word.Range): Promise<TextFormatExtended>
 export async function replaceSelection(options: ReplaceSelectionOptions): Promise<void> {
   const { text, format, styleName, images } = options;
 
-  // 验证参数 / Validate parameters
-  if (!text && (!images || images.length === 0)) {
-    throw new Error("必须提供文本或图片 / Must provide text or images");
-  }
+  // v1.3: 允许 text 和 images 都为空（删除选中内容）
+  // Word API: selection.insertText("", "Replace") 会自动删除选中内容
+  // 当两者都为空时，等同于删除选中内容 / When both are empty, equivalent to deleting selected content
+  // v1.3: Allow both text and images to be empty (delete selected content)
+  // Word API: selection.insertText("", "Replace") will automatically delete selected content
+  // When both are empty, equivalent to deleting selected content
 
   try {
     await Word.run(async (context) => {
