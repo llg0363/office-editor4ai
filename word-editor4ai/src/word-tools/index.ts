@@ -28,6 +28,7 @@ export * from "./headerFooterContent";
 export * from "./textBoxContent";
 export * from "./comments";
 export * from "./replaceSelection";
+export * from "./cursorControl";
 export * from "./insertText";
 export * from "./appendText";
 export * from "./insertImage";

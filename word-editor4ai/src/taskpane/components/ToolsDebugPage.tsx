@@ -21,6 +21,7 @@ import HeaderFooterContent from "./tools/HeaderFooterContent";
 import TextBoxContent from "./tools/TextBoxContent";
 import Comments from "./tools/Comments";
 import { ReplaceSelection } from "./tools/ReplaceSelection";
+import { CursorControlDebug } from "./tools/CursorControlDebug";
 import { ReplaceTextDebug } from "./tools/ReplaceTextDebug";
 import { ReplaceImageDebug } from "./tools/ReplaceImageDebug";
 import { appendText } from "../../word-tools";
@@ -206,6 +207,18 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
             </p>
             <div className={styles.toolContainer}>
               <ReplaceSelection />
+            </div>
+          </>
+        );
+      case "cursor-control":
+        return (
+          <>
+            <h1 className={styles.title}>光标控制工具</h1>
+            <p className={styles.subtitle}>
+              移动光标、获取选区信息、扩展和折叠选区。支持方向移动、绝对/相对定位、语义跳转等多种模式。
+            </p>
+            <div className={styles.toolContainer}>
+              <CursorControlDebug />
             </div>
           </>
         );

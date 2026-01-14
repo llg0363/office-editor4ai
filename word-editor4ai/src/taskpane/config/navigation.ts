@@ -32,6 +32,7 @@ import {
   DocumentArrowDown24Regular,
   Color24Regular,
   Checkmark24Regular,
+  Keyboard24Regular,
 } from "@fluentui/react-icons";
 import type { NavigationTreeConfig } from "@office4ai/shared";
 
@@ -150,6 +151,12 @@ export const wordNavigationConfig: NavigationTreeConfig = {
           id: "replace-selection",
           label: "替换选中内容",
           icon: ArrowSwap24Regular,
+          type: "item",
+        },
+        {
+          id: "cursor-control",
+          label: "光标控制",
+          icon: Keyboard24Regular,
           type: "item",
         },
         {
