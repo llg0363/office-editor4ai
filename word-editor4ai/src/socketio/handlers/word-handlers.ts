@@ -19,6 +19,8 @@ import { getDocumentStyles } from "@/word-tools";
 import { getVisibleContentForSocket } from "@/word-tools";
 import { getDocumentStructureStats } from "@/word-tools";
 import { getDocumentStats } from "@/word-tools";
+import { getSelection } from "@/word-tools";
+import { moveCursor } from "@/word-tools";
 import type { TextFormatExtended, ProtocolImageData, StyleInfo } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
@@ -31,6 +33,8 @@ import {
   GetDocumentStatsRequestSchema,
   AddStyleRequestSchema,
   ApplyStyleRequestSchema,
+  GetSelectionRequestSchema,
+  MoveCursorRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -706,6 +710,145 @@ export class ApplyStyleHandler extends BaseHandler<WordProtocol.ApplyStyleReques
 }
 
 /**
+ * Handler for word:get:selection event
+ *
+ * Lightweight query for cursor/selection position without full content
+ */
+export class GetSelectionHandler extends BaseHandler<WordProtocol.GetSelectionRequest> {
+  constructor(logger?: Logger) {
+    super("GetSelection", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.GetSelectionRequest {
+    try {
+      return GetSelectionRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(
+    request: WordProtocol.GetSelectionRequest
+  ): Promise<WordProtocol.SelectionInfo> {
+    this.log("debug", `Getting selection info (requestId: ${request.requestId})`);
+
+    // Call word-tools getSelection function
+    const result = await getSelection();
+
+    this.log("debug", `Selection info retrieved: ${result.type}, isEmpty=${result.isEmpty}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:move:cursor event
+ *
+ * Move cursor or position to specified location (supports 3 modes)
+ * Platform compatibility:
+ * - All platforms: absolute, relative modes
+ * - Windows Desktop only: goTo mode (semantic navigation)
+ */
+export class MoveCursorHandler extends BaseHandler<WordProtocol.MoveCursorRequest> {
+  constructor(logger?: Logger) {
+    super("MoveCursor", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.MoveCursorRequest {
+    try {
+      return MoveCursorRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(
+    request: WordProtocol.MoveCursorRequest
+  ): Promise<WordProtocol.SelectionInfo> {
+    const { mode, absolutePosition, relativeOffset, goToTarget } = request;
+
+    this.log("debug", `Moving cursor in ${mode} mode (requestId: ${request.requestId})`);
+
+    // Convert protocol request to word-tools options
+    let options;
+    if (mode === "absolute" && absolutePosition !== undefined) {
+      options = { absolutePosition };
+    } else if (mode === "relative" && relativeOffset !== undefined) {
+      options = { relativeOffset };
+    } else if (mode === "goTo" && goToTarget) {
+      options = {
+        goTo: {
+          what: goToTarget.what,
+          which: goToTarget.which,
+          count: goToTarget.count,
+        },
+      };
+    } else {
+      throw new Error(`Invalid mode or missing required parameters for mode: ${mode}`);
+    }
+
+    // Call word-tools moveCursor function
+    const result = await moveCursor(options);
+
+    this.log("debug", `Cursor moved: ${result.type}, start=${result.start}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      // Handle validation errors
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle API not supported errors (goTo mode on non-Windows platforms)
+      if (message.includes("api_not_available") || message.includes("api_not_supported")) {
+        return ErrorCodes.NOT_IMPLEMENTED;
+      }
+
+      // Handle invalid parameters
+      if (message.includes("invalid_param")) {
+        return ErrorCodes.INVALID_PARAM;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
@@ -719,6 +862,8 @@ export class WordHandlers {
   private getDocumentStats: GetDocumentStatsHandler;
   private addStyle: AddStyleHandler;
   private applyStyle: ApplyStyleHandler;
+  private getSelection: GetSelectionHandler;
+  private moveCursor: MoveCursorHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -731,6 +876,8 @@ export class WordHandlers {
     this.getDocumentStats = new GetDocumentStatsHandler(logger);
     this.addStyle = new AddStyleHandler(logger);
     this.applyStyle = new ApplyStyleHandler(logger);
+    this.getSelection = new GetSelectionHandler(logger);
+    this.moveCursor = new MoveCursorHandler(logger);
   }
 
   /**
@@ -748,6 +895,8 @@ export class WordHandlers {
       ["word:get:documentStats", this.getDocumentStats],
       ["word:add:style", this.addStyle],
       ["word:apply:style", this.applyStyle],
+      ["word:get:selection", this.getSelection],
+      ["word:move:cursor", this.moveCursor],
     ]);
   }
 

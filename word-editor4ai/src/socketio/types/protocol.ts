@@ -65,6 +65,13 @@ import {
   AddStyleResponseSchema,
   ApplyStyleRequestSchema,
   ApplyStyleResponseSchema,
+  SelectionInfoSchema,
+  GoToTargetTypeSchema,
+  GoToTargetSchema,
+  GetSelectionRequestSchema,
+  GetSelectionResponseSchema,
+  MoveCursorRequestSchema,
+  MoveCursorResponseSchema,
 } from "../schemas/word-schemas";
 
 /**
@@ -181,6 +188,17 @@ export namespace WordProtocol {
   // word:apply:style
   export type ApplyStyleRequest = z.infer<typeof ApplyStyleRequestSchema>;
   export type ApplyStyleResponse = z.infer<typeof ApplyStyleResponseSchema>;
+
+  // word:get:selection
+  export type SelectionInfo = z.infer<typeof SelectionInfoSchema>;
+  export type GetSelectionRequest = z.infer<typeof GetSelectionRequestSchema>;
+  export type GetSelectionResponse = z.infer<typeof GetSelectionResponseSchema>;
+
+  // word:move:cursor
+  export type GoToTargetType = z.infer<typeof GoToTargetTypeSchema>;
+  export type GoToTarget = z.infer<typeof GoToTargetSchema>;
+  export type MoveCursorRequest = z.infer<typeof MoveCursorRequestSchema>;
+  export type MoveCursorResponse = z.infer<typeof MoveCursorResponseSchema>;
 }
 
 // ============================================================================
@@ -216,5 +234,12 @@ export type AddStyleRequest = z.infer<typeof AddStyleRequestSchema>;
 export type AddStyleResponse = z.infer<typeof AddStyleResponseSchema>;
 export type ApplyStyleRequest = z.infer<typeof ApplyStyleRequestSchema>;
 export type ApplyStyleResponse = z.infer<typeof ApplyStyleResponseSchema>;
+export type SelectionInfo = z.infer<typeof SelectionInfoSchema>;
+export type GoToTargetType = z.infer<typeof GoToTargetTypeSchema>;
+export type GoToTarget = z.infer<typeof GoToTargetSchema>;
+export type GetSelectionRequest = z.infer<typeof GetSelectionRequestSchema>;
+export type GetSelectionResponse = z.infer<typeof GetSelectionResponseSchema>;
+export type MoveCursorRequest = z.infer<typeof MoveCursorRequestSchema>;
+export type MoveCursorResponse = z.infer<typeof MoveCursorResponseSchema>;
 
 export default WordProtocol;

@@ -142,10 +142,19 @@ describe("replaceSelection - 替换选中内容工具", () => {
       expect(mockContext.selection.insertInlinePictureFromBase64).toHaveBeenCalled();
     });
 
-    it("应该在没有文本和图片时抛出错误 | Should throw error when no text or images provided", async () => {
-      await expect(replaceSelection({})).rejects.toThrow(
-        "必须提供文本或图片 / Must provide text or images"
-      );
+    it("应该在没有文本和图片时删除选中内容 | Should delete selected content when no text or images provided", async () => {
+      const mockContext = createMockContextForInsert(true); // 有选择（非空）
+
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      // 当 text 和 images 都为空时，应该删除选中内容（不抛出错误）
+      // When both text and images are empty, should delete selected content (no error)
+      await replaceSelection({});
+
+      // 验证调用了 clear 方法（删除操作）
+      expect(mockContext.selection.clear).toHaveBeenCalled();
+      // 但不应该调用 insertText（因为没有文本）
+      expect(mockContext.selection.insertText).not.toHaveBeenCalled();
     });
 
     it("应该正确处理 base64 前缀 | Should handle base64 prefix correctly", async () => {

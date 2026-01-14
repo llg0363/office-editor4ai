@@ -249,7 +249,8 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
 
           // 计算实际可用的位置（不超过文档长度）
           // Calculate actual available position (not exceeding document length)
-          const textLength = bodyRange.text.length;
+          const bodyText = bodyRange.text;
+          const textLength = bodyText.length;
           const targetPos = Math.max(0, Math.min(pos, textLength));
 
           if (targetPos === 0) {
@@ -371,7 +372,8 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
 
           // 计算实际可用的位置（不超过文档长度）
           // Calculate actual available position (not exceeding document length)
-          const textLength = bodyRange.text.length;
+          const bodyText = bodyRange.text;
+          const textLength = bodyText.length;
           const targetPos = Math.max(0, Math.min(newPos, textLength));
 
           if (targetPos === 0) {

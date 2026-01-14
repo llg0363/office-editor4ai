@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, ReplaceTextHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStructureHandler, GetDocumentStatsHandler } from '@/socketio/handlers/word-handlers';
+import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, ReplaceTextHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStructureHandler, GetDocumentStatsHandler, GetSelectionHandler, MoveCursorHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
 import * as replaceText from '@/word-tools/replaceText';
@@ -13,6 +13,7 @@ import * as styles from '@/word-tools/styles';
 import * as visibleContent from '@/word-tools/visibleContent';
 import * as documentStructure from '@/word-tools/documentStructure';
 import * as documentStats from '@/word-tools/documentStats';
+import * as cursorControl from '@/word-tools/cursorControl';
 import { ErrorCodes } from '@office4ai/shared';
 
 // Mock Word API functions
@@ -42,6 +43,11 @@ vi.mock('@/word-tools/documentStats', () => ({
 
 vi.mock('@/word-tools/documentStructure', () => ({
   getDocumentStructureStats: vi.fn(),
+}));
+
+vi.mock('@/word-tools/cursorControl', () => ({
+  getSelection: vi.fn(),
+  moveCursor: vi.fn(),
 }));
 
 // Mock Word.run globally
@@ -1420,5 +1426,255 @@ describe('ReplaceTextHandler', () => {
       });
       expect(response.success).toBe(true);
     });
+  });
+});
+
+describe('GetSelectionHandler', () => {
+  let handler: GetSelectionHandler;
+
+  beforeEach(() => {
+    handler = new GetSelectionHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should handle get selection request', async () => {
+    const mockSelection = {
+      isEmpty: false,
+      type: 'Normal' as const,
+      start: 10,
+      end: 20,
+      text: 'Selected text',
+    };
+
+    vi.mocked(cursorControl.getSelection).mockResolvedValue(mockSelection);
+
+    const request = {
+      requestId: 'req-selection-001',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(cursorControl.getSelection).toHaveBeenCalled();
+    expect(response).toEqual({
+      requestId: 'req-selection-001',
+      success: true,
+      data: mockSelection,
+      timestamp: expect.any(Number),
+      duration: expect.any(Number),
+    });
+  });
+
+  it('should handle empty selection', async () => {
+    const mockSelection = {
+      isEmpty: true,
+      type: 'InsertionPoint' as const,
+      start: 15,
+      end: 15,
+      text: '',
+    };
+
+    vi.mocked(cursorControl.getSelection).mockResolvedValue(mockSelection);
+
+    const request = {
+      requestId: 'req-selection-002',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data.isEmpty).toBe(true);
+  });
+
+  it('should handle errors gracefully', async () => {
+    vi.mocked(cursorControl.getSelection).mockRejectedValue(
+      new Error('Office API error')
+    );
+
+    const request = {
+      requestId: 'req-selection-error',
+      documentUri: 'file:///test.docx',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+  });
+});
+
+describe('MoveCursorHandler', () => {
+  let handler: MoveCursorHandler;
+
+  beforeEach(() => {
+    handler = new MoveCursorHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should handle absolute mode cursor movement', async () => {
+    const mockSelection = {
+      isEmpty: true,
+      type: 'InsertionPoint' as const,
+      start: 100,
+      end: 100,
+      text: '',
+    };
+
+    vi.mocked(cursorControl.moveCursor).mockResolvedValue(mockSelection);
+
+    const request = {
+      requestId: 'req-move-001',
+      documentUri: 'file:///test.docx',
+      mode: 'absolute' as const,
+      absolutePosition: 100,
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(cursorControl.moveCursor).toHaveBeenCalledWith({
+      absolutePosition: 100,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data.start).toBe(100);
+  });
+
+  it('should handle relative mode cursor movement', async () => {
+    const mockSelection = {
+      isEmpty: true,
+      type: 'InsertionPoint' as const,
+      start: 25,
+      end: 25,
+      text: '',
+    };
+
+    vi.mocked(cursorControl.moveCursor).mockResolvedValue(mockSelection);
+
+    const request = {
+      requestId: 'req-move-002',
+      documentUri: 'file:///test.docx',
+      mode: 'relative' as const,
+      relativeOffset: 10,
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(cursorControl.moveCursor).toHaveBeenCalledWith({
+      relativeOffset: 10,
+    });
+    expect(response.success).toBe(true);
+  });
+
+  it('should handle goTo mode cursor movement', async () => {
+    const mockSelection = {
+      isEmpty: false,
+      type: 'Normal' as const,
+      start: 50,
+      end: 60,
+      text: 'Target line',
+    };
+
+    vi.mocked(cursorControl.moveCursor).mockResolvedValue(mockSelection);
+
+    const request = {
+      requestId: 'req-move-003',
+      documentUri: 'file:///test.docx',
+      mode: 'goTo' as const,
+      goToTarget: {
+        what: 'Line' as const,
+        which: 'next' as const,
+        count: 1,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(cursorControl.moveCursor).toHaveBeenCalledWith({
+      goTo: {
+        what: 'Line',
+        which: 'next',
+        count: 1,
+      },
+    });
+    expect(response.success).toBe(true);
+  });
+
+  it('should validate missing required parameters for absolute mode', async () => {
+    const request = {
+      requestId: 'req-move-validation',
+      documentUri: 'file:///test.docx',
+      mode: 'absolute' as const,
+      // Missing absolutePosition
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should handle API not supported errors (goTo mode on non-Windows)', async () => {
+    vi.mocked(cursorControl.moveCursor).mockRejectedValue(
+      new Error('API_NOT_AVAILABLE: goTo mode requires WordApiDesktop 1.4')
+    );
+
+    const request = {
+      requestId: 'req-move-api-error',
+      documentUri: 'file:///test.docx',
+      mode: 'goTo' as const,
+      goToTarget: {
+        what: 'Line' as const,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.NOT_IMPLEMENTED);
+  });
+
+  it('should handle invalid parameter errors', async () => {
+    vi.mocked(cursorControl.moveCursor).mockRejectedValue(
+      new Error('INVALID_PARAM: Relative offset results in negative position')
+    );
+
+    const request = {
+      requestId: 'req-move-invalid',
+      documentUri: 'file:///test.docx',
+      mode: 'relative' as const,
+      relativeOffset: -9999,
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.INVALID_PARAM);
   });
 });

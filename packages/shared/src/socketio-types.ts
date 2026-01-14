@@ -120,6 +120,39 @@ export namespace WordEvents {
   export interface GetSelectedContentResponse extends BaseResponse<ContentInfo> {}
 
   /**
+   * Request: Get selection info
+   * Event: word:get:selection
+   *
+   * Lightweight query for cursor/selection position without full content
+   */
+  export interface GetSelectionRequest extends BaseRequest {}
+
+  /**
+   * Response: Get selection info
+   *
+   * data field structure: SelectionInfo
+   */
+  export interface GetSelectionResponse extends BaseResponse<SelectionInfo> {}
+
+  /**
+   * Selection information (lightweight)
+   *
+   * Represents the state information of the current selection or cursor
+   */
+  export interface SelectionInfo {
+    /** Whether selection is empty (cursor point) */
+    isEmpty: boolean;
+    /** Selection type */
+    type: "NoSelection" | "InsertionPoint" | "Normal";
+    /** Start position (character offset) */
+    start?: number;
+    /** End position (character offset) */
+    end?: number;
+    /** Selection text */
+    text?: string;
+  }
+
+  /**
    * Request: Get visible content
    * Event: word:get:visibleContent
    */
@@ -252,6 +285,38 @@ export namespace WordEvents {
   // ------------------------------------------------------------------------
   // Text Operations
   // ------------------------------------------------------------------------
+
+  /**
+   * Request: Move cursor
+   * Event: word:move:cursor
+   *
+   * Move cursor or position to specified location (supports 3 modes)
+   *
+   * Platform compatibility:
+   * - All platforms: absolute, relative modes
+   * - Windows Desktop only: goTo mode (semantic navigation)
+   */
+  export interface MoveCursorRequest extends BaseRequest {
+    /** Movement mode */
+    mode: "absolute" | "relative" | "goTo";
+    /** Absolute position (character offset from document start) - for mode=absolute */
+    absolutePosition?: number;
+    /** Relative offset (positive/negative) - for mode=relative */
+    relativeOffset?: number;
+    /** GoTo target - for mode=goTo (Windows Desktop only) */
+    goToTarget?: {
+      what: "Page" | "Section" | "Heading" | "Line" | "Table" | "Comment" | "Bookmark" | "Field" | "Graphic" | "Equation" | "Endnote" | "Footnote";
+      which?: "next" | "previous";
+      count?: number;
+    };
+  }
+
+  /**
+   * Response: Move cursor
+   *
+   * data field structure: SelectionInfo
+   */
+  export interface MoveCursorResponse extends BaseResponse<SelectionInfo> {}
 
   /**
    * Request: Insert text

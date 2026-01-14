@@ -214,6 +214,91 @@ export const TextFormatSchema = z.object({
 });
 
 /**
+ * Selection info schema (lightweight)
+ */
+export const SelectionInfoSchema = z.object({
+  isEmpty: z.boolean(),
+  type: z.enum(["NoSelection", "InsertionPoint", "Normal"]),
+  start: z.number().int().nonnegative().optional(),
+  end: z.number().int().nonnegative().optional(),
+  text: z.string().optional(),
+});
+
+/**
+ * GoTo target type schema for cursor movement
+ */
+export const GoToTargetTypeSchema = z.enum([
+  "Page",
+  "Section",
+  "Heading",
+  "Line",
+  "Table",
+  "Comment",
+  "Bookmark",
+  "Field",
+  "Graphic",
+  "Equation",
+  "Endnote",
+  "Footnote",
+]);
+
+/**
+ * Request schema for word:get:selection
+ */
+export const GetSelectionRequestSchema = BaseRequestSchema;
+
+/**
+ * Response schema for word:get:selection
+ */
+export const GetSelectionResponseSchema = BaseResponseSchema.extend({
+  data: SelectionInfoSchema.optional(),
+});
+
+/**
+ * GoTo target schema for cursor movement
+ */
+export const GoToTargetSchema = z.object({
+  what: GoToTargetTypeSchema,
+  which: z.enum(["next", "previous"]).optional().default("next"),
+  count: z.number().int().positive().optional(),
+});
+
+/**
+ * Request schema for word:move:cursor
+ */
+export const MoveCursorRequestSchema = BaseRequestSchema.extend({
+  mode: z.enum(["absolute", "relative", "goTo"]),
+  absolutePosition: z.number().int().nonnegative().optional(),
+  relativeOffset: z.number().int().optional(),
+  goToTarget: GoToTargetSchema.optional(),
+}).refine(
+  (data) => {
+    // Validate that required fields are provided based on mode
+    if (data.mode === "absolute") {
+      return data.absolutePosition !== undefined;
+    }
+    if (data.mode === "relative") {
+      return data.relativeOffset !== undefined;
+    }
+    if (data.mode === "goTo") {
+      return data.goToTarget !== undefined;
+    }
+    return true;
+  },
+  {
+    message: "Required fields missing for the specified mode",
+    path: ["mode"],
+  }
+);
+
+/**
+ * Response schema for word:move:cursor
+ */
+export const MoveCursorResponseSchema = BaseResponseSchema.extend({
+  data: SelectionInfoSchema.optional(),
+});
+
+/**
  * Request schema for word:insert:text
  */
 export const InsertTextRequestSchema = BaseRequestSchema.extend({
@@ -306,6 +391,14 @@ export type ContentInfo = z.infer<typeof ContentInfoSchema>;
 
 export type GetSelectedContentRequest = z.infer<typeof GetSelectedContentRequestSchema>;
 export type GetSelectedContentResponse = z.infer<typeof GetSelectedContentResponseSchema>;
+
+export type SelectionInfo = z.infer<typeof SelectionInfoSchema>;
+export type GoToTargetType = z.infer<typeof GoToTargetTypeSchema>;
+export type GoToTarget = z.infer<typeof GoToTargetSchema>;
+export type GetSelectionRequest = z.infer<typeof GetSelectionRequestSchema>;
+export type GetSelectionResponse = z.infer<typeof GetSelectionResponseSchema>;
+export type MoveCursorRequest = z.infer<typeof MoveCursorRequestSchema>;
+export type MoveCursorResponse = z.infer<typeof MoveCursorResponseSchema>;
 
 export type TextFormat = z.infer<typeof TextFormatSchema>;
 export type InsertTextRequest = z.infer<typeof InsertTextRequestSchema>;
