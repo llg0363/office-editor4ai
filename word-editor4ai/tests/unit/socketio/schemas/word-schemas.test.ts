@@ -19,6 +19,8 @@ import {
   TextFormatSchema,
   ReplaceContentSchema,
   ImageDataSchema,
+  SelectTextRequestSchema,
+  SelectTextSearchOptionsSchema,
 } from "@/socketio/schemas/word-schemas";
 
 describe("Word Socket.IO Schemas", () => {
@@ -850,6 +852,257 @@ describe("Word Socket.IO Schemas", () => {
         const result = GetStylesOptionsSchema.safeParse(options);
         expect(result.success).toBe(true);
       });
+    });
+
+    describe("SelectTextSearchOptionsSchema", () => {
+      it("should validate empty search options", () => {
+        const result = SelectTextSearchOptionsSchema.safeParse({});
+        expect(result.success).toBe(true);
+      });
+
+      it("should validate matchCase option", () => {
+        const options = {
+          matchCase: true,
+        };
+
+        const result = SelectTextSearchOptionsSchema.safeParse(options);
+        expect(result.success).toBe(true);
+        if (result.success) {
+          expect(result.data.matchCase).toBe(true);
+        }
+      });
+
+      it("should validate matchWholeWord option", () => {
+        const options = {
+          matchWholeWord: true,
+        };
+
+        const result = SelectTextSearchOptionsSchema.safeParse(options);
+        expect(result.success).toBe(true);
+      });
+
+      it("should validate matchWildcards option", () => {
+        const options = {
+          matchWildcards: true,
+        };
+
+        const result = SelectTextSearchOptionsSchema.safeParse(options);
+        expect(result.success).toBe(true);
+      });
+
+      it("should validate all search options", () => {
+        const options = {
+          matchCase: true,
+          matchWholeWord: true,
+          matchWildcards: true,
+        };
+
+        const result = SelectTextSearchOptionsSchema.safeParse(options);
+        expect(result.success).toBe(true);
+      });
+    });
+  });
+
+  // ==========================================================================
+  // SelectTextRequestSchema
+  // ==========================================================================
+  describe("SelectTextRequestSchema", () => {
+    it("should validate valid request with required fields only", () => {
+      const validRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "test",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(validRequest);
+      expect(result.success).toBe(true);
+    });
+
+    it("should validate valid request with search options", () => {
+      const validRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "Test",
+        searchOptions: {
+          matchCase: true,
+          matchWholeWord: false,
+          matchWildcards: false,
+        },
+      };
+
+      const result = SelectTextRequestSchema.safeParse(validRequest);
+      expect(result.success).toBe(true);
+    });
+
+    it("should validate valid request with selection mode", () => {
+      const validRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "test",
+        selectionMode: "start",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(validRequest);
+      expect(result.success).toBe(true);
+    });
+
+    it("should validate valid request with selectIndex", () => {
+      const validRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "test",
+        selectIndex: 3,
+      };
+
+      const result = SelectTextRequestSchema.safeParse(validRequest);
+      expect(result.success).toBe(true);
+    });
+
+    it("should validate valid request with all fields", () => {
+      const validRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        timestamp: Date.now(),
+        searchText: "Test",
+        searchOptions: {
+          matchCase: true,
+          matchWholeWord: true,
+        },
+        selectionMode: "select",
+        selectIndex: 2,
+      };
+
+      const result = SelectTextRequestSchema.safeParse(validRequest);
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail when searchText is missing", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues.some((issue) => issue.path.includes("searchText"))).toBe(true);
+      }
+    });
+
+    it("should fail when searchText is empty string", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when searchText exceeds 255 characters", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "a".repeat(256),
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should accept searchText with exactly 255 characters", () => {
+      const validRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "a".repeat(255),
+      };
+
+      const result = SelectTextRequestSchema.safeParse(validRequest);
+      expect(result.success).toBe(true);
+    });
+
+    it("should fail when selectionMode is invalid enum value", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "test",
+        selectionMode: "invalid-mode",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when selectIndex is not positive", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "test",
+        selectIndex: 0,
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when selectIndex is negative", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "file:///test.docx",
+        searchText: "test",
+        selectIndex: -1,
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should validate all selection modes", () => {
+      const modes = ["select", "start", "end"];
+
+      modes.forEach((mode) => {
+        const validRequest = {
+          requestId: "req-123",
+          documentUri: "file:///test.docx",
+          searchText: "test",
+          selectionMode: mode,
+        };
+
+        const result = SelectTextRequestSchema.safeParse(validRequest);
+        expect(result.success).toBe(true);
+      });
+    });
+
+    it("should fail when requestId is missing", () => {
+      const invalidRequest = {
+        documentUri: "file:///test.docx",
+        searchText: "test",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when documentUri is missing", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        searchText: "test",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
+    });
+
+    it("should fail when documentUri is invalid URL", () => {
+      const invalidRequest = {
+        requestId: "req-123",
+        documentUri: "not-a-valid-uri",
+        searchText: "test",
+      };
+
+      const result = SelectTextRequestSchema.safeParse(invalidRequest);
+      expect(result.success).toBe(false);
     });
   });
 });

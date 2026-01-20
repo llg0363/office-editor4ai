@@ -914,6 +914,11 @@ export class SelectTextHandler extends BaseHandler<WordProtocol.SelectTextReques
         return ErrorCodes.VALIDATION_ERROR;
       }
 
+      // Handle document not found errors
+      if (message.includes("document") && message.includes("not found")) {
+        return ErrorCodes.DOCUMENT_NOT_FOUND;
+      }
+
       // Handle search-related errors
       if (message.includes("search") || message.includes("not found")) {
         return ErrorCodes.OFFICE_API_ERROR;

@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, ReplaceTextHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStructureHandler, GetDocumentStatsHandler, GetSelectionHandler, MoveCursorHandler } from '@/socketio/handlers/word-handlers';
+import { GetSelectedContentHandler, InsertTextHandler, ReplaceSelectionHandler, ReplaceTextHandler, GetStylesHandler, GetVisibleContentHandler, GetDocumentStructureHandler, GetDocumentStatsHandler, GetSelectionHandler, MoveCursorHandler, SelectTextHandler } from '@/socketio/handlers/word-handlers';
 import * as selectedContent from '@/word-tools/selectedContent';
 import * as replaceSelection from '@/word-tools/replaceSelection';
 import * as replaceText from '@/word-tools/replaceText';
@@ -14,6 +14,7 @@ import * as visibleContent from '@/word-tools/visibleContent';
 import * as documentStructure from '@/word-tools/documentStructure';
 import * as documentStats from '@/word-tools/documentStats';
 import * as cursorControl from '@/word-tools/cursorControl';
+import * as selectText from '@/word-tools/selectText';
 import { ErrorCodes } from '@office4ai/shared';
 
 // Mock Word API functions
@@ -48,6 +49,10 @@ vi.mock('@/word-tools/documentStructure', () => ({
 vi.mock('@/word-tools/cursorControl', () => ({
   getSelection: vi.fn(),
   moveCursor: vi.fn(),
+}));
+
+vi.mock('@/word-tools/selectText', () => ({
+  selectText: vi.fn(),
 }));
 
 // Mock Word.run globally
@@ -1676,5 +1681,431 @@ describe('MoveCursorHandler', () => {
 
     expect(response.success).toBe(false);
     expect(response.error?.code).toBe(ErrorCodes.INVALID_PARAM);
+  });
+});
+
+describe('SelectTextHandler', () => {
+  let handler: SelectTextHandler;
+
+  beforeEach(() => {
+    handler = new SelectTextHandler();
+    vi.clearAllMocks();
+  });
+
+  it('should select text with default options', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 3,
+      selectedIndex: 1,
+      selectedText: 'test text 1',
+      selectionInfo: {
+        type: 'Normal' as const,
+        start: 10,
+        end: 20,
+        text: 'test text 1',
+        isEmpty: false,
+      },
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-001',
+      documentUri: 'file:///test.docx',
+      searchText: 'test text',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(selectText.selectText).toHaveBeenCalledWith({
+      searchText: 'test text',
+      searchOptions: undefined,
+      selectionMode: undefined,
+      selectIndex: undefined,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data).toEqual(mockResult);
+    expect(response.timestamp).toBeTypeOf('number');
+    expect(response.duration).toBeTypeOf('number');
+  });
+
+  it('should select text with search options', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 1,
+      selectedIndex: 1,
+      selectedText: 'Test',
+      selectionInfo: {
+        type: 'Normal' as const,
+        start: 0,
+        end: 4,
+        text: 'Test',
+        isEmpty: false,
+      },
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-002',
+      documentUri: 'file:///test.docx',
+      searchText: 'Test',
+      searchOptions: {
+        matchCase: true,
+        matchWholeWord: true,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(selectText.selectText).toHaveBeenCalledWith({
+      searchText: 'Test',
+      searchOptions: {
+        matchCase: true,
+        matchWholeWord: true,
+      },
+      selectionMode: undefined,
+      selectIndex: undefined,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data.selectedText).toBe('Test');
+  });
+
+  it('should select text with selection mode', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 5,
+      selectedIndex: 3,
+      selectedText: 'test text 3',
+      selectionInfo: {
+        type: 'InsertionPoint' as const,
+        start: 30,
+        end: 30,
+        text: '',
+        isEmpty: true,
+      },
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-003',
+      documentUri: 'file:///test.docx',
+      searchText: 'test text',
+      selectIndex: 3,
+      selectionMode: 'start' as const,
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(selectText.selectText).toHaveBeenCalledWith({
+      searchText: 'test text',
+      searchOptions: undefined,
+      selectionMode: 'start',
+      selectIndex: 3,
+    });
+    expect(response.success).toBe(true);
+    expect(response.data.selectedIndex).toBe(3);
+  });
+
+  it('should return error when text not found (success=false)', async () => {
+    const mockResult = {
+      success: false,
+      matchCount: 0,
+      selectedIndex: 0,
+      selectedText: '',
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-404',
+      documentUri: 'file:///test.docx',
+      searchText: 'nonexistent text',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+    expect(response.error?.message).toContain('Text not found');
+    expect(response.error?.message).toContain('nonexistent text');
+  });
+
+  it('should handle Office API errors', async () => {
+    vi.mocked(selectText.selectText).mockRejectedValue(
+      new Error('Failed to search document')
+    );
+
+    const request = {
+      requestId: 'req-select-error',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.OFFICE_API_ERROR);
+    expect(response.error?.message).toBe('Failed to search document');
+  });
+
+  it('should validate request with missing searchText', async () => {
+    const request = {
+      requestId: 'req-select-validation',
+      documentUri: 'file:///test.docx',
+      // Missing searchText - should fail schema validation
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with empty searchText', async () => {
+    const request = {
+      requestId: 'req-select-empty',
+      documentUri: 'file:///test.docx',
+      searchText: '', // Empty searchText should fail validation
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with searchText exceeding 255 characters', async () => {
+    const request = {
+      requestId: 'req-select-too-long',
+      documentUri: 'file:///test.docx',
+      searchText: 'a'.repeat(256), // Exceeds 255 character limit
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with invalid selectionMode', async () => {
+    const request = {
+      requestId: 'req-select-invalid-mode',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+      selectionMode: 'invalid-mode' as any,
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate request with invalid selectIndex (not positive)', async () => {
+    const request = {
+      requestId: 'req-select-invalid-index',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+      selectIndex: 0, // Should be positive
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request as any, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.VALIDATION_ERROR);
+  });
+
+  it('should validate all selection modes', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 1,
+      selectedIndex: 1,
+      selectedText: 'test',
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const modes: Array<'select' | 'start' | 'end'> = ['select', 'start', 'end'];
+
+    for (const mode of modes) {
+      const request = {
+        requestId: `req-select-mode-${mode}`,
+        documentUri: 'file:///test.docx',
+        searchText: 'test',
+        selectionMode: mode,
+      };
+
+      let response: any;
+      const callback = (res: any) => { response = res; };
+
+      await handler.handle(request, callback);
+
+      expect(response.success).toBe(true);
+      expect(selectText.selectText).toHaveBeenCalledWith(
+        expect.objectContaining({
+          selectionMode: mode,
+        })
+      );
+      vi.clearAllMocks();
+    }
+  });
+
+  it('should handle text found with wildcards', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 2,
+      selectedIndex: 1,
+      selectedText: 'test123',
+      selectionInfo: {
+        type: 'Normal' as const,
+        start: 5,
+        end: 12,
+        text: 'test123',
+        isEmpty: false,
+      },
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-wildcard',
+      documentUri: 'file:///test.docx',
+      searchText: 't*st',
+      searchOptions: {
+        matchWildcards: true,
+      },
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(selectText.selectText).toHaveBeenCalledWith({
+      searchText: 't*st',
+      searchOptions: {
+        matchWildcards: true,
+      },
+      selectionMode: undefined,
+      selectIndex: undefined,
+    });
+  });
+
+  it('should handle all search options combined', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 1,
+      selectedIndex: 1,
+      selectedText: 'ExactMatch',
+      selectionInfo: {
+        type: 'Normal' as const,
+        start: 0,
+        end: 10,
+        text: 'ExactMatch',
+        isEmpty: false,
+      },
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-combined',
+      documentUri: 'file:///test.docx',
+      searchText: 'ExactMatch',
+      searchOptions: {
+        matchCase: true,
+        matchWholeWord: true,
+        matchWildcards: false,
+      },
+      selectionMode: 'select' as const,
+      selectIndex: 1,
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(true);
+    expect(response.data.selectionInfo).toBeDefined();
+    expect(response.data.selectionInfo?.type).toBe('Normal');
+  });
+
+  it('should return proper error response for document not found', async () => {
+    vi.mocked(selectText.selectText).mockRejectedValue(
+      new Error('Document not found')
+    );
+
+    const request = {
+      requestId: 'req-select-doc-error',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.success).toBe(false);
+    expect(response.error?.code).toBe(ErrorCodes.DOCUMENT_NOT_FOUND);
+  });
+
+  it('should include duration in response', async () => {
+    const mockResult = {
+      success: true,
+      matchCount: 1,
+      selectedIndex: 1,
+      selectedText: 'test',
+    };
+
+    vi.mocked(selectText.selectText).mockResolvedValue(mockResult);
+
+    const request = {
+      requestId: 'req-select-duration',
+      documentUri: 'file:///test.docx',
+      searchText: 'test',
+    };
+
+    let response: any;
+    const callback = (res: any) => { response = res; };
+
+    await handler.handle(request, callback);
+
+    expect(response.duration).toBeTypeOf('number');
+    expect(response.duration).toBeGreaterThanOrEqual(0);
   });
 });
