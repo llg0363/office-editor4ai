@@ -253,6 +253,12 @@ export const wordNavigationConfig: NavigationTreeConfig = {
           type: "item",
         },
         {
+          id: "select-text",
+          label: "选中文本",
+          icon: TextEffects24Regular,
+          type: "item",
+        },
+        {
           id: "styles",
           label: "样式获取",
           icon: DesignIdeas24Regular,

@@ -513,6 +513,36 @@ export interface GetCommentsOptions {
 }
 
 /**
+ * Word 下划线类型 / Word Underline Type
+ *
+ * @remarks
+ * 对应 Word.UnderlineType 枚举和所有可能的字符串值
+ * Corresponds to Word.UnderlineType enum and all possible string values
+ */
+export type WordUnderlineType =
+  | "Mixed"
+  | "None"
+  | "Hidden"
+  | "DotLine"
+  | "Single"
+  | "Word"
+  | "Double"
+  | "Thick"
+  | "Dotted"
+  | "DottedHeavy"
+  | "DashLine"
+  | "DashLineHeavy"
+  | "DashLineLong"
+  | "DashLineLongHeavy"
+  | "DotDashLine"
+  | "DotDashLineHeavy"
+  | "TwoDotDashLine"
+  | "TwoDotDashLineHeavy"
+  | "Wave"
+  | "WaveHeavy"
+  | "WaveDouble";
+
+/**
  * 文本格式扩展（包含 Office 特定属性）/ Text Format with Office-specific properties
  *
  * 注意：此接口包含 TextFormat 的所有属性，并添加了 Office 特定的扩展属性
@@ -531,7 +561,7 @@ export interface TextFormatExtended {
   /** 颜色（十六进制格式）/ Color (hex format) */
   color?: string;
   /** 下划线类型 / Underline type */
-  underline?: string;
+  underline?: WordUnderlineType;
   /** Word 样式名称（如 "Heading 1", "Normal", "Caption"）/ Word style name (e.g., "Heading 1", "Normal", "Caption") */
   styleName?: string;
 

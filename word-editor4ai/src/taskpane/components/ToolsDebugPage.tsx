@@ -45,6 +45,7 @@ import { ExportContentDebug } from "./tools/ExportContentDebug";
 import { Styles } from "./tools/Styles";
 import { AddStyleDebug } from "./tools/AddStyleDebug";
 import { ApplyStyleDebug } from "./tools/ApplyStyleDebug";
+import { SelectTextDebug } from "./tools/SelectTextDebug";
 import { insertText as insertTextTool } from "../../word-tools";
 
 interface ToolsDebugPageProps {
@@ -467,6 +468,18 @@ const ToolsDebugPage: React.FC<ToolsDebugPageProps> = ({ selectedTool }) => {
             </p>
             <div className={styles.toolContainer}>
               <ApplyStyleDebug />
+            </div>
+          </>
+        );
+      case "select-text":
+        return (
+          <>
+            <h1 className={styles.title}>选中文本工具</h1>
+            <p className={styles.subtitle}>
+              根据文本内容在文档中搜索并选中该文本所在的区域，支持多种搜索选项和选择模式
+            </p>
+            <div className={styles.toolContainer}>
+              <SelectTextDebug />
             </div>
           </>
         );

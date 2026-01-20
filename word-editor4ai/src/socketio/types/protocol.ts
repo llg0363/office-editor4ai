@@ -72,6 +72,10 @@ import {
   GetSelectionResponseSchema,
   MoveCursorRequestSchema,
   MoveCursorResponseSchema,
+  SelectTextSearchOptionsSchema,
+  SelectTextRequestSchema,
+  SelectTextResultSchema,
+  SelectTextResponseSchema,
 } from "../schemas/word-schemas";
 
 /**
@@ -199,6 +203,12 @@ export namespace WordProtocol {
   export type GoToTarget = z.infer<typeof GoToTargetSchema>;
   export type MoveCursorRequest = z.infer<typeof MoveCursorRequestSchema>;
   export type MoveCursorResponse = z.infer<typeof MoveCursorResponseSchema>;
+
+  // word:select:text
+  export type SelectTextSearchOptions = z.infer<typeof SelectTextSearchOptionsSchema>;
+  export type SelectTextRequest = z.infer<typeof SelectTextRequestSchema>;
+  export type SelectTextResult = z.infer<typeof SelectTextResultSchema>;
+  export type SelectTextResponse = z.infer<typeof SelectTextResponseSchema>;
 }
 
 // ============================================================================
@@ -241,5 +251,9 @@ export type GetSelectionRequest = z.infer<typeof GetSelectionRequestSchema>;
 export type GetSelectionResponse = z.infer<typeof GetSelectionResponseSchema>;
 export type MoveCursorRequest = z.infer<typeof MoveCursorRequestSchema>;
 export type MoveCursorResponse = z.infer<typeof MoveCursorResponseSchema>;
+export type SelectTextSearchOptions = z.infer<typeof SelectTextSearchOptionsSchema>;
+export type SelectTextRequest = z.infer<typeof SelectTextRequestSchema>;
+export type SelectTextResult = z.infer<typeof SelectTextResultSchema>;
+export type SelectTextResponse = z.infer<typeof SelectTextResponseSchema>;
 
 export default WordProtocol;

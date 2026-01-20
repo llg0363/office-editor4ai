@@ -197,7 +197,10 @@ export const CursorControlDebug: React.FC = () => {
       const offset = parseInt(relativeOffset) || 0;
       const options: MoveCursorOptions = { relativeOffset: offset };
       const info = await moveCursor(options);
-      setMoveRelativeResult({ success: `✅ 相对偏移成功: ${offset > 0 ? "+" : ""}${offset}`, data: info });
+      setMoveRelativeResult({
+        success: `✅ 相对偏移成功: ${offset > 0 ? "+" : ""}${offset}`,
+        data: info,
+      });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       setMoveRelativeResult({ error: "❌ 移动失败: " + errorMessage });
@@ -225,7 +228,10 @@ export const CursorControlDebug: React.FC = () => {
         },
       };
       const info = await moveCursor(options);
-      setGoToResult({ success: `✅ 跳转成功: ${goToWhich} ${goToWhat} (第${count}个)`, data: info });
+      setGoToResult({
+        success: `✅ 跳转成功: ${goToWhich} ${goToWhat} (第${count}个)`,
+        data: info,
+      });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       setGoToResult({ error: "❌ 跳转失败: " + errorMessage });
@@ -235,8 +241,12 @@ export const CursorControlDebug: React.FC = () => {
   };
 
   // expandSelection
-  const [expandUnit, setExpandUnit] = useState<"Character" | "Word" | "Sentence" | "Paragraph" | "Line" | "Table">("Word");
-  const [expandDirection, setExpandDirection] = useState<"forward" | "backward" | "both">("forward");
+  const [expandUnit, setExpandUnit] = useState<
+    "Character" | "Word" | "Sentence" | "Paragraph" | "Line" | "Table"
+  >("Word");
+  const [expandDirection, setExpandDirection] = useState<"forward" | "backward" | "both">(
+    "forward"
+  );
 
   const handleExpandSelection = async () => {
     setLoading(true);
@@ -248,7 +258,10 @@ export const CursorControlDebug: React.FC = () => {
         direction: expandDirection,
       };
       const info = await expandSelection(options);
-      setExpandSelectionResult({ success: `✅ 扩展选区成功: ${expandDirection} ${expandUnit}`, data: info });
+      setExpandSelectionResult({
+        success: `✅ 扩展选区成功: ${expandDirection} ${expandUnit}`,
+        data: info,
+      });
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : String(err);
       setExpandSelectionResult({ error: "❌ 扩展失败: " + errorMessage });
@@ -320,9 +333,7 @@ export const CursorControlDebug: React.FC = () => {
           <Text className={`${styles.resultTitle} ${styles.successText}`}>{result.success}</Text>
         )}
         {result.data && (
-          <Text className={styles.resultText}>
-            {JSON.stringify(result.data, null, 2)}
-          </Text>
+          <Text className={styles.resultText}>{JSON.stringify(result.data, null, 2)}</Text>
         )}
       </div>
     );
@@ -433,7 +444,9 @@ export const CursorControlDebug: React.FC = () => {
         <div className={styles.inputRow}>
           <Dropdown
             selectedOptions={[expandUnit]}
-            onOptionSelect={(_, data) => setExpandUnit(data.selectedOptions[0] as typeof expandUnit)}
+            onOptionSelect={(_, data) =>
+              setExpandUnit(data.selectedOptions[0] as typeof expandUnit)
+            }
             className={styles.inputField}
           >
             {expandUnitOptions.map((option) => (
@@ -442,7 +455,9 @@ export const CursorControlDebug: React.FC = () => {
           </Dropdown>
           <Dropdown
             selectedOptions={[expandDirection]}
-            onOptionSelect={(_, data) => setExpandDirection(data.selectedOptions[0] as typeof expandDirection)}
+            onOptionSelect={(_, data) =>
+              setExpandDirection(data.selectedOptions[0] as typeof expandDirection)
+            }
             className={styles.inputField}
           >
             {expandDirectionOptions.map((option) => (

@@ -13,14 +13,17 @@ import type {
   ParagraphLocator,
   RangeLocator,
   SectionLocator,
+  TextFormatExtended,
 } from "./types";
 
 /**
- * Options for applying a style
+ * Options for applying a style or format
  */
 export interface ApplyStyleOptions {
-  /** Name of the style to apply */
-  styleName: string;
+  /** Name of the Word style to apply (e.g., "Heading 1", "Normal") */
+  styleName?: string;
+  /** Direct formatting to apply (bold, italic, fontSize, fontName, color, etc.) */
+  format?: TextFormatExtended;
   /** Target for applying the style: selection or paragraph (default: selection) */
   target?: "selection" | "paragraph";
   /** Optional locator to specify a range (overrides target) */
@@ -40,22 +43,30 @@ export interface ApplyStyleResult {
 }
 
 /**
- * Applies a Word style to the specified target in the document.
+ * Applies a Word style or direct formatting to the specified target in the document.
  *
- * @param options - Options for applying the style
+ * @param options - Options for applying the style or format
  * @returns Promise resolving to the result of the operation
  *
- * @throws {Error} If the Word API call fails or style is not found
+ * @throws {Error} If the Word API call fails or parameters are invalid
  *
  * @remarks
- * This function uses the Word JavaScript API to apply styles to document content.
- * It can apply styles to the current selection or to a specific range.
+ * This function uses the Word JavaScript API to apply styles or direct formatting to document content.
+ * It can apply styles/formatting to the current selection or to a specific range.
+ *
+ * Priority: format takes precedence over styleName if both are provided.
  *
  * @example
  * ```typescript
- * // Apply style to current selection
+ * // Apply Word style to current selection
  * const result = await applyStyle({
  *   styleName: "Heading 1",
+ *   target: "selection"
+ * });
+ *
+ * // Apply direct formatting
+ * const result = await applyStyle({
+ *   format: { bold: true, fontSize: 14, color: "#FF0000" },
  *   target: "selection"
  * });
  *
@@ -69,28 +80,31 @@ export interface ApplyStyleResult {
  *
  * @see [Range.style property](https://learn.microsoft.com/en-us/javascript/api/word/word.range#word-word-range-style)
  * @see [Paragraph.style property](https://learn.microsoft.com/en-us/javascript/api/word/word.paragraph#word-word-paragraph-style)
+ * @see [Range.font property](https://learn.microsoft.com/en-us/javascript/api/word/word.range#word-word-range-font)
  */
 export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyleResult> {
-  const { styleName, target = "selection", locator } = options;
+  const { styleName, format, target = "selection", locator } = options;
 
   // Validate parameters
-  if (!styleName || styleName.trim().length === 0) {
-    throw new Error("styleName cannot be empty");
+  if (!styleName && !format) {
+    throw new Error("Either styleName or format must be provided");
   }
 
   try {
     return await Word.run(async (context) => {
-      // Check if style exists
-      const style = context.document.getStyles().getByNameOrNullObject(styleName);
-      style.load("isNullObject");
-      await context.sync();
+      // If styleName is provided, verify it exists
+      if (styleName) {
+        const style = context.document.getStyles().getByNameOrNullObject(styleName);
+        style.load("isNullObject");
+        await context.sync();
 
-      if (style.isNullObject) {
-        return {
-          success: false,
-          appliedCount: 0,
-          message: `Style '${styleName}' not found in the document`,
-        };
+        if (style.isNullObject) {
+          return {
+            success: false,
+            appliedCount: 0,
+            message: `Style '${styleName}' not found in the document`,
+          };
+        }
       }
 
       let appliedCount = 0;
@@ -109,24 +123,43 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
           const targetParagraphs = paragraphs.items.slice(startIndex, endIndex + 1);
 
           for (const paragraph of targetParagraphs) {
-            paragraph.style = styleName;
+            // Apply format or style to paragraph
+            if (format) {
+              await applyFormatToRange(paragraph.getRange(), format);
+            } else if (styleName) {
+              paragraph.style = styleName;
+            }
             appliedCount++;
           }
         } else {
           // For other locators, apply to the range
-          range.style = styleName;
+          if (format) {
+            await applyFormatToRange(range, format);
+          } else if (styleName) {
+            range.style = styleName;
+          }
           appliedCount = 1;
         }
       } else if (target === "selection") {
         // Apply to current selection
         const selection = context.document.getSelection();
-        selection.style = styleName;
+
+        if (format) {
+          await applyFormatToRange(selection, format);
+        } else if (styleName) {
+          selection.style = styleName;
+        }
         appliedCount = 1;
       } else if (target === "paragraph") {
         // Apply to the paragraph containing the selection
         const selection = context.document.getSelection();
         const paragraph = selection.paragraphs.getFirst();
-        paragraph.style = styleName;
+
+        if (format) {
+          await applyFormatToRange(paragraph.getRange(), format);
+        } else if (styleName) {
+          paragraph.style = styleName;
+        }
         appliedCount = 1;
       }
 
@@ -139,7 +172,57 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
     });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to apply style '${styleName}': ${errorMessage}`);
+    const targetDesc = styleName ? `style '${styleName}'` : "format";
+    throw new Error(`Failed to apply ${targetDesc}: ${errorMessage}`);
+  }
+}
+
+/**
+ * Apply direct formatting to a range
+ * @param range - The Word range to apply formatting to
+ * @param format - The formatting to apply
+ */
+async function applyFormatToRange(range: Word.Range, format: TextFormatExtended): Promise<void> {
+  const font = range.font;
+  const {
+    bold,
+    italic,
+    fontSize,
+    fontName,
+    color,
+    underline,
+    strikeThrough,
+    superscript,
+    subscript,
+  } = format;
+
+  // Apply font properties
+  if (bold !== undefined) {
+    font.bold = bold;
+  }
+  if (italic !== undefined) {
+    font.italic = italic;
+  }
+  if (fontSize !== undefined) {
+    font.size = fontSize;
+  }
+  if (fontName !== undefined) {
+    font.name = fontName;
+  }
+  if (color !== undefined) {
+    font.color = color;
+  }
+  if (underline !== undefined) {
+    font.underline = underline;
+  }
+  if (strikeThrough !== undefined) {
+    font.strikeThrough = strikeThrough;
+  }
+  if (superscript !== undefined) {
+    font.superscript = superscript;
+  }
+  if (subscript !== undefined) {
+    font.subscript = subscript;
   }
 }
 

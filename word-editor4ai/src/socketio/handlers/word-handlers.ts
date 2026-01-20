@@ -21,6 +21,7 @@ import { getDocumentStructureStats } from "@/word-tools";
 import { getDocumentStats } from "@/word-tools";
 import { getSelection } from "@/word-tools";
 import { moveCursor } from "@/word-tools";
+import { selectText } from "@/word-tools";
 import type { TextFormatExtended, ProtocolImageData, StyleInfo } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
@@ -35,6 +36,7 @@ import {
   ApplyStyleRequestSchema,
   GetSelectionRequestSchema,
   MoveCursorRequestSchema,
+  SelectTextRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -678,15 +680,16 @@ export class ApplyStyleHandler extends BaseHandler<WordProtocol.ApplyStyleReques
     appliedCount: number;
     message?: string;
   }> {
-    const { styleName, target, locator } = request;
+    const { styleName, format, target, locator } = request;
 
-    this.log("debug", `Applying style '${styleName}' (requestId: ${request.requestId})`);
+    const operationDesc = format ? "formatting" : `style '${styleName}'`;
+    this.log("debug", `Applying ${operationDesc} (requestId: ${request.requestId})`);
 
     // Call word-tools function
     const { applyStyle } = await import("@/word-tools");
-    const result = await applyStyle({ styleName, target, locator });
+    const result = await applyStyle({ styleName, format, target, locator });
 
-    this.log("debug", `Style applied: ${result.appliedCount} objects`);
+    this.log("debug", `Style/format applied: ${result.appliedCount} objects`);
 
     return result;
   }
@@ -849,6 +852,79 @@ export class MoveCursorHandler extends BaseHandler<WordProtocol.MoveCursorReques
 }
 
 /**
+ * Handler for word:select:text event
+ *
+ * Selects text in the document by searching for it
+ */
+export class SelectTextHandler extends BaseHandler<WordProtocol.SelectTextRequest> {
+  constructor(logger?: Logger) {
+    super("SelectText", logger);
+  }
+
+  /**
+   * Validate request using Zod schema
+   */
+  protected validateRequest(request: unknown): WordProtocol.SelectTextRequest {
+    try {
+      return SelectTextRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(
+    request: WordProtocol.SelectTextRequest
+  ): Promise<WordProtocol.SelectTextResult> {
+    const { searchText, searchOptions, selectionMode, selectIndex } = request;
+
+    this.log("debug", `Selecting text "${searchText}" (requestId: ${request.requestId})`);
+
+    // Call word-tools selectText function
+    const result = await selectText({
+      searchText,
+      searchOptions,
+      selectionMode,
+      selectIndex,
+    });
+
+    // Check if text was found and selected
+    // If not found, throw error to return proper error response (success=false)
+    if (!result.success) {
+      throw new Error(`Text not found: "${searchText}" (${result.matchCount} matches)`);
+    }
+
+    this.log(
+      "debug",
+      `Text selected: ${result.selectedText} (match ${result.selectedIndex}/${result.matchCount})`
+    );
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+
+      // Handle search-related errors
+      if (message.includes("search") || message.includes("not found")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
@@ -864,6 +940,7 @@ export class WordHandlers {
   private applyStyle: ApplyStyleHandler;
   private getSelection: GetSelectionHandler;
   private moveCursor: MoveCursorHandler;
+  private selectText: SelectTextHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -878,6 +955,7 @@ export class WordHandlers {
     this.applyStyle = new ApplyStyleHandler(logger);
     this.getSelection = new GetSelectionHandler(logger);
     this.moveCursor = new MoveCursorHandler(logger);
+    this.selectText = new SelectTextHandler(logger);
   }
 
   /**
@@ -897,6 +975,7 @@ export class WordHandlers {
       ["word:apply:style", this.applyStyle],
       ["word:get:selection", this.getSelection],
       ["word:move:cursor", this.moveCursor],
+      ["word:select:text", this.selectText],
     ]);
   }
 

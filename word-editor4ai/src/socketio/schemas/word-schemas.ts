@@ -209,7 +209,31 @@ export const TextFormatSchema = z.object({
     .string()
     .regex(/^#[0-9A-Fa-f]{6}$/, "Color must be hex format (#RRGGBB)")
     .optional(),
-  underline: z.string().optional(),
+  underline: z
+    .enum([
+      "Mixed",
+      "None",
+      "Hidden",
+      "DotLine",
+      "Single",
+      "Word",
+      "Double",
+      "Thick",
+      "Dotted",
+      "DottedHeavy",
+      "DashLine",
+      "DashLineHeavy",
+      "DashLineLong",
+      "DashLineLongHeavy",
+      "DotDashLine",
+      "DotDashLineHeavy",
+      "TwoDotDashLine",
+      "TwoDotDashLineHeavy",
+      "Wave",
+      "WaveHeavy",
+      "WaveDouble",
+    ])
+    .optional(),
   styleName: z.string().optional(),
 });
 
@@ -428,7 +452,10 @@ export const ReplaceOptionsSchema = z.object({
  * Request schema for word:replace:text
  */
 export const ReplaceTextRequestSchema = BaseRequestSchema.extend({
-  searchText: z.string().min(1, "searchText is required"),
+  searchText: z
+    .string()
+    .min(1, "searchText is required")
+    .max(255, "searchText length cannot exceed 255 characters (Word API limit)"),
   replaceText: z.string(),
   options: ReplaceOptionsSchema.optional(),
 });
@@ -801,13 +828,16 @@ export const AddStyleResponseSchema = BaseResponseSchema.extend({
  * Request schema for word:apply:style
  */
 export const ApplyStyleRequestSchema = BaseRequestSchema.extend({
-  styleName: z.string().min(1, "Style name is required"),
+  styleName: z.string().min(1).optional(),
+  format: TextFormatSchema.optional(),
   target: z.enum(["selection", "paragraph"]).optional(),
   locator: z.any().optional(), // Locator is complex, use any for now
+}).refine((data) => data.styleName || data.format, {
+  message: "Either styleName or format must be provided",
 });
 
 /**
- * Apply style result schema
+ * Apply style or format result schema
  */
 export const ApplyStyleResultSchema = z.object({
   success: z.boolean(),
@@ -832,3 +862,56 @@ export type AddStyleResponse = z.infer<typeof AddStyleResponseSchema>;
 export type ApplyStyleRequest = z.infer<typeof ApplyStyleRequestSchema>;
 export type ApplyStyleResult = z.infer<typeof ApplyStyleResultSchema>;
 export type ApplyStyleResponse = z.infer<typeof ApplyStyleResponseSchema>;
+
+// ============================================================================
+// Select Text Schemas
+// ============================================================================
+
+/**
+ * Search options schema
+ */
+export const SelectTextSearchOptionsSchema = z.object({
+  matchCase: z.boolean().optional(),
+  matchWholeWord: z.boolean().optional(),
+  matchWildcards: z.boolean().optional(),
+});
+
+/**
+ * Request schema for word:select:text
+ */
+export const SelectTextRequestSchema = BaseRequestSchema.extend({
+  searchText: z
+    .string()
+    .min(1, "searchText is required")
+    .max(255, "searchText length cannot exceed 255 characters (Word API limit)"),
+  searchOptions: SelectTextSearchOptionsSchema.optional(),
+  selectionMode: z.enum(["select", "start", "end"]).optional(),
+  selectIndex: z.number().int().positive().optional(),
+});
+
+/**
+ * Select text result schema
+ */
+export const SelectTextResultSchema = z.object({
+  success: z.boolean(),
+  matchCount: z.number().int().nonnegative(),
+  selectedIndex: z.number().int().positive(),
+  selectedText: z.string(),
+  selectionInfo: SelectionInfoSchema.optional(),
+});
+
+/**
+ * Response schema for word:select:text
+ */
+export const SelectTextResponseSchema = BaseResponseSchema.extend({
+  data: SelectTextResultSchema.optional(),
+});
+
+// ============================================================================
+// Select Text Type Exports
+// ============================================================================
+
+export type SelectTextSearchOptions = z.infer<typeof SelectTextSearchOptionsSchema>;
+export type SelectTextRequest = z.infer<typeof SelectTextRequestSchema>;
+export type SelectTextResult = z.infer<typeof SelectTextResultSchema>;
+export type SelectTextResponse = z.infer<typeof SelectTextResponseSchema>;

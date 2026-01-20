@@ -10,6 +10,11 @@
 import type { TextFormatExtended, RangeLocator } from "./types";
 
 /**
+ * Word API 搜索字符串长度限制 / Word API search string length limit
+ */
+const MAX_SEARCH_LENGTH = 255;
+
+/**
  * 查找选项 / Search Options
  */
 export interface SearchOptions {
@@ -310,6 +315,21 @@ async function getRangeByLocator(
  */
 export async function replaceText(options: ReplaceTextOptions): Promise<ReplaceResult> {
   const { locator, newText, format, replaceAll = false } = options;
+
+  // 验证搜索文本长度（仅对 search 模式）/ Validate search text length (search mode only)
+  if (locator.type === "search") {
+    if (locator.searchText.length > MAX_SEARCH_LENGTH) {
+      console.error(
+        `搜索文本过长 (${locator.searchText.length} > ${MAX_SEARCH_LENGTH}) / ` +
+          `Search text too long (${locator.searchText.length} > ${MAX_SEARCH_LENGTH})`
+      );
+      return {
+        count: 0,
+        success: false,
+        error: `搜索文本长度不能超过 ${MAX_SEARCH_LENGTH} 字符 / Search text length cannot exceed ${MAX_SEARCH_LENGTH} characters`,
+      };
+    }
+  }
 
   try {
     return await Word.run(async (context) => {
