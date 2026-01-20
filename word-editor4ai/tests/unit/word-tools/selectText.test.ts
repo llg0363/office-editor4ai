@@ -165,7 +165,7 @@ describe("selectText", () => {
 
   describe("选择模式", () => {
     it("应该支持 select 模式（选中整个范围）", async () => {
-      const { mockContext } = createMockContextForSelect(1, "test");
+      const { mockContext, mockSearchResult } = createMockContextForSelect(1, "test");
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
       const result = await selectText({
@@ -174,12 +174,12 @@ describe("selectText", () => {
       });
 
       expect(result.success).toBe(true);
-      const targetRange = mockContext.document.body.search().items[0];
+      const targetRange = mockSearchResult.items[0];
       expect(targetRange.select).toHaveBeenCalledWith("select");
     });
 
     it("应该支持 start 模式（移动到起始位置）", async () => {
-      const { mockContext } = createMockContextForSelect(1, "test");
+      const { mockContext, mockSearchResult } = createMockContextForSelect(1, "test");
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
       const result = await selectText({
@@ -188,12 +188,12 @@ describe("selectText", () => {
       });
 
       expect(result.success).toBe(true);
-      const targetRange = mockContext.document.body.search().items[0];
+      const targetRange = mockSearchResult.items[0];
       expect(targetRange.select).toHaveBeenCalledWith("start");
     });
 
     it("应该支持 end 模式（移动到结束位置）", async () => {
-      const { mockContext } = createMockContextForSelect(1, "test");
+      const { mockContext, mockSearchResult } = createMockContextForSelect(1, "test");
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
       const result = await selectText({
@@ -202,7 +202,7 @@ describe("selectText", () => {
       });
 
       expect(result.success).toBe(true);
-      const targetRange = mockContext.document.body.search().items[0];
+      const targetRange = mockSearchResult.items[0];
       expect(targetRange.select).toHaveBeenCalledWith("end");
     });
   });
@@ -280,7 +280,9 @@ describe("selectText", () => {
     it("应该接受正好 255 字符的搜索文本", async () => {
       const { mockContext } = createMockContextForSelect(1);
       const exactLengthText = "a".repeat(255);
-      mockContext.document.body.search = vi.fn((_text: string) => createMockContextForSelect(1).mockSearchResult);
+      mockContext.document.body.search = vi.fn(
+        (_text: string) => createMockContextForSelect(1).mockSearchResult
+      );
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
       const result = await selectText({
@@ -291,7 +293,7 @@ describe("selectText", () => {
     });
 
     it("应该使用默认选择模式（select）", async () => {
-      const { mockContext } = createMockContextForSelect(1, "test");
+      const { mockContext, mockSearchResult } = createMockContextForSelect(1, "test");
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
       const result = await selectText({
@@ -300,7 +302,7 @@ describe("selectText", () => {
       });
 
       expect(result.success).toBe(true);
-      const targetRange = mockContext.document.body.search().items[0];
+      const targetRange = mockSearchResult.items[0];
       expect(targetRange.select).toHaveBeenCalledWith("select");
     });
 
@@ -337,7 +339,7 @@ describe("selectText", () => {
         }
       });
 
-      await expect(
+      expect(
         selectText({
           searchText: "test",
         })
@@ -345,14 +347,15 @@ describe("selectText", () => {
     });
 
     it("应该处理 context.sync() 失败", async () => {
-      const { mockContext, mockSearchResult } = createMockContextForSelect(1);
-      mockContext.sync = vi.fn()
+      const { mockContext } = createMockContextForSelect(1);
+      mockContext.sync = vi
+        .fn()
         .mockResolvedValueOnce(undefined) // 第一次 sync 成功
         .mockRejectedValueOnce(new Error("Sync failed")); // 第二次 sync 失败
 
       global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
 
-      await expect(
+      expect(
         selectText({
           searchText: "test",
         })

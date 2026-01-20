@@ -23,7 +23,7 @@ import {
   Divider,
   tokens,
 } from "@fluentui/react-components";
-import { selectText, type SelectTextOptions } from "../../../word-tools";
+import { selectText, type SelectTextOptions } from "@/word-tools";
 
 const useStyles = makeStyles({
   container: {
@@ -254,7 +254,7 @@ export const SelectTextDebug: React.FC = () => {
                 <strong>选中的索引:</strong> {result.details.selectedIndex}
               </div>
               <div>
-                <strong>选中的文本:</strong> "{result.details.selectedText}"
+                <strong>选中的文本:</strong> &quot;{result.details.selectedText}&quot;
               </div>
               {result.details.selectionInfo && (
                 <>

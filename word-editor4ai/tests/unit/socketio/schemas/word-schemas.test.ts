@@ -618,7 +618,7 @@ describe("Word Socket.IO Schemas", () => {
           fontSize: 14,
           fontName: "Arial",
           color: "#FF0000",
-          underline: "single",
+          underline: "Single",
         };
 
         const result = TextFormatSchema.safeParse(validFormat);

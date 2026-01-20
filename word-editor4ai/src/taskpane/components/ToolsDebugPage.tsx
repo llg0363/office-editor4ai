@@ -24,7 +24,7 @@ import { ReplaceSelection } from "./tools/ReplaceSelection";
 import { CursorControlDebug } from "./tools/CursorControlDebug";
 import { ReplaceTextDebug } from "./tools/ReplaceTextDebug";
 import { ReplaceImageDebug } from "./tools/ReplaceImageDebug";
-import { appendText } from "../../word-tools";
+import { appendText } from "@/word-tools";
 import { AppendTextDebug } from "./tools/AppendTextDebug";
 import { InsertImageDebug } from "./tools/InsertImageDebug";
 import { CreateTableDebug } from "./tools/CreateTableDebug";
