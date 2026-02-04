@@ -99,6 +99,80 @@ export type GoToTargetType =
   | "Footnote"; // 脚注 / Footnote
 
 // ============================================================================
+// 辅助函数 / Helper Functions
+// ============================================================================
+
+/**
+ * 推断选区类型（兼容不支持 Selection.type 的平台）
+ * Infer selection type (compatible with platforms that don't support Selection.type)
+ *
+ * @remarks
+ * Selection.type 属性需要 WordApiDesktop 1.4（仅 Windows 桌面版）
+ * Selection.type property requires WordApiDesktop 1.4 (Windows Desktop only)
+ * 在 Word Online / Mac 上，selection.type 将返回 null/undefined
+ * On Word Online / Mac, selection.type will return null/undefined
+ *
+ * @param selection - 加载了 type 和 isEmpty 属性的 Selection 对象
+ * @returns 选区类型 / Selection type
+ */
+function inferSelectionType(selection: {
+  type?: unknown;
+  isEmpty: boolean;
+}): "NoSelection" | "InsertionPoint" | "Normal" {
+  if (selection.type != null) {
+    // 直接使用 API 返回的类型（Windows Desktop）
+    // Use API-returned type directly (Windows Desktop)
+    return selection.type as "NoSelection" | "InsertionPoint" | "Normal";
+  }
+  // 降级：基于 isEmpty 推断类型（Word Online / Mac）
+  // Fallback: infer type from isEmpty (Word Online / Mac)
+  if (selection.isEmpty) {
+    return "InsertionPoint";
+  }
+  return "Normal";
+}
+
+/**
+ * 构建规范化的 SelectionInfo 对象
+ * Build normalized SelectionInfo object
+ *
+ * @remarks
+ * 修复 Mac 平台可能返回 start > end 的问题
+ * Fix Mac platform may return start > end issue
+ *
+ * @param selection - 已加载属性的 Selection 对象
+ * @returns 规范化的 SelectionInfo
+ */
+function buildSelectionInfo(selection: {
+  type?: unknown;
+  isEmpty: boolean;
+  start: number;
+  end: number;
+  text: string;
+}): SelectionInfo {
+  // 规范化 start/end 值（修复 Mac 平台可能返回 start > end 的问题）
+  let start = selection.start;
+  let end = selection.end;
+  if (start > end) {
+    // 交换值，确保 start <= end
+    [start, end] = [end, start];
+  }
+  // 对于 InsertionPoint，确保 start === end
+  if (selection.isEmpty && start !== end) {
+    // 使用较小的值作为光标位置
+    end = start;
+  }
+
+  return {
+    isEmpty: selection.isEmpty,
+    type: inferSelectionType(selection),
+    start,
+    end,
+    text: selection.text,
+  };
+}
+
+// ============================================================================
 // 工具函数实现 / Tool Function Implementations
 // ============================================================================
 
@@ -137,17 +211,61 @@ export async function getSelection(): Promise<SelectionInfo> {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- getSelection() returns Selection type with special methods
       const selection = context.document.getSelection() as any;
 
-      // 加载选区属性 / Load selection properties
-      selection.load(["text", "isEmpty", "start", "end", "type"]);
-      await context.sync();
+      // 检查 WordApiDesktop 1.4 支持（start/end/type 属性需要此 API 集）
+      // Check WordApiDesktop 1.4 support (start/end/type properties require this API set)
+      const supportsDesktop14 = Office.context.requirements.isSetSupported("WordApiDesktop", "1.4");
 
-      return {
-        isEmpty: selection.isEmpty,
-        type: selection.type as "NoSelection" | "InsertionPoint" | "Normal",
-        start: selection.start,
-        end: selection.end,
-        text: selection.text,
-      };
+      if (supportsDesktop14) {
+        // 支持 WordApiDesktop 1.4：直接加载所有属性
+        // WordApiDesktop 1.4 supported: load all properties directly
+        selection.load(["text", "isEmpty", "start", "end", "type"]);
+        await context.sync();
+        return buildSelectionInfo(selection);
+      } else {
+        // 不支持 WordApiDesktop 1.4：使用替代方法计算位置
+        // WordApiDesktop 1.4 not supported: use alternative method to calculate position
+        selection.load(["text", "isEmpty"]);
+        await context.sync();
+
+        // 通过计算选区相对于文档开头的偏移来获取 start/end
+        // Calculate start/end by computing offset from document start
+        let start: number | undefined;
+        let end: number | undefined;
+
+        if (!selection.isEmpty) {
+          // 有选区时：计算选区前的文本长度作为 start
+          // When has selection: calculate text length before selection as start
+          const docStart = context.document.body.getRange(Word.RangeLocation.start);
+          const selectionStart = selection.getRange(Word.RangeLocation.start);
+          const beforeRange = docStart.expandTo(selectionStart);
+          beforeRange.load("text");
+          await context.sync();
+          start = beforeRange.text.length;
+          end = start + (selection.text?.length || 0);
+        } else {
+          // 光标位置：计算光标前的文本长度
+          // Cursor position: calculate text length before cursor
+          const docStart = context.document.body.getRange(Word.RangeLocation.start);
+          const beforeRange = docStart.expandTo(selection);
+          beforeRange.load("text");
+          await context.sync();
+          start = beforeRange.text.length;
+          end = start;
+        }
+
+        // 推断选区类型
+        const type: "NoSelection" | "InsertionPoint" | "Normal" = selection.isEmpty
+          ? "InsertionPoint"
+          : "Normal";
+
+        return {
+          isEmpty: selection.isEmpty,
+          type,
+          start,
+          end,
+          text: selection.text,
+        };
+      }
     });
   } catch (error) {
     console.error("获取选区信息失败 / Failed to get selection info:", error);
@@ -476,16 +594,11 @@ export async function moveCursor(options: MoveCursorOptions): Promise<SelectionI
       }
 
       // 加载并返回选区信息 / Load and return selection info
+      // Note: 'type' property requires WordApiDesktop 1.4 (Windows Desktop only)
       selection.load(["text", "isEmpty", "start", "end", "type"]);
       await context.sync();
 
-      return {
-        isEmpty: selection.isEmpty,
-        type: selection.type as "NoSelection" | "InsertionPoint" | "Normal",
-        start: selection.start,
-        end: selection.end,
-        text: selection.text,
-      };
+      return buildSelectionInfo(selection);
     });
   } catch (error) {
     console.error("移动光标失败 / Failed to move cursor:", error);
@@ -568,16 +681,11 @@ export async function expandSelection(options: ExpandSelectionOptions): Promise<
       }
 
       // 加载并返回选区信息 / Load and return selection info
+      // Note: 'type' property requires WordApiDesktop 1.4 (Windows Desktop only)
       selection.load(["text", "isEmpty", "start", "end", "type"]);
       await context.sync();
 
-      return {
-        isEmpty: selection.isEmpty,
-        type: selection.type as "NoSelection" | "InsertionPoint" | "Normal",
-        start: selection.start,
-        end: selection.end,
-        text: selection.text,
-      };
+      return buildSelectionInfo(selection);
     });
   } catch (error) {
     console.error("扩展选区失败 / Failed to expand selection:", error);

@@ -164,8 +164,30 @@ export async function selectText(options: SelectTextOptions): Promise<SelectText
       // 7. 获取选区信息 / Get selection info after selection
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Selection type has 'type' property at runtime but not in TypeScript types
       const selection = context.document.getSelection() as any;
+      // Note: 'type' property requires WordApiDesktop 1.4 (Windows Desktop only)
       selection.load(["type", "text", "start", "end", "isEmpty"]);
       await context.sync();
+
+      // 推断选区类型（兼容不支持 Selection.type 的平台）
+      // Infer selection type (compatible with platforms that don't support Selection.type)
+      let selectionType: "Normal" | "NoSelection" | "InsertionPoint";
+      if (selection.type != null) {
+        selectionType = selection.type;
+      } else {
+        // 降级：基于 isEmpty 推断类型（Word Online / Mac）
+        selectionType = selection.isEmpty ? "InsertionPoint" : "Normal";
+      }
+
+      // 规范化 start/end 值（修复 Mac 平台可能返回 start > end 的问题）
+      // Normalize start/end values (fix Mac platform may return start > end)
+      let start = selection.start;
+      let end = selection.end;
+      if (start > end) {
+        [start, end] = [end, start];
+      }
+      if (selection.isEmpty && start !== end) {
+        end = start;
+      }
 
       // 8. 返回结果 / Return result
       return {
@@ -174,10 +196,10 @@ export async function selectText(options: SelectTextOptions): Promise<SelectText
         selectedIndex: index,
         selectedText: targetRange.text || "",
         selectionInfo: {
-          type: selection.type,
+          type: selectionType,
           text: selection.text,
-          start: selection.start,
-          end: selection.end,
+          start,
+          end,
           isEmpty: selection.isEmpty,
         },
       };
