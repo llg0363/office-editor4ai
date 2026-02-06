@@ -22,7 +22,8 @@
       "Bash(pnpm --filter word-editor4ai build:*)",
       "Bash(pnpm test:*)",
       "Skill(testing-checklist)",
-      "Skill(create-socketio-event)"
+      "Skill(create-socketio-event)",
+      "WebFetch(domain:doc.turingfocus.cn)"
     ]
   }
 }

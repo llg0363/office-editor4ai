@@ -144,22 +144,20 @@ lsof -ti:3002 | xargs kill -9  # macOS
   - 长篇故事 (Epic) - 相关缺陷、故事和任务集
   - 子任务 (Sub-task) - 大任务中的小任务
 
-### Confluence 空间
-- **空间名称**: OFFICE4AI-Workspace-Socket.IO
-- **空间 Key**: `OFFICE4AI`
-- **空间 ID**: 29655042
-- **访问地址**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI
-- **用途**: Socket.IO API 协议文档和规范
+### OASP 协议文档
+- **文档地址**: https://doc.turingfocus.cn/oasp/latest/specification/
+- **用途**: Socket.IO API 协议规范（OASP - Office AI Service Protocol）
+- **主要章节**:
+  - [事件规范](https://doc.turingfocus.cn/oasp/latest/specification/events/)
+  - [Word 事件](https://doc.turingfocus.cn/oasp/latest/specification/events-word/)
+  - [错误码参考](https://doc.turingfocus.cn/oasp/latest/specification/error-codes/)
 
 ### 快速链接
 - **Jira 项目**: https://turingfocus.atlassian.net/browse/OF4AI
-- **Confluence 首页**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/overview
-- **Word 事件索引**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29851649
+- **OASP 协议首页**: https://doc.turingfocus.cn/oasp/latest/
 
 ### 使用 MCP 工具管理项目
-可以通过 MCP 工具直接与 Jira 和 Confluence 交互：
+可以通过 MCP 工具直接与 Jira 交互：
 - 创建/查询/更新 Jira 问题
 - 添加评论和状态流转
-- 创建/更新 Confluence 文档
-- 搜索和浏览文档内容
 

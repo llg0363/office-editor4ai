@@ -1,40 +1,38 @@
 ---
 name: socketio-standard
-description: 管理 Socket.IO API 标准在 Confluence 上的文档维护
+description: 查阅和维护 Socket.IO API 标准协议文档（OASP）
 usage: |-
-  对我说："帮我在 Confluence 上创建 Socket.IO 事件文档"
-  或者："更新 Socket.IO API 标准文档"
-  或者说："添加新事件的 Confluence 页面"
+  对我说："查看 Socket.IO 事件协议"
+  或者："OASP 协议中 word:get:styles 的定义是什么"
+  或者说："帮我理解协议规范"
 ---
 
-# Socket.IO API 标准文档维护指南
+# Socket.IO API 标准文档指南（OASP）
 
 ## 概述
 
-本 Skill 用于维护 Office4AI 项目的 Socket.IO API 标准文档，文档托管在 Confluence 空间 `OFFICE4AI-Workspace-Socket.IO`。
+本 Skill 用于查阅和理解 Office4AI 项目的 Socket.IO API 标准协议（OASP - Office AI Service Protocol）。
 
-## Confluence 空间信息
+## OASP 协议文档
 
-- **空间**: OFFICE4AI-Workspace-Socket.IO
-- **URL**: https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI
-- **Cloud ID**: https://turingfocus.atlassian.net
+- **文档首页**: https://doc.turingfocus.cn/oasp/latest/
+- **协议规范**: https://doc.turingfocus.cn/oasp/latest/specification/
+- **Word 事件**: https://doc.turingfocus.cn/oasp/latest/specification/events-word/
+- **错误码参考**: https://doc.turingfocus.cn/oasp/latest/specification/error-codes/
 
-## 页面结构
+## 文档结构
 
 ```
-Socket.IO API 标准 (首页)
-├── 01-基础规范
+OASP 协议文档
+├── 规范概述 (specification/)
+├── 事件规范 (events/)
 │   ├── 事件命名规范
-│   ├── 数据结构定义
-│   ├── 错误码参考
-│   └── 错误处理最佳实践
-├── 02-Word 事件
-│   ├── Word 事件索引
-│   └── (各事件页面)
-├── 03-PowerPoint 事件
-├── 04-Excel 事件
-├── 05-客户端上报事件
-└── 变更日志
+│   └── 数据结构定义
+├── Word 事件 (events-word/)
+│   └── 各事件详细定义
+├── PowerPoint 事件 (events-ppt/)
+├── Excel 事件 (events-excel/)
+└── 错误码参考 (error-codes/)
 ```
 
 ## 事件页面模板
@@ -136,7 +134,7 @@ class EventResponse(BaseResponse):
 
 ## 错误码
 
-完整错误码参考 [错误码参考页面](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29786113)。
+完整错误码参考 [错误码参考](https://doc.turingfocus.cn/oasp/latest/specification/error-codes/)。
 
 | 类别 | 范围 |
 |------|------|
@@ -149,18 +147,16 @@ class EventResponse(BaseResponse):
 
 - 遵循语义化版本 (SemVer)
 - Breaking Change 需要升级 major 版本
-- 所有变更记录在 [变更日志](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/CHANGELOG) 页面
 
-## 维护流程
+## 协议维护流程
 
 1. **新增事件**：
-   - 按照事件页面模板创建新页面
-   - 添加到对应平台的事件索引
-   - 更新首页的快速导航（如需要）
+   - 联系协议维护者在 OASP 文档中添加事件定义
+   - Add-In 实现对应功能
 
 2. **更新事件**：
-   - 直接编辑事件页面
-   - 记录变更原因
+   - 提出修改建议
+   - 协议维护者评审后更新文档
 
 3. **审核要点**：
    - 命名一致性
@@ -172,69 +168,61 @@ class EventResponse(BaseResponse):
 ### 快速查找路径
 
 **场景 1: 查找某个事件的定义**
-1. 进入对应平台的事件索引页：
-   - [Word 事件索引](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29851649)
-   - [PPT 事件索引](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/PPT事件索引)
-   - [Excel 事件索引](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/Excel事件索引)
-2. 在索引表格中找到事件
-3. 点击链接进入详细定义页面
+1. 进入对应平台的事件页面：
+   - [Word 事件](https://doc.turingfocus.cn/oasp/latest/specification/events-word/)
+   - [PPT 事件](https://doc.turingfocus.cn/oasp/latest/specification/events-ppt/)
+   - [Excel 事件](https://doc.turingfocus.cn/oasp/latest/specification/events-excel/)
+2. 使用页面内搜索或目录导航找到事件
+3. 查看详细定义
 
 **场景 2: 查找错误码**
-- 直接访问 [错误码参考](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29786113)
+- 直接访问 [错误码参考](https://doc.turingfocus.cn/oasp/latest/specification/error-codes/)
 - 使用 Ctrl+F 搜索错误码或描述
 
 **场景 3: 快速上手/了解概况**
-1. 访问 [首页](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/overview)
-2. 阅读"核心概念（5 分钟了解）"部分
-3. 根据需要查看基础规范
+1. 访问 [OASP 首页](https://doc.turingfocus.cn/oasp/latest/)
+2. 阅读规范概述
+3. 根据需要查看具体事件定义
 
 **场景 4: 处理错误**
-1. 查看 [错误处理最佳实践](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29818881)
-2. 参考 [错误码参考](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29786113)
-3. 查看具体事件页面的"可能的错误"部分
+1. 参考 [错误码参考](https://doc.turingfocus.cn/oasp/latest/specification/error-codes/)
+2. 查看具体事件页面的"可能的错误"部分
 
 ### 文档导航结构
 
 ```
 首次访问？
   ↓
-首页 (5分钟了解核心概念)
+OASP 首页 (了解核心概念)
   ↓
 需要知道什么？
-  ├─ 事件怎么命名？ → 事件命名规范
-  ├─ 数据结构是什么？ → 数据结构定义
-  ├─ 遇到错误怎么办？ → 错误码参考 + 错误处理最佳实践
-  └─ 使用某个事件？ → 平台索引 → 事件详情页
+  ├─ 事件怎么命名？ → 事件规范
+  ├─ 数据结构是什么？ → 事件规范 - 数据结构
+  ├─ 遇到错误怎么办？ → 错误码参考
+  └─ 使用某个事件？ → 平台事件页面 → 事件详情
 ```
 
 ### 阅读技巧
 
-1. **利用 Confluence 搜索**
-   - 使用事件名称搜索（如 `word:insert:text`）
-   - 使用标签过滤（如 `word` + `insert`）
+1. **使用页面搜索**
+   - 使用 Ctrl+F 搜索事件名称（如 `word:insert:text`）
+   - 使用页面目录快速导航
 
-2. **使用标签筛选**
-   - 按平台筛选: `word`, `ppt`, `excel`
-   - 按操作筛选: `get`, `insert`, `update`, `delete`
-   - 按状态筛选: `stable`, `deprecated`
-
-3. **收藏常用页面**
-   - 首页
-   - 对应平台的事件索引
-   - 错误码参考
+2. **按平台查找**
+   - Word 事件: `events-word/`
+   - PPT 事件: `events-ppt/`
+   - Excel 事件: `events-excel/`
 
 ### 常见问题快速索引
 
 | 问题 | 查看 |
 |------|------|
-| 事件怎么命名？ | [事件命名规范](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29622539) |
-| 请求/响应结构是什么？ | [数据结构定义](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29491202) |
-| 错误码 3002 是什么？ | [错误码参考](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29786113) |
-| 如何处理错误？ | [错误处理最佳实践](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29818881) |
-| Word 有哪些事件？ | [Word 事件索引](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29851649) |
-| word:insert:text 怎么用？ | [word:insert:text 事件页](https://turingfocus.atlassian.net/wiki/spaces/OFFICE4AI/pages/29753356) |
+| 事件怎么命名？ | [事件规范](https://doc.turingfocus.cn/oasp/latest/specification/events/) |
+| 请求/响应结构是什么？ | [事件规范](https://doc.turingfocus.cn/oasp/latest/specification/events/) |
+| 错误码是什么意思？ | [错误码参考](https://doc.turingfocus.cn/oasp/latest/specification/error-codes/) |
+| Word 有哪些事件？ | [Word 事件](https://doc.turingfocus.cn/oasp/latest/specification/events-word/) |
+| word:get:styles 怎么用？ | [word:get:styles](https://doc.turingfocus.cn/oasp/latest/specification/events-word/#wordgetstyles) |
 
 ## 相关文档
 
-- [方案文档](../../docs/CONFLUENCE_STANDARD_PLAN.md)
-- [原 API 标准](../../docs/SOCKET_IO_API_STANDARD.md) (待删除)
+- [本地 API 标准参考](../../docs/SOCKET_IO_API_STANDARD.md)
