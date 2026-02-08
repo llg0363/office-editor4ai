@@ -14,6 +14,7 @@ import { makeStyles } from "@fluentui/react-components";
 import Sidebar from "./Sidebar";
 import HomePage from "./HomePage";
 import ToolsDebugPage from "./ToolsDebugPage";
+import CallRecordPage from "./CallRecordPage";
 
 const useStyles = makeStyles({
   root: {
@@ -154,6 +155,8 @@ const App: React.FC = () => {
       case "update":
       case "query":
         return <ToolsDebugPage selectedTool={currentTool} />;
+      case "call-records":
+        return <CallRecordPage />;
       default:
         return <HomePage />;
     }

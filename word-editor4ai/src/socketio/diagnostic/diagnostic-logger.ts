@@ -27,9 +27,19 @@ export class DiagnosticLogger {
       enabled: config?.enabled ?? true,
       maxLifecycleHistory: config?.maxLifecycleHistory ?? 100,
       logLevel: config?.logLevel ?? "debug",
+      storePayload: config?.storePayload ?? true,
+      maxPayloadSize: config?.maxPayloadSize ?? 5120,
+      persistToStorage: config?.persistToStorage ?? true,
+      maxPersistRecords: config?.maxPersistRecords ?? 100,
+      storageKey: config?.storageKey ?? "call-records",
     };
     this.logger = logger;
     this.metricsCalculator = new PerformanceMetricsCalculator();
+
+    // Load persisted records from localStorage
+    if (this.config.persistToStorage) {
+      this.loadFromStorage();
+    }
 
     this.log("debug", "DiagnosticLogger initialized", this.config);
   }
@@ -39,9 +49,9 @@ export class DiagnosticLogger {
    *
    * @param requestId - Request ID
    * @param event - Event name
-   * @param _data - Request data (unused but kept for interface consistency)
+   * @param data - Request data
    */
-  logEventReceived(requestId: string, event: string, _data: BaseRequest): void {
+  logEventReceived(requestId: string, event: string, data: BaseRequest): void {
     if (!this.config.enabled) return;
 
     const lifecycle: EventLifecycle = {
@@ -50,6 +60,10 @@ export class DiagnosticLogger {
       receivedAt: Date.now(),
       status: "pending",
     };
+
+    if (this.config.storePayload) {
+      lifecycle.requestPayload = this.truncatePayload(data);
+    }
 
     this.lifecycles.set(requestId, lifecycle);
 
@@ -118,8 +132,9 @@ export class DiagnosticLogger {
    * @param requestId - Request ID
    * @param success - Whether the request succeeded
    * @param error - Error if failed
+   * @param responseData - Response payload to store
    */
-  logCompleted(requestId: string, success: boolean, error?: Error): void {
+  logCompleted(requestId: string, success: boolean, error?: Error, responseData?: unknown): void {
     if (!this.config.enabled) return;
 
     const lifecycle = this.lifecycles.get(requestId);
@@ -144,6 +159,10 @@ export class DiagnosticLogger {
       };
     }
 
+    if (this.config.storePayload && responseData !== undefined) {
+      lifecycle.responsePayload = this.truncatePayload(responseData);
+    }
+
     // Calculate metrics
     const queueTime =
       lifecycle.queuedAt && lifecycle.processingStartedAt
@@ -165,6 +184,11 @@ export class DiagnosticLogger {
 
     // Remove from active lifecycles
     this.lifecycles.delete(requestId);
+
+    // Persist to localStorage
+    if (this.config.persistToStorage) {
+      this.persistToStorage();
+    }
 
     this.log(
       success ? "debug" : "error",
@@ -237,6 +261,15 @@ export class DiagnosticLogger {
   }
 
   /**
+   * Export all lifecycle records as JSON string
+   *
+   * @returns JSON string of all records
+   */
+  exportRecords(): string {
+    return JSON.stringify(this.lifecycleHistory, null, 2);
+  }
+
+  /**
    * Clear all lifecycle data
    */
   clear(): void {
@@ -245,7 +278,65 @@ export class DiagnosticLogger {
     this.metricsCalculator.reset();
     this.peakQueueLength = 0;
 
+    if (this.config.persistToStorage) {
+      try {
+        localStorage.removeItem(this.config.storageKey);
+      } catch {
+        // Ignore storage errors during clear
+      }
+    }
+
     this.log("debug", "Diagnostic data cleared");
+  }
+
+  /**
+   * Truncate payload if it exceeds maxPayloadSize
+   *
+   * @param data - Payload data
+   * @returns Original data or truncated marker
+   */
+  private truncatePayload(data: unknown): unknown {
+    try {
+      const json = JSON.stringify(data);
+      if (json.length > this.config.maxPayloadSize) {
+        return {
+          __truncated: true,
+          __originalSize: json.length,
+          __preview: json.slice(0, this.config.maxPayloadSize),
+        };
+      }
+      return data;
+    } catch {
+      return { __truncated: true, __originalSize: -1, __preview: "[unserializable]" };
+    }
+  }
+
+  /**
+   * Persist lifecycle history to localStorage
+   */
+  private persistToStorage(): void {
+    try {
+      const records = this.lifecycleHistory.slice(-this.config.maxPersistRecords);
+      localStorage.setItem(this.config.storageKey, JSON.stringify(records));
+    } catch (e) {
+      this.log("warn", "Failed to persist records to localStorage", e);
+    }
+  }
+
+  /**
+   * Load lifecycle history from localStorage
+   */
+  private loadFromStorage(): void {
+    try {
+      const data = localStorage.getItem(this.config.storageKey);
+      if (data) {
+        const records: EventLifecycle[] = JSON.parse(data);
+        this.lifecycleHistory = records;
+        this.log("debug", `Loaded ${records.length} records from localStorage`);
+      }
+    } catch (e) {
+      this.log("warn", "Failed to load records from localStorage", e);
+    }
   }
 
   /**

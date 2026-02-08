@@ -37,6 +37,10 @@ export interface EventLifecycle {
   status: LifecycleStatus;
   /** Error information (if failed) */
   error?: ErrorContext;
+  /** Request payload (when storePayload is enabled) */
+  requestPayload?: unknown;
+  /** Response payload (when storePayload is enabled) */
+  responsePayload?: unknown;
 }
 
 /**
@@ -78,6 +82,18 @@ export interface PerformanceMetrics {
 }
 
 /**
+ * Truncated payload marker
+ */
+export interface TruncatedPayload {
+  /** Marker indicating the payload was truncated */
+  __truncated: true;
+  /** Original payload size in characters */
+  __originalSize: number;
+  /** Truncated preview of the payload */
+  __preview: string;
+}
+
+/**
  * Diagnostic logger configuration
  */
 export interface DiagnosticConfig {
@@ -87,4 +103,14 @@ export interface DiagnosticConfig {
   maxLifecycleHistory: number;
   /** Log level */
   logLevel: "debug" | "info" | "warn" | "error";
+  /** Whether to store request/response payloads in lifecycle records */
+  storePayload: boolean;
+  /** Maximum payload size in characters before truncation (default: 5120 = 5KB) */
+  maxPayloadSize: number;
+  /** Whether to persist records to localStorage */
+  persistToStorage: boolean;
+  /** Maximum number of records to persist (default: 100) */
+  maxPersistRecords: number;
+  /** localStorage key for persisted records (default: 'call-records') */
+  storageKey: string;
 }

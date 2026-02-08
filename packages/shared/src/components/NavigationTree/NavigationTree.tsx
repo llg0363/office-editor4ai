@@ -1,7 +1,7 @@
 /**
  * 文件名: NavigationTree.tsx
  * 创建日期: 2025/1/9
- * 描述: 共享的导航树组件，支持展开/折叠和二级菜单
+ * 描述: 共享的导航树组件，支持展开/折叠和多级菜单
  */
 
 import * as React from 'react';
@@ -147,14 +147,52 @@ const useStyles = makeStyles({
   submenuItemActive: {
     backgroundColor: tokens.colorNeutralBackground3Selected,
   },
+  // Level 3: deeper indentation for nested submenu items
+  subSubmenuItem: {
+    width: '100%',
+    justifyContent: 'flex-start',
+    padding: '8px 12px 8px 54px',
+    height: '38px',
+    minWidth: 'unset',
+  },
+  // Nested accordion header (level 2 group inside level 1 group)
+  nestedAccordionHeader: {
+    padding: '8px 12px 8px 38px',
+    height: '40px',
+    minWidth: 'unset',
+  },
 });
+
+/**
+ * Recursively collect initial expanded state from navigation items
+ */
+function collectExpandedState(items: NavigationItem[], state: ExpandedStateMap): void {
+  items.forEach((item) => {
+    if (item.type === 'group' && item.defaultExpanded) {
+      state[item.id] = true;
+    }
+    if (item.children) {
+      collectExpandedState(item.children, state);
+    }
+  });
+}
+
+/**
+ * Recursively check if any descendant matches the selectedId
+ */
+function hasActiveDescendant(item: NavigationItem, selectedId?: string): boolean {
+  if (!selectedId || !item.children) return false;
+  return item.children.some(
+    (child) => child.id === selectedId || hasActiveDescendant(child, selectedId)
+  );
+}
 
 /**
  * NavigationTree 组件
  *
  * 提供一个可折叠的侧边栏导航树，支持：
  * - 展开/折叠模式
- * - 二级菜单（分组）
+ * - 多级菜单（支持 2-3 层嵌套分组）
  * - 键盘导航
  * - 无障碍支持
  */
@@ -182,14 +220,10 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
     transition: isResizing ? 'none' : 'width 0.3s ease',
   };
 
-  // 初始化展开状态
+  // 初始化展开状态（递归收集所有层级的 defaultExpanded）
   const initialExpandedState = useMemo(() => {
     const state: ExpandedStateMap = {};
-    config.groups.forEach((group) => {
-      if (group.type === 'group' && group.defaultExpanded) {
-        state[group.id] = true;
-      }
-    });
+    collectExpandedState(config.groups, state);
     return state;
   }, [config.groups]);
 
@@ -197,12 +231,16 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
 
   // 处理分组展开/折叠
   const handleToggleGroup = useCallback(
-    (groupId: string) => {
+    (groupId: string, groupItem?: NavigationItem) => {
       if (isCollapsed) {
-        // 折叠模式下点击分组，导航到第一个子项
-        const group = config.groups.find((g) => g.id === groupId);
+        // 折叠模式下点击分组，导航到第一个叶子子项
+        const group = groupItem || config.groups.find((g) => g.id === groupId);
         if (group && group.children && group.children.length > 0) {
-          onSelectionChange(group.children[0].id, groupId);
+          // Find first leaf item (may need to traverse nested groups)
+          const firstLeaf = findFirstLeaf(group);
+          if (firstLeaf) {
+            onSelectionChange(firstLeaf.id, groupId);
+          }
         }
       } else {
         // 展开模式下切换展开状态
@@ -258,17 +296,29 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
   const renderMenuItem = (
     item: NavigationItem,
     parentId?: string,
-    isSubmenu = false
+    depth = 0
   ) => {
     const Icon = item.icon;
     const isActive = selectedId === item.id;
-    const itemStyles = isSubmenu ? styles.submenuItem : styles.menuItem;
-    const activeStyles = isSubmenu ? styles.submenuItemActive : styles.menuItemActive;
+
+    // Determine style based on depth
+    let itemStyle: string;
+    let activeStyle: string;
+    if (depth === 0) {
+      itemStyle = styles.menuItem;
+      activeStyle = styles.menuItemActive;
+    } else if (depth === 1) {
+      itemStyle = styles.submenuItem;
+      activeStyle = styles.submenuItemActive;
+    } else {
+      itemStyle = styles.subSubmenuItem;
+      activeStyle = styles.submenuItemActive;
+    }
 
     const button = (
       <Button
         appearance="subtle"
-        className={`${itemStyles} ${isActive ? activeStyles : ''}`}
+        className={`${itemStyle} ${isActive ? activeStyle : ''}`}
         onClick={() => onSelectionChange(item.id, parentId)}
       >
         <div className={styles.menuItemContent}>
@@ -288,12 +338,11 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
     return button;
   };
 
-  // 渲染分组（可展开的菜单项）
-  const renderGroup = (group: NavigationItem) => {
+  // 渲染分组（可展开的菜单项）- 支持递归嵌套
+  const renderGroup = (group: NavigationItem, depth = 0) => {
     const Icon = group.icon;
     const isExpanded = expandedState[group.id] || false;
-    const hasActiveChild =
-      group.children?.some((child) => selectedId === child.id) || false;
+    const hasActiveChild = hasActiveDescendant(group, selectedId);
 
     // 子菜单
     const children = group.children || [];
@@ -306,7 +355,7 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
           className={`${styles.menuItem} ${styles.menuItemCollapsed} ${
             hasActiveChild ? styles.menuItemActive : ''
           }`}
-          onClick={() => handleToggleGroup(group.id)}
+          onClick={() => handleToggleGroup(group.id, group)}
         >
           <div className={styles.menuItemContent}>
             {renderIcon(Icon)}
@@ -335,14 +384,16 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
       </span>
     );
 
+    const headerStyle = depth === 0 ? styles.accordionHeader : styles.nestedAccordionHeader;
+
     const header = (
       <AccordionHeader
-        className={`${styles.accordionHeader} ${
+        className={`${headerStyle} ${
           hasActiveChild ? styles.menuItemActive : ''
         }`}
         expandIconPosition="end"
         expandIcon={chevronIcon}
-        onClick={() => handleToggleGroup(group.id)}
+        onClick={() => handleToggleGroup(group.id, group)}
       >
         <div className={styles.menuItemContent}>
           {renderIcon(Icon)}
@@ -354,7 +405,11 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
     const submenu = (
       <AccordionPanel>
         {children.map((child) => (
-          <div key={child.id}>{renderMenuItem(child, group.id, true)}</div>
+          <div key={child.id}>
+            {child.type === 'group'
+              ? renderNestedGroup(child, group.id, depth + 1)
+              : renderMenuItem(child, group.id, depth + 1)}
+          </div>
         ))}
       </AccordionPanel>
     );
@@ -371,6 +426,27 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
     );
   };
 
+  // 渲染嵌套分组（第 2+ 层的 group）
+  // Uses its own Accordion context for independent expand/collapse
+  const renderNestedGroup = (group: NavigationItem, _parentId: string, depth: number) => {
+    const isExpanded = expandedState[group.id] || false;
+
+    return (
+      <Accordion
+        multiple
+        openItems={isExpanded ? [group.id] : []}
+      >
+        {renderGroup(group, depth)}
+      </Accordion>
+    );
+  };
+
+  // Collect all expanded group IDs for the top-level Accordion
+  const topLevelOpenItems = useMemo(() => {
+    return Object.entries(expandedState)
+      .filter(([id, isOpen]) => isOpen && config.groups.some((g) => g.id === id))
+      .map(([key]) => key);
+  }, [expandedState, config.groups]);
 
   return (
     <div
@@ -392,7 +468,7 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
           onClick={onCollapsedChange}
           title={isCollapsed ? '展开侧边栏' : '折叠侧边栏'}
         >
-          <Navigation24Regular 
+          <Navigation24Regular
             className={`${styles.toggleIcon} ${
               isCollapsed ? styles.toggleIconCollapsed : ''
             }`}
@@ -413,19 +489,42 @@ export const NavigationTree = forwardRef<HTMLDivElement, NavigationTreeProps>(({
         {!isCollapsed ? (
           <Accordion
             multiple
-            openItems={Object.entries(expandedState)
-              .filter(([_, isOpen]) => isOpen)
-              .map(([key]) => key)}
+            openItems={topLevelOpenItems}
           >
-            {config.groups.map((group) => renderGroup(group))}
+            {config.groups.map((group) => {
+              // Top-level items can be either groups or leaf items
+              if (group.type === 'item') {
+                return <div key={group.id}>{renderMenuItem(group)}</div>;
+              }
+              return renderGroup(group, 0);
+            })}
           </Accordion>
         ) : (
-          config.groups.map((group) => renderGroup(group))
+          config.groups.map((group) => {
+            if (group.type === 'item') {
+              return <div key={group.id}>{renderMenuItem(group)}</div>;
+            }
+            return renderGroup(group, 0);
+          })
         )}
       </div>
     </div>
   );
 });
+
+/**
+ * Find the first leaf item in a navigation tree (recursively)
+ */
+function findFirstLeaf(item: NavigationItem): NavigationItem | undefined {
+  if (item.type === 'item' || !item.children || item.children.length === 0) {
+    return item.type === 'item' ? item : undefined;
+  }
+  for (const child of item.children) {
+    const leaf = findFirstLeaf(child);
+    if (leaf) return leaf;
+  }
+  return undefined;
+}
 
 NavigationTree.displayName = 'NavigationTree';
 

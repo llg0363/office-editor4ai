@@ -14,6 +14,10 @@ export * from "./protocol";
 
 // Export shared components
 export * from "./components/NavigationTree";
+export * from "./components/CallRecord";
+
+// Export store
+export * from "./store";
 
 // Export namespaces from socketio-types (namespaces need regular exports, not export type)
 export { WordEvents, PptEvents, ExcelEvents, ClientEvents } from "./socketio-types";

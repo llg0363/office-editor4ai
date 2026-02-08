@@ -15,6 +15,17 @@ describe("DiagnosticLogger", () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    // Mock localStorage
+    const storage: Record<string, string> = {};
+    vi.stubGlobal("localStorage", {
+      getItem: vi.fn((key: string) => storage[key] ?? null),
+      setItem: vi.fn((key: string, value: string) => {
+        storage[key] = value;
+      }),
+      removeItem: vi.fn((key: string) => {
+        delete storage[key];
+      }),
+    });
     mockLogger = {
       debug: vi.fn(),
       info: vi.fn(),
@@ -735,6 +746,11 @@ describe("DiagnosticLogger", () => {
           enabled: true,
           maxLifecycleHistory: 100,
           logLevel: "debug",
+          storePayload: true,
+          maxPayloadSize: 5120,
+          persistToStorage: true,
+          maxPersistRecords: 100,
+          storageKey: "call-records",
         })
       );
     });
@@ -789,6 +805,227 @@ describe("DiagnosticLogger", () => {
 
       const lifecycle = logger.getRecentLifecycles(1)[0];
       expect(lifecycle.status).toBe("timeout");
+    });
+  });
+
+  describe("payload storage", () => {
+    it("should store request payload when storePayload is enabled", () => {
+      logger.logEventReceived("req1", "test:event", mockRequest);
+
+      const lifecycle = logger.getLifecycle("req1");
+      expect(lifecycle?.requestPayload).toBeDefined();
+      expect(lifecycle?.requestPayload).toEqual(mockRequest);
+    });
+
+    it("should not store request payload when storePayload is disabled", () => {
+      const noPayloadLogger = new DiagnosticLogger({ storePayload: false }, mockLogger);
+      noPayloadLogger.logEventReceived("req1", "test:event", mockRequest);
+
+      const lifecycle = noPayloadLogger.getLifecycle("req1");
+      expect(lifecycle?.requestPayload).toBeUndefined();
+    });
+
+    it("should store response payload on completion", () => {
+      const responseData = { success: true, data: { content: "hello" } };
+      logger.logEventReceived("req1", "test:event", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true, undefined, responseData);
+
+      const lifecycle = logger.getRecentLifecycles(1)[0];
+      expect(lifecycle.responsePayload).toEqual(responseData);
+    });
+
+    it("should not store response payload when storePayload is disabled", () => {
+      const noPayloadLogger = new DiagnosticLogger({ storePayload: false }, mockLogger);
+      const responseData = { success: true, data: {} };
+      noPayloadLogger.logEventReceived("req1", "test:event", mockRequest);
+      noPayloadLogger.logProcessingStarted("req1");
+      noPayloadLogger.logCompleted("req1", true, undefined, responseData);
+
+      const lifecycle = noPayloadLogger.getRecentLifecycles(1)[0];
+      expect(lifecycle.responsePayload).toBeUndefined();
+    });
+
+    it("should truncate large request payloads", () => {
+      const smallLogger = new DiagnosticLogger({ maxPayloadSize: 50 }, mockLogger);
+      const largeRequest = {
+        ...mockRequest,
+        largeData: "x".repeat(200),
+      };
+      smallLogger.logEventReceived("req1", "test:event", largeRequest as any);
+
+      const lifecycle = smallLogger.getLifecycle("req1");
+      const payload = lifecycle?.requestPayload as any;
+      expect(payload.__truncated).toBe(true);
+      expect(payload.__originalSize).toBeGreaterThan(50);
+      expect(payload.__preview.length).toBe(50);
+    });
+
+    it("should truncate large response payloads", () => {
+      const smallLogger = new DiagnosticLogger({ maxPayloadSize: 50 }, mockLogger);
+      const largeResponse = { success: true, data: "x".repeat(200) };
+      smallLogger.logEventReceived("req1", "test:event", mockRequest);
+      smallLogger.logProcessingStarted("req1");
+      smallLogger.logCompleted("req1", true, undefined, largeResponse);
+
+      const lifecycle = smallLogger.getRecentLifecycles(1)[0];
+      const payload = lifecycle.responsePayload as any;
+      expect(payload.__truncated).toBe(true);
+      expect(payload.__originalSize).toBeGreaterThan(50);
+    });
+
+    it("should not truncate small payloads", () => {
+      const responseData = { success: true };
+      logger.logEventReceived("req1", "test:event", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true, undefined, responseData);
+
+      const lifecycle = logger.getRecentLifecycles(1)[0];
+      expect(lifecycle.responsePayload).toEqual(responseData);
+    });
+
+    it("should not store response payload when responseData is undefined", () => {
+      logger.logEventReceived("req1", "test:event", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true);
+
+      const lifecycle = logger.getRecentLifecycles(1)[0];
+      expect(lifecycle.responsePayload).toBeUndefined();
+    });
+  });
+
+  describe("localStorage persistence", () => {
+    it("should persist records to localStorage on completion", () => {
+      logger.logEventReceived("req1", "test:event", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true);
+
+      expect(localStorage.setItem).toHaveBeenCalledWith(
+        "call-records",
+        expect.any(String)
+      );
+    });
+
+    it("should not persist when persistToStorage is disabled", () => {
+      const noPersistLogger = new DiagnosticLogger({ persistToStorage: false }, mockLogger);
+      (localStorage.setItem as any).mockClear();
+
+      noPersistLogger.logEventReceived("req1", "test:event", mockRequest);
+      noPersistLogger.logProcessingStarted("req1");
+      noPersistLogger.logCompleted("req1", true);
+
+      expect(localStorage.setItem).not.toHaveBeenCalled();
+    });
+
+    it("should load records from localStorage on initialization", () => {
+      const storedRecords = [
+        { requestId: "old-1", event: "old:event", receivedAt: 1000, status: "completed" },
+      ];
+      (localStorage.getItem as any).mockReturnValueOnce(JSON.stringify(storedRecords));
+
+      const newLogger = new DiagnosticLogger({}, mockLogger);
+      const lifecycles = newLogger.getRecentLifecycles();
+      expect(lifecycles).toHaveLength(1);
+      expect(lifecycles[0].requestId).toBe("old-1");
+    });
+
+    it("should clear localStorage on clear()", () => {
+      logger.logEventReceived("req1", "test:event", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true);
+
+      logger.clear();
+
+      expect(localStorage.removeItem).toHaveBeenCalledWith("call-records");
+    });
+
+    it("should use custom storage key", () => {
+      const customLogger = new DiagnosticLogger(
+        { storageKey: "custom-records" },
+        mockLogger
+      );
+      customLogger.logEventReceived("req1", "test:event", mockRequest);
+      customLogger.logProcessingStarted("req1");
+      customLogger.logCompleted("req1", true);
+
+      expect(localStorage.setItem).toHaveBeenCalledWith(
+        "custom-records",
+        expect.any(String)
+      );
+    });
+
+    it("should respect maxPersistRecords limit", () => {
+      const limitedLogger = new DiagnosticLogger(
+        { maxPersistRecords: 2 },
+        mockLogger
+      );
+
+      for (let i = 1; i <= 5; i++) {
+        limitedLogger.logEventReceived(`req${i}`, "test:event", mockRequest);
+        limitedLogger.logProcessingStarted(`req${i}`);
+        limitedLogger.logCompleted(`req${i}`, true);
+      }
+
+      const lastCall = (localStorage.setItem as any).mock.calls.at(-1);
+      const persisted = JSON.parse(lastCall[1]);
+      expect(persisted).toHaveLength(2);
+      expect(persisted[0].requestId).toBe("req4");
+      expect(persisted[1].requestId).toBe("req5");
+    });
+
+    it("should handle localStorage errors gracefully", () => {
+      (localStorage.setItem as any).mockImplementation(() => {
+        throw new Error("QuotaExceededError");
+      });
+
+      // Should not throw
+      expect(() => {
+        logger.logEventReceived("req1", "test:event", mockRequest);
+        logger.logProcessingStarted("req1");
+        logger.logCompleted("req1", true);
+      }).not.toThrow();
+
+      expect(mockLogger.warn).toHaveBeenCalledWith(
+        "[DiagnosticLogger] Failed to persist records to localStorage",
+        expect.any(Error)
+      );
+    });
+  });
+
+  describe("exportRecords", () => {
+    it("should export all records as JSON string", () => {
+      logger.logEventReceived("req1", "event1", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true);
+
+      logger.logEventReceived("req2", "event2", mockRequest);
+      logger.logProcessingStarted("req2");
+      logger.logCompleted("req2", false, new Error("Failed"));
+
+      const exported = logger.exportRecords();
+      const parsed = JSON.parse(exported);
+
+      expect(parsed).toHaveLength(2);
+      expect(parsed[0].requestId).toBe("req1");
+      expect(parsed[1].requestId).toBe("req2");
+    });
+
+    it("should export empty array when no records", () => {
+      const exported = logger.exportRecords();
+      expect(JSON.parse(exported)).toEqual([]);
+    });
+
+    it("should include payload data in export", () => {
+      const responseData = { success: true, data: { content: "test" } };
+      logger.logEventReceived("req1", "test:event", mockRequest);
+      logger.logProcessingStarted("req1");
+      logger.logCompleted("req1", true, undefined, responseData);
+
+      const exported = logger.exportRecords();
+      const parsed = JSON.parse(exported);
+
+      expect(parsed[0].requestPayload).toBeDefined();
+      expect(parsed[0].responsePayload).toEqual(responseData);
     });
   });
 

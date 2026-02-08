@@ -11,6 +11,7 @@
 import * as React from "react";
 import { forwardRef } from "react";
 import { NavigationTree } from "@office4ai/shared";
+import type { NavigationItem } from "@office4ai/shared";
 import { wordNavigationConfig } from "../config/navigation";
 
 interface SidebarProps {
@@ -21,6 +22,45 @@ interface SidebarProps {
   isResizing?: boolean;
   onNavigate: (page: string, tool?: string) => void;
   onToggleCollapse: () => void;
+}
+
+/**
+ * Recursively find a NavigationItem by ID in a list of items
+ */
+function findItemById(items: NavigationItem[], id: string): NavigationItem | undefined {
+  for (const item of items) {
+    if (item.id === id) return item;
+    if (item.children) {
+      const found = findItemById(item.children, id);
+      if (found) return found;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Find the parent group ID for a tool item (one of: create, delete, update, query)
+ * by searching through all navigation items recursively
+ */
+function findToolParentGroup(items: NavigationItem[], targetId: string): string | undefined {
+  for (const item of items) {
+    if (item.children) {
+      for (const child of item.children) {
+        if (child.id === targetId) {
+          // Return this item's id if it's one of the tool category groups
+          if (["create", "delete", "update", "query"].includes(item.id)) {
+            return item.id;
+          }
+          return undefined;
+        }
+        if (child.type === "group" && child.children) {
+          const found = findToolParentGroup([child], targetId);
+          if (found) return found;
+        }
+      }
+    }
+  }
+  return undefined;
 }
 
 /**
@@ -39,6 +79,9 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
       if (currentPage === "home") {
         return "home";
       }
+      if (currentPage === "call-records") {
+        return "call-records";
+      }
       if (currentTool) {
         return currentTool;
       }
@@ -47,35 +90,31 @@ const Sidebar = forwardRef<HTMLDivElement, SidebarProps>(
 
     // 处理选择变化
     const handleSelectionChange = React.useCallback(
-      (itemId: string, parentId?: string) => {
-        // 判断是否是首页
+      (itemId: string, _parentId?: string) => {
+        // 首页
         if (itemId === "home") {
           onNavigate("home");
           return;
         }
 
-        // 判断是否是分组项（父级）
-        const group = wordNavigationConfig.groups.find((g) => g.id === itemId);
-        if (group && group.type === "group") {
-          // 点击分组，导航到第一个子项
-          if (group.children && group.children.length > 0) {
-            onNavigate(itemId, group.children[0].id);
-          }
+        // 调用记录
+        if (itemId === "call-records") {
+          onNavigate("call-records");
           return;
         }
 
-        // 查找所属分组
-        if (parentId) {
-          onNavigate(parentId, itemId);
+        // Check if this is a group node (not a leaf tool)
+        const item = findItemById(wordNavigationConfig.groups, itemId);
+        if (item && item.type === "group") {
+          // Don't navigate on group click - just toggle expand
+          return;
+        }
+
+        // It's a tool item - find its parent category group
+        const parentGroup = findToolParentGroup(wordNavigationConfig.groups, itemId);
+        if (parentGroup) {
+          onNavigate(parentGroup, itemId);
         } else {
-          // 在所有分组中查找
-          for (const group of wordNavigationConfig.groups) {
-            if (group.children?.some((child) => child.id === itemId)) {
-              onNavigate(group.id, itemId);
-              return;
-            }
-          }
-          // 如果找不到，直接导航
           onNavigate(itemId);
         }
       },

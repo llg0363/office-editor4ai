@@ -14,4 +14,5 @@ export type {
   LifecycleStatus,
   PerformanceMetrics,
   DiagnosticConfig,
+  TruncatedPayload,
 } from "./types";

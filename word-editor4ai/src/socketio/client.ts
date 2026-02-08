@@ -288,6 +288,31 @@ export class WordSocketClient {
     };
   }
 
+  /**
+   * Get all lifecycle records (for call records page)
+   *
+   * @returns All lifecycle history records
+   */
+  getAllLifecycles() {
+    return this.diagnosticLogger.getRecentLifecycles();
+  }
+
+  /**
+   * Clear all diagnostic/call record data
+   */
+  clearCallRecords(): void {
+    this.diagnosticLogger.clear();
+  }
+
+  /**
+   * Export all call records as JSON string
+   *
+   * @returns JSON string of all records
+   */
+  exportCallRecords(): string {
+    return this.diagnosticLogger.exportRecords();
+  }
+
   // ==========================================================================
   // Private Methods
   // ==========================================================================
@@ -443,12 +468,13 @@ export class WordSocketClient {
                 // Clear timeout
                 this.timeoutManager.clearTimeout(requestId);
 
-                // Log completion
+                // Log completion (with response payload)
                 const success = response.success;
                 this.diagnosticLogger.logCompleted(
                   requestId,
                   success,
-                  success ? undefined : new Error(response.error?.message ?? "Unknown error")
+                  success ? undefined : new Error(response.error?.message ?? "Unknown error"),
+                  response
                 );
 
                 // Call original callback

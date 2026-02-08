@@ -34,11 +34,17 @@ pnpm build:dev                          # 开发构建（带 source maps）
 
 ### 测试和检查
 ```bash
-pnpm test | test:word | test:ppt        # 运行测试
+pnpm test                               # 运行所有测试（已使用 test:run，安全）
+pnpm --filter word-editor4ai test:run   # 运行单个项目测试（推荐）
 pnpm test:coverage                      # 测试覆盖率
 pnpm lint                               # 代码检查
 pnpm lint:fix                           # 自动修复
 ```
+
+> **重要**: 本项目使用 vitest，默认 `vitest` 命令启动 **watch 模式**（交互式），在 CI 或 Claude Code 等非交互终端中会卡死。必须使用 `vitest run` 或 `--run` 参数来单次运行后退出。
+> - `pnpm test` (根级) — 安全，已配置为调用 `test:run`
+> - `pnpm test:word` / `test:ppt` / `test:excel` — **不安全**，会进入 watch 模式卡死
+> - **正确用法**: `pnpm --filter word-editor4ai test:run` 或 `pnpm test`
 
 ### 其他
 ```bash
