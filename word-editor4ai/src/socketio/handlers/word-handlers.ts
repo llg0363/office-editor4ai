@@ -22,7 +22,13 @@ import { getDocumentStats } from "@/word-tools";
 import { getSelection } from "@/word-tools";
 import { moveCursor } from "@/word-tools";
 import { selectText } from "@/word-tools";
-import type { TextFormatExtended, ProtocolImageData, StyleInfo } from "@/word-tools";
+import { appendText } from "@/word-tools";
+import { insertImage } from "@/word-tools";
+import { insertTable } from "@/word-tools";
+import { insertEquation } from "@/word-tools";
+import { insertTableOfContents } from "@/word-tools";
+import { exportContent } from "@/word-tools";
+import type { TextFormatExtended, ProtocolImageData, StyleInfo, WrapType } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
   InsertTextRequestSchema,
@@ -37,6 +43,12 @@ import {
   GetSelectionRequestSchema,
   MoveCursorRequestSchema,
   SelectTextRequestSchema,
+  AppendTextRequestSchema,
+  InsertImageRequestSchema,
+  InsertTableRequestSchema,
+  InsertEquationRequestSchema,
+  InsertTOCRequestSchema,
+  ExportContentRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -930,6 +942,440 @@ export class SelectTextHandler extends BaseHandler<WordProtocol.SelectTextReques
 }
 
 /**
+ * Handler for word:append:text event
+ */
+export class AppendTextHandler extends BaseHandler<WordProtocol.AppendTextRequest> {
+  constructor(logger?: Logger) {
+    super("AppendText", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.AppendTextRequest {
+    try {
+      return AppendTextRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.AppendTextRequest): Promise<{
+    appended: boolean;
+    length: number;
+  }> {
+    const { text, location = "End", format } = request;
+
+    this.log("debug", `Appending text at ${location} (requestId: ${request.requestId})`);
+
+    if (location === "Start") {
+      // word-tool appendText only supports End, use insertText for Start
+      await insertText({
+        text,
+        location: "Start",
+        format: format as TextFormatExtended | undefined,
+      });
+    } else {
+      await appendText({
+        text,
+        format: format as TextFormatExtended | undefined,
+      });
+    }
+
+    this.log("debug", `Text appended successfully`);
+
+    return {
+      appended: true,
+      length: text.length,
+    };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:insert:image event
+ */
+export class InsertImageHandler extends BaseHandler<WordProtocol.InsertImageRequest> {
+  constructor(logger?: Logger) {
+    super("InsertImage", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.InsertImageRequest {
+    try {
+      return InsertImageRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.InsertImageRequest): Promise<{
+    inserted: boolean;
+    imageId: string;
+  }> {
+    const { image, location, wrapType } = request;
+
+    this.log("debug", `Inserting image (requestId: ${request.requestId})`);
+
+    // Map protocol location.type to word-tool insertLocation
+    let insertLocation: "Start" | "End" | "Before" | "After" | "Replace" = "End";
+    if (location?.type) {
+      switch (location.type) {
+        case "Cursor":
+          insertLocation = "End";
+          break;
+        case "Start":
+          insertLocation = "Start";
+          break;
+        case "End":
+          insertLocation = "End";
+          break;
+        case "BeforeBookmark":
+          insertLocation = "Before";
+          break;
+        case "AfterBookmark":
+          insertLocation = "After";
+          break;
+      }
+    }
+
+    // Map protocol wrapType to word-tool WrapType
+    // Protocol: "Inline"|"Square"|"Tight"|"Behind"|"InFront"
+    // word-tool: "Inline"|"Square"|"Tight"|"Through"|"TopBottom"|"Behind"|"Front"
+    const protocolToWrapType: Record<string, WrapType> = {
+      Inline: "Inline",
+      Square: "Square",
+      Tight: "Tight",
+      Behind: "Behind",
+      InFront: "Front",
+    };
+
+    const mappedWrapType = wrapType ? protocolToWrapType[wrapType] : undefined;
+    const isFloating = mappedWrapType && mappedWrapType !== "Inline";
+
+    const result = await insertImage({
+      base64: image.base64,
+      width: image.width,
+      height: image.height,
+      altText: image.altText,
+      insertLocation,
+      layoutType: isFloating ? "floating" : "inline",
+      floatingOptions: isFloating ? { wrapType: mappedWrapType } : undefined,
+    });
+
+    if (!result.success) {
+      throw new Error(result.error || "Failed to insert image");
+    }
+
+    this.log("debug", `Image inserted successfully: ${result.imageId}`);
+
+    return {
+      inserted: true,
+      imageId: result.imageId || `img-${Date.now()}`,
+    };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:insert:table event
+ */
+export class InsertTableHandler extends BaseHandler<WordProtocol.InsertTableRequest> {
+  constructor(logger?: Logger) {
+    super("InsertTable", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.InsertTableRequest {
+    try {
+      return InsertTableRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.InsertTableRequest): Promise<{
+    tableId: string;
+    rowCount: number;
+    columnCount: number;
+  }> {
+    const { options } = request;
+
+    this.log(
+      "debug",
+      `Inserting table ${options.rows}x${options.columns} (requestId: ${request.requestId})`
+    );
+
+    const result = await insertTable({
+      rows: options.rows,
+      columns: options.columns,
+      data: options.data,
+      styleOptions: options.style ? { styleType: options.style } : undefined,
+    });
+
+    if (!result.success) {
+      throw new Error(result.error || "Failed to insert table");
+    }
+
+    this.log("debug", `Table inserted successfully: index=${result.tableIndex}`);
+
+    return {
+      tableId: `table-${result.tableIndex ?? 0}`,
+      rowCount: options.rows,
+      columnCount: options.columns,
+    };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:insert:equation event
+ */
+export class InsertEquationHandler extends BaseHandler<WordProtocol.InsertEquationRequest> {
+  constructor(logger?: Logger) {
+    super("InsertEquation", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.InsertEquationRequest {
+    try {
+      return InsertEquationRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.InsertEquationRequest): Promise<{
+    equationId: string;
+  }> {
+    const { latex } = request;
+
+    this.log("debug", `Inserting equation (requestId: ${request.requestId})`);
+
+    const result = await insertEquation(latex, "End");
+
+    if (!result.success) {
+      throw new Error(result.error || "Failed to insert equation");
+    }
+
+    this.log("debug", `Equation inserted successfully`);
+
+    return {
+      equationId: `eq-${Date.now()}`,
+    };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:insert:toc event
+ */
+export class InsertTOCHandler extends BaseHandler<WordProtocol.InsertTOCRequest> {
+  constructor(logger?: Logger) {
+    super("InsertTOC", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.InsertTOCRequest {
+    try {
+      return InsertTOCRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.InsertTOCRequest): Promise<{
+    inserted: boolean;
+  }> {
+    const { options } = request;
+
+    this.log("debug", `Inserting table of contents (requestId: ${request.requestId})`);
+
+    // Map protocol maxLevel to word-tool levels array
+    const tocOptions = options
+      ? {
+          levels: options.maxLevel
+            ? Array.from({ length: options.maxLevel }, (_, i) => i + 1)
+            : undefined,
+        }
+      : undefined;
+
+    const result = await insertTableOfContents("Start", tocOptions);
+
+    if (!result.success) {
+      throw new Error(result.error || "Failed to insert table of contents");
+    }
+
+    this.log("debug", `Table of contents inserted successfully`);
+
+    return {
+      inserted: true,
+    };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:export:content event
+ */
+export class ExportContentHandler extends BaseHandler<WordProtocol.ExportContentRequest> {
+  constructor(logger?: Logger) {
+    super("ExportContent", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.ExportContentRequest {
+    try {
+      return ExportContentRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.ExportContentRequest): Promise<{
+    content: string;
+    format: string;
+  }> {
+    const { format } = request;
+
+    this.log("debug", `Exporting content as ${format} (requestId: ${request.requestId})`);
+
+    let content: string;
+
+    if (format === "text") {
+      // Get plain text directly via Word.run
+      content = await Word.run(async (context) => {
+        const body = context.document.body;
+        body.load("text");
+        await context.sync();
+        return body.text;
+      });
+    } else if (format === "html") {
+      const result = await exportContent({ scope: "document", format: "html" });
+      content = result.content;
+    } else {
+      // markdown: get HTML and do basic conversion
+      const result = await exportContent({ scope: "document", format: "html" });
+      content = this.htmlToBasicMarkdown(result.content);
+    }
+
+    this.log("debug", `Content exported: ${content.length} chars`);
+
+    return {
+      content,
+      format,
+    };
+  }
+
+  private htmlToBasicMarkdown(html: string): string {
+    let md = html;
+    // Convert headings
+    md = md.replace(/<h1[^>]*>(.*?)<\/h1>/gi, "# $1\n\n");
+    md = md.replace(/<h2[^>]*>(.*?)<\/h2>/gi, "## $1\n\n");
+    md = md.replace(/<h3[^>]*>(.*?)<\/h3>/gi, "### $1\n\n");
+    md = md.replace(/<h4[^>]*>(.*?)<\/h4>/gi, "#### $1\n\n");
+    md = md.replace(/<h5[^>]*>(.*?)<\/h5>/gi, "##### $1\n\n");
+    md = md.replace(/<h6[^>]*>(.*?)<\/h6>/gi, "###### $1\n\n");
+    // Convert paragraphs
+    md = md.replace(/<p[^>]*>(.*?)<\/p>/gi, "$1\n\n");
+    // Convert bold and italic
+    md = md.replace(/<strong[^>]*>(.*?)<\/strong>/gi, "**$1**");
+    md = md.replace(/<em[^>]*>(.*?)<\/em>/gi, "*$1*");
+    md = md.replace(/<b[^>]*>(.*?)<\/b>/gi, "**$1**");
+    md = md.replace(/<i[^>]*>(.*?)<\/i>/gi, "*$1*");
+    // Convert line breaks
+    md = md.replace(/<br\s*\/?>/gi, "\n");
+    // Strip remaining HTML tags
+    md = md.replace(/<[^>]+>/g, "");
+    // Decode HTML entities
+    md = md.replace(/&amp;/g, "&");
+    md = md.replace(/&lt;/g, "<");
+    md = md.replace(/&gt;/g, ">");
+    md = md.replace(/&quot;/g, '"');
+    md = md.replace(/&#39;/g, "'");
+    md = md.replace(/&nbsp;/g, " ");
+    return md.trim();
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
@@ -946,6 +1392,12 @@ export class WordHandlers {
   private getSelection: GetSelectionHandler;
   private moveCursor: MoveCursorHandler;
   private selectText: SelectTextHandler;
+  private appendText: AppendTextHandler;
+  private insertImage: InsertImageHandler;
+  private insertTable: InsertTableHandler;
+  private insertEquation: InsertEquationHandler;
+  private insertTOC: InsertTOCHandler;
+  private exportContent: ExportContentHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -961,6 +1413,12 @@ export class WordHandlers {
     this.getSelection = new GetSelectionHandler(logger);
     this.moveCursor = new MoveCursorHandler(logger);
     this.selectText = new SelectTextHandler(logger);
+    this.appendText = new AppendTextHandler(logger);
+    this.insertImage = new InsertImageHandler(logger);
+    this.insertTable = new InsertTableHandler(logger);
+    this.insertEquation = new InsertEquationHandler(logger);
+    this.insertTOC = new InsertTOCHandler(logger);
+    this.exportContent = new ExportContentHandler(logger);
   }
 
   /**
@@ -981,6 +1439,12 @@ export class WordHandlers {
       ["word:get:selection", this.getSelection],
       ["word:move:cursor", this.moveCursor],
       ["word:select:text", this.selectText],
+      ["word:append:text", this.appendText],
+      ["word:insert:image", this.insertImage],
+      ["word:insert:table", this.insertTable],
+      ["word:insert:equation", this.insertEquation],
+      ["word:insert:toc", this.insertTOC],
+      ["word:export:content", this.exportContent],
     ]);
   }
 

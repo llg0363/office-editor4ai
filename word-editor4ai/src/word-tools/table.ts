@@ -33,9 +33,11 @@ export type CellVerticalAlignment = "Top" | "Center" | "Bottom";
 export type BorderStyle = "Single" | "Dotted" | "Dashed" | "Double" | "None";
 
 /**
- * 表格样式类型（使用 Word API 的内置样式）/ Table Style Type (using Word API built-in styles)
+ * 表格样式类型 / Table Style Type
+ * 支持 Word 内置样式名和自定义样式名
+ * Supports Word built-in style names and custom style names
  */
-export type TableStyleType = Word.BuiltInStyleName;
+export type TableStyleType = string;
 
 /**
  * 单元格格式选项 / Cell Format Options
@@ -299,7 +301,7 @@ export async function insertTable(options: InsertTableOptions): Promise<InsertTa
       if (styleOptions) {
         if (styleOptions.styleType) {
           // 应用预设样式 / Apply preset style
-          table.styleBuiltIn = styleOptions.styleType;
+          table.style = styleOptions.styleType;
         }
         if (styleOptions.firstColumn !== undefined) {
           table.styleFirstColumn = styleOptions.firstColumn;
@@ -520,7 +522,7 @@ export async function updateTable(options: UpdateTableOptions): Promise<InsertTa
       // 更新样式 / Update style
       if (styleOptions) {
         if (styleOptions.styleType) {
-          table.styleBuiltIn = styleOptions.styleType;
+          table.style = styleOptions.styleType;
         }
         if (styleOptions.firstColumn !== undefined) {
           table.styleFirstColumn = styleOptions.firstColumn;
