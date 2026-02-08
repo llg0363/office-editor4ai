@@ -35,7 +35,7 @@ usage: |-
 - [ ] **导出**: 在 `word-tools/index.ts` 中添加 `export * from "./<toolName>"`
 - [ ] **调试组件**: `word-editor4ai/src/taskpane/components/tools/<ToolName>Debug.tsx`
 - [ ] **注册到 ToolsDebugPage**: 添加 case 分支和组件导入
-- [ ] **注册到 Sidebar**: 在对应类别菜单中添加菜单项
+- [ ] **注册到导航配置**: 在 `src/taskpane/config/navigation.ts` 对应类别中添加菜单项
 
 ### 如需 Socket.IO 支持（可选）
 
@@ -79,8 +79,8 @@ usage: |-
 1. 导入组件
 2. 在 `renderTool()` 的 switch 中添加 case
 
-**Sidebar.tsx**:
-- 在对应类别（create/delete/update/query）的子菜单中添加 Button
+**navigation.ts** (`src/taskpane/config/navigation.ts`):
+- 在对应类别（create/delete/update/query）的 `children` 数组中添加菜单项配置
 
 ### Step 4: Handler（如需 Socket.IO）
 

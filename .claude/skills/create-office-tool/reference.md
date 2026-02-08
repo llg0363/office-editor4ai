@@ -613,25 +613,39 @@ case "<tool-key>":
   );
 ```
 
-### 5.2 Sidebar.tsx 菜单项注册
+### 5.2 导航配置注册 (navigation.ts)
+
+Sidebar 使用共享的 `NavigationTree` 组件，工具注册通过配置对象完成。
+
+**位置**: `word-editor4ai/src/taskpane/config/navigation.ts`
 
 ```typescript
-// 在对应类别的子菜单中添加
-<Button
-  appearance="subtle"
-  className={`${styles.submenuItem} ${
-    currentPage === "<category>" && currentTool === "<tool-key>"
-      ? styles.submenuItemActive
-      : styles.submenuItemHover
-  }`}
-  onClick={() => onNavigate("<category>", "<tool-key>")}
->
-  <div className={styles.menuItemContent}>
-    <<IconName>24Regular className={styles.icon} />
-    <span className={styles.label}><菜单显示名称></span>
-  </div>
-</Button>
+// 1. 导入图标
+import { <IconName>24Regular } from "@fluentui/react-icons";
+
+// 2. 在 wordNavigationConfig.groups 对应类别的 children 中添加
+export const wordNavigationConfig: NavigationTreeConfig = {
+  // ...
+  groups: [
+    {
+      id: "create",  // 或 "delete" / "update" / "query"
+      label: "创建元素类",
+      // ...
+      children: [
+        // ... 已有工具
+        {
+          id: "<tool-key>",        // 对应 ToolsDebugPage 的 case key
+          label: "<菜单显示名称>",
+          icon: <IconName>24Regular,
+          type: "item",
+        },
+      ],
+    },
+  ],
+};
 ```
+
+> **注意**: Sidebar.tsx 本身不需要修改，它通过 `NavigationTree` 组件自动读取 `wordNavigationConfig` 配置。
 
 ### 5.3 常用图标
 

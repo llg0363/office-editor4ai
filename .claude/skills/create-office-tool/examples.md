@@ -431,11 +431,17 @@ word-editor4ai/
 │   │   ├── replaceSelection.ts   # 修改类示例
 │   │   └── table.ts              # 包含删除类示例
 │   │
-│   ├── taskpane/components/tools/
-│   │   ├── PageContent.tsx       # 查询类调试组件
-│   │   ├── InsertTextDebug.tsx   # 创建类调试组件
-│   │   ├── ReplaceSelection.tsx  # 修改类调试组件
-│   │   └── DeleteTableDebug.tsx  # 删除类调试组件
+│   ├── taskpane/
+│   │   ├── config/
+│   │   │   └── navigation.ts     # 导航配置（注册菜单项）
+│   │   └── components/
+│   │       ├── Sidebar.tsx        # 侧边栏（读取 navigation 配置）
+│   │       ├── ToolsDebugPage.tsx # 工具调试页面（注册 case）
+│   │       └── tools/
+│   │           ├── PageContent.tsx       # 查询类调试组件
+│   │           ├── InsertTextDebug.tsx   # 创建类调试组件
+│   │           ├── ReplaceSelection.tsx  # 修改类调试组件
+│   │           └── DeleteTableDebug.tsx  # 删除类调试组件
 │   │
 │   └── socketio/
 │       ├── handlers/
