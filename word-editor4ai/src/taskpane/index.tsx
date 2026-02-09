@@ -134,6 +134,14 @@ window.addEventListener("beforeunload", () => {
 
 /* Render application after Office initializes */
 Office.onReady(async () => {
+  // Tag document for auto-show task pane on next open
+  try {
+    Office.context.document.settings.set("Office.AutoShowTaskpaneWithDocument", true);
+    Office.context.document.settings.saveAsync();
+  } catch (e) {
+    console.warn("[AutoShow] Failed to set auto-show tag:", e);
+  }
+
   // Initialize Socket.IO client BEFORE React (non-blocking)
   // Use fire-and-forget pattern - don't await to avoid blocking UI
   initializeSocketClient().catch((error) => {

@@ -17,6 +17,14 @@ const root = rootElement ? createRoot(rootElement) : undefined;
 
 /* Render application after Office initializes */
 Office.onReady(() => {
+  // Tag document for auto-show task pane on next open
+  try {
+    Office.context.document.settings.set("Office.AutoShowTaskpaneWithDocument", true);
+    Office.context.document.settings.saveAsync();
+  } catch (e) {
+    console.warn("[AutoShow] Failed to set auto-show tag:", e);
+  }
+
   root?.render(
     <FluentProvider theme={webLightTheme}>
       <App />
