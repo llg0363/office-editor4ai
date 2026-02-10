@@ -2,15 +2,16 @@
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>34abc4fe-68c9-4d40-8c69-4f2660102745</Id>
   <Version>1.0.0.0</Version>
-  <ProviderName>Contoso</ProviderName>
+  <ProviderName>TuringFocus</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="word-editor4ai"/>
-  <Description DefaultValue="A template to get started."/>
+  <DisplayName DefaultValue="Office4AI for Word"/>
+  <Description DefaultValue="AI-powered document editing assistant for Microsoft Word"/>
   <IconUrl DefaultValue="https://localhost:3002/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3002/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="https://www.contoso.com/help"/>
+  <SupportUrl DefaultValue="https://office4ai.turingfocus.cn/"/>
   <AppDomains>
-    <AppDomain>https://www.contoso.com</AppDomain>
+    <AppDomain>https://office4ai.turingfocus.cn</AppDomain>
+    <AppDomain>https://127.0.0.1:4443</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Document"/>
@@ -72,13 +73,13 @@
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3002/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="GetStarted.Title" DefaultValue="Get started with your sample add-in!"/>
-        <bt:String id="CommandsGroup.Label" DefaultValue="Commands Group"/>
-        <bt:String id="TaskpaneButton.Label" DefaultValue="Show Task Pane"/>
+        <bt:String id="GetStarted.Title" DefaultValue="Get started with Office4AI!"/>
+        <bt:String id="CommandsGroup.Label" DefaultValue="Office4AI"/>
+        <bt:String id="TaskpaneButton.Label" DefaultValue="Office4AI"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="Your sample add-in loaded successfully. Go to the HOME tab and click the 'Show Task Pane' button to get started."/>
-        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Click to Show a Task Pane"/>
+        <bt:String id="GetStarted.Description" DefaultValue="Office4AI loaded successfully. Go to the HOME tab and click the 'Office4AI' button to get started."/>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Open Office4AI panel"/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

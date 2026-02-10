@@ -8,7 +8,6 @@ const webpack = require("webpack");
 const Dotenv = require("dotenv-webpack");
 
 const urlDev = "https://localhost:3002/";
-const urlProd = "https://www.contoso.com/"; // CHANGE THIS TO YOUR PRODUCTION DEPLOYMENT LOCATION
 
 async function getHttpsOptions() {
   const httpsOptions = await devCerts.getHttpsServerOptions();
@@ -17,6 +16,13 @@ async function getHttpsOptions() {
 
 module.exports = async (env, options) => {
   const dev = options.mode === "development";
+
+  // 加载对应环境的 .env 文件，供 webpack config 层面使用
+  // dotenv-webpack 只注入到 bundled code，这里需要 Node.js 层面的 env
+  const envFile = dev ? ".env.development" : ".env.production";
+  require("dotenv").config({ path: path.resolve(__dirname, envFile) });
+
+  const urlProd = process.env.DEPLOY_URL || "https://office4ai.turingfocus.cn/word/";
   const config = {
     devtool: "source-map",
     entry: {
@@ -38,6 +44,7 @@ module.exports = async (env, options) => {
     },
     output: {
       clean: true,
+      publicPath: dev ? "/" : (process.env.PUBLIC_PATH || "/word/"),
     },
     optimization: {
       splitChunks: {
