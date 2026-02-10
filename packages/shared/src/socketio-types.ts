@@ -462,6 +462,158 @@ export namespace WordEvents {
     content: string;
     format: string;
   }> {}
+
+  // ------------------------------------------------------------------------
+  // Comment Operations
+  // ------------------------------------------------------------------------
+
+  /**
+   * Comment data returned in responses
+   */
+  export interface CommentData {
+    /** Comment unique ID */
+    id: string;
+    /** Comment text content */
+    content: string;
+    /** Comment author name */
+    authorName?: string;
+    /** Comment author email */
+    authorEmail?: string;
+    /** Comment creation date (ISO 8601 string) */
+    creationDate?: string;
+    /** Whether the comment is resolved */
+    resolved: boolean;
+    /** Text associated with the comment (the commented text) */
+    associatedText?: string;
+    /** Comment replies */
+    replies?: CommentReplyData[];
+  }
+
+  /**
+   * Comment reply data
+   */
+  export interface CommentReplyData {
+    /** Reply unique ID */
+    id: string;
+    /** Reply text content */
+    content: string;
+    /** Reply author name */
+    authorName?: string;
+    /** Reply author email */
+    authorEmail?: string;
+    /** Reply creation date (ISO 8601 string) */
+    creationDate?: string;
+  }
+
+  /**
+   * Request: Get comments
+   * Event: word:get:comments
+   */
+  export interface GetCommentsRequest extends BaseRequest {
+    options?: {
+      /** Include resolved comments, default true */
+      includeResolved?: boolean;
+      /** Include comment replies, default true */
+      includeReplies?: boolean;
+      /** Include associated text, default true */
+      includeAssociatedText?: boolean;
+      /** Include detailed metadata (author, dates), default false */
+      detailedMetadata?: boolean;
+      /** Max text length for content truncation */
+      maxTextLength?: number;
+    };
+  }
+
+  /**
+   * Response: Get comments
+   */
+  export interface GetCommentsResponse extends BaseResponse<{
+    comments: CommentData[];
+  }> {}
+
+  /**
+   * Target for insert comment operation
+   */
+  export type InsertCommentTarget =
+    | { type: "selection" }
+    | {
+        type: "searchText";
+        searchText: string;
+        searchOptions?: {
+          matchCase?: boolean;
+          matchWholeWord?: boolean;
+        };
+      };
+
+  /**
+   * Request: Insert comment on current selection or searched text
+   * Event: word:insert:comment
+   */
+  export interface InsertCommentRequest extends BaseRequest {
+    /** Comment text */
+    text: string;
+    /** Target range for the comment (default: current selection) */
+    target?: InsertCommentTarget;
+  }
+
+  /**
+   * Response: Insert comment
+   */
+  export interface InsertCommentResponse extends BaseResponse<{
+    commentId: string;
+  }> {}
+
+  /**
+   * Request: Delete a comment by ID
+   * Event: word:delete:comment
+   */
+  export interface DeleteCommentRequest extends BaseRequest {
+    /** Comment ID to delete */
+    commentId: string;
+  }
+
+  /**
+   * Response: Delete comment
+   */
+  export interface DeleteCommentResponse extends BaseResponse<{
+    deleted: boolean;
+  }> {}
+
+  /**
+   * Request: Reply to a comment
+   * Event: word:reply:comment
+   */
+  export interface ReplyCommentRequest extends BaseRequest {
+    /** Comment ID to reply to */
+    commentId: string;
+    /** Reply text */
+    text: string;
+  }
+
+  /**
+   * Response: Reply comment
+   */
+  export interface ReplyCommentResponse extends BaseResponse<{
+    replyId: string;
+  }> {}
+
+  /**
+   * Request: Resolve or unresolve a comment
+   * Event: word:resolve:comment
+   */
+  export interface ResolveCommentRequest extends BaseRequest {
+    /** Comment ID to resolve/unresolve */
+    commentId: string;
+    /** Whether to resolve (true) or unresolve (false) */
+    resolved: boolean;
+  }
+
+  /**
+   * Response: Resolve comment
+   */
+  export interface ResolveCommentResponse extends BaseResponse<{
+    resolved: boolean;
+  }> {}
 }
 
 // ============================================================================

@@ -8,7 +8,14 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { getComments, findDuplicateReferences } from "../../../src/word-tools";
+import {
+  getComments,
+  findDuplicateReferences,
+  insertComment,
+  deleteComment,
+  replyComment,
+  resolveComment,
+} from "../../../src/word-tools";
 
 describe("comments - 批注内容获取工具", () => {
   let originalWordRun: any;
@@ -301,6 +308,361 @@ describe("comments - 批注内容获取工具", () => {
       const duplicates = findDuplicateReferences(comments);
 
       expect(duplicates).toHaveLength(0);
+    });
+  });
+
+  describe("insertComment - 插入批注", () => {
+    it("应该在选区上插入批注 | Should insert comment on selection", async () => {
+      const mockComment = {
+        id: "new-comment-1",
+        load: vi.fn().mockReturnThis(),
+      };
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              getSelection: vi.fn().mockReturnValue({
+                insertComment: vi.fn().mockReturnValue(mockComment),
+              }),
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await insertComment({ text: "Test comment" });
+
+      expect(result.commentId).toBe("new-comment-1");
+    });
+
+    it("应该在 API 错误时抛出异常 | Should throw on API error", async () => {
+      global.Word.run = vi.fn(async () => {
+        throw new Error("API Error");
+      });
+
+      await expect(insertComment({ text: "Test" })).rejects.toThrow();
+    });
+
+    it("应该通过 searchText 模式在匹配文本上插入批注 | Should insert comment on matched text via searchText target", async () => {
+      const mockComment = {
+        id: "search-comment-1",
+        load: vi.fn().mockReturnThis(),
+      };
+
+      const mockSearchResults = {
+        items: [
+          {
+            insertComment: vi.fn().mockReturnValue(mockComment),
+          },
+        ],
+        load: vi.fn().mockReturnThis(),
+      };
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                search: vi.fn().mockReturnValue(mockSearchResults),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await insertComment({
+        text: "Review this",
+        target: {
+          type: "searchText",
+          searchText: "hello world",
+        },
+      });
+
+      expect(result.commentId).toBe("search-comment-1");
+    });
+
+    it("应该在 searchText 未找到匹配时抛出异常 | Should throw when searchText finds no matches", async () => {
+      const mockSearchResults = {
+        items: [],
+        load: vi.fn().mockReturnThis(),
+      };
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                search: vi.fn().mockReturnValue(mockSearchResults),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      await expect(
+        insertComment({
+          text: "Review this",
+          target: {
+            type: "searchText",
+            searchText: "nonexistent text",
+          },
+        })
+      ).rejects.toThrow('Text not found: "nonexistent text"');
+    });
+
+    it("应该在 target.type 为 selection 时使用当前选区 | Should use selection when target.type is selection", async () => {
+      const mockComment = {
+        id: "selection-comment-1",
+        load: vi.fn().mockReturnThis(),
+      };
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              getSelection: vi.fn().mockReturnValue({
+                insertComment: vi.fn().mockReturnValue(mockComment),
+              }),
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await insertComment({
+        text: "Test comment",
+        target: { type: "selection" },
+      });
+
+      expect(result.commentId).toBe("selection-comment-1");
+    });
+
+    it("应该传递搜索选项 | Should pass search options", async () => {
+      const mockComment = {
+        id: "opts-comment-1",
+        load: vi.fn().mockReturnThis(),
+      };
+
+      const mockSearchFn = vi.fn().mockReturnValue({
+        items: [
+          {
+            insertComment: vi.fn().mockReturnValue(mockComment),
+          },
+        ],
+        load: vi.fn().mockReturnThis(),
+      });
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                search: mockSearchFn,
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      await insertComment({
+        text: "Review",
+        target: {
+          type: "searchText",
+          searchText: "Hello",
+          searchOptions: { matchCase: true, matchWholeWord: true },
+        },
+      });
+
+      expect(mockSearchFn).toHaveBeenCalledWith("Hello", {
+        matchCase: true,
+        matchWholeWord: true,
+      });
+    });
+  });
+
+  describe("deleteComment - 删除批注", () => {
+    it("应该按 ID 删除批注 | Should delete comment by ID", async () => {
+      const mockComments = [
+        { id: "comment-1", delete: vi.fn(), load: vi.fn().mockReturnThis() },
+        { id: "comment-2", delete: vi.fn(), load: vi.fn().mockReturnThis() },
+      ];
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: mockComments,
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await deleteComment({ commentId: "comment-1" });
+
+      expect(result.deleted).toBe(true);
+      expect(mockComments[0].delete).toHaveBeenCalled();
+      expect(mockComments[1].delete).not.toHaveBeenCalled();
+    });
+
+    it("应该在找不到批注时抛出异常 | Should throw when comment not found", async () => {
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: [],
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      await expect(deleteComment({ commentId: "nonexistent" })).rejects.toThrow(
+        "Comment not found"
+      );
+    });
+  });
+
+  describe("replyComment - 回复批注", () => {
+    it("应该回复已有批注 | Should reply to existing comment", async () => {
+      const mockReply = {
+        id: "reply-1",
+        load: vi.fn().mockReturnThis(),
+      };
+      const mockComments = [
+        { id: "comment-1", reply: vi.fn().mockReturnValue(mockReply), load: vi.fn().mockReturnThis() },
+      ];
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: mockComments,
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await replyComment({ commentId: "comment-1", text: "My reply" });
+
+      expect(result.replyId).toBe("reply-1");
+      expect(mockComments[0].reply).toHaveBeenCalledWith("My reply");
+    });
+
+    it("应该在找不到批注时抛出异常 | Should throw when comment not found", async () => {
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: [],
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      await expect(replyComment({ commentId: "nonexistent", text: "reply" })).rejects.toThrow(
+        "Comment not found"
+      );
+    });
+  });
+
+  describe("resolveComment - 解决批注", () => {
+    it("应该解决批注 | Should resolve comment", async () => {
+      const mockComment = { id: "comment-1", resolved: false, load: vi.fn().mockReturnThis() };
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: [mockComment],
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await resolveComment({ commentId: "comment-1", resolved: true });
+
+      expect(result.resolved).toBe(true);
+      expect(mockComment.resolved).toBe(true);
+    });
+
+    it("应该取消解决批注 | Should unresolve comment", async () => {
+      const mockComment = { id: "comment-1", resolved: true, load: vi.fn().mockReturnThis() };
+
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: [mockComment],
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      const result = await resolveComment({ commentId: "comment-1", resolved: false });
+
+      expect(result.resolved).toBe(false);
+      expect(mockComment.resolved).toBe(false);
+    });
+
+    it("应该在找不到批注时抛出异常 | Should throw when comment not found", async () => {
+      global.Word.run = vi.fn((callback) =>
+        Promise.resolve(
+          callback({
+            document: {
+              body: {
+                getComments: vi.fn().mockReturnValue({
+                  items: [],
+                  load: vi.fn().mockReturnThis(),
+                }),
+              },
+            },
+            sync: vi.fn().mockResolvedValue(undefined),
+          })
+        )
+      );
+
+      await expect(
+        resolveComment({ commentId: "nonexistent", resolved: true })
+      ).rejects.toThrow("Comment not found");
     });
   });
 });

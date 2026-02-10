@@ -915,3 +915,195 @@ export type SelectTextSearchOptions = z.infer<typeof SelectTextSearchOptionsSche
 export type SelectTextRequest = z.infer<typeof SelectTextRequestSchema>;
 export type SelectTextResult = z.infer<typeof SelectTextResultSchema>;
 export type SelectTextResponse = z.infer<typeof SelectTextResponseSchema>;
+
+// ============================================================================
+// Comment Schemas
+// ============================================================================
+
+/**
+ * Comment reply data schema
+ */
+export const CommentReplyDataSchema = z.object({
+  id: z.string(),
+  content: z.string(),
+  authorName: z.string().optional(),
+  authorEmail: z.string().optional(),
+  creationDate: z.string().optional(),
+});
+
+/**
+ * Comment data schema
+ */
+export const CommentDataSchema = z.object({
+  id: z.string(),
+  content: z.string(),
+  authorName: z.string().optional(),
+  authorEmail: z.string().optional(),
+  creationDate: z.string().optional(),
+  resolved: z.boolean(),
+  associatedText: z.string().optional(),
+  replies: z.array(CommentReplyDataSchema).optional(),
+});
+
+/**
+ * Get comments options schema
+ */
+export const GetCommentsOptionsSchema = z.object({
+  includeResolved: z.boolean().optional().default(true),
+  includeReplies: z.boolean().optional().default(true),
+  includeAssociatedText: z.boolean().optional().default(true),
+  detailedMetadata: z.boolean().optional().default(false),
+  maxTextLength: z.number().int().positive().optional(),
+});
+
+/**
+ * Request schema for word:get:comments
+ */
+export const GetCommentsRequestSchema = BaseRequestSchema.extend({
+  options: GetCommentsOptionsSchema.optional(),
+});
+
+/**
+ * Get comments result schema
+ */
+export const GetCommentsResultSchema = z.object({
+  comments: z.array(CommentDataSchema),
+});
+
+/**
+ * Response schema for word:get:comments
+ */
+export const GetCommentsResponseSchema = BaseResponseSchema.extend({
+  data: GetCommentsResultSchema.optional(),
+});
+
+/**
+ * Insert comment target schema
+ */
+export const InsertCommentTargetSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("selection") }),
+  z.object({
+    type: z.literal("searchText"),
+    searchText: z
+      .string()
+      .min(1, "searchText is required")
+      .max(255, "searchText length cannot exceed 255 characters (Word API limit)"),
+    searchOptions: z
+      .object({
+        matchCase: z.boolean().optional(),
+        matchWholeWord: z.boolean().optional(),
+      })
+      .optional(),
+  }),
+]);
+
+/**
+ * Request schema for word:insert:comment
+ */
+export const InsertCommentRequestSchema = BaseRequestSchema.extend({
+  text: z.string().min(1, "Comment text is required"),
+  target: InsertCommentTargetSchema.optional(),
+});
+
+/**
+ * Insert comment result schema
+ */
+export const InsertCommentResultSchema = z.object({
+  commentId: z.string(),
+});
+
+/**
+ * Response schema for word:insert:comment
+ */
+export const InsertCommentResponseSchema = BaseResponseSchema.extend({
+  data: InsertCommentResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:delete:comment
+ */
+export const DeleteCommentRequestSchema = BaseRequestSchema.extend({
+  commentId: z.string().min(1, "commentId is required"),
+});
+
+/**
+ * Delete comment result schema
+ */
+export const DeleteCommentResultSchema = z.object({
+  deleted: z.boolean(),
+});
+
+/**
+ * Response schema for word:delete:comment
+ */
+export const DeleteCommentResponseSchema = BaseResponseSchema.extend({
+  data: DeleteCommentResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:reply:comment
+ */
+export const ReplyCommentRequestSchema = BaseRequestSchema.extend({
+  commentId: z.string().min(1, "commentId is required"),
+  text: z.string().min(1, "Reply text is required"),
+});
+
+/**
+ * Reply comment result schema
+ */
+export const ReplyCommentResultSchema = z.object({
+  replyId: z.string(),
+});
+
+/**
+ * Response schema for word:reply:comment
+ */
+export const ReplyCommentResponseSchema = BaseResponseSchema.extend({
+  data: ReplyCommentResultSchema.optional(),
+});
+
+/**
+ * Request schema for word:resolve:comment
+ */
+export const ResolveCommentRequestSchema = BaseRequestSchema.extend({
+  commentId: z.string().min(1, "commentId is required"),
+  resolved: z.boolean(),
+});
+
+/**
+ * Resolve comment result schema
+ */
+export const ResolveCommentResultSchema = z.object({
+  resolved: z.boolean(),
+});
+
+/**
+ * Response schema for word:resolve:comment
+ */
+export const ResolveCommentResponseSchema = BaseResponseSchema.extend({
+  data: ResolveCommentResultSchema.optional(),
+});
+
+// ============================================================================
+// Comment Type Exports
+// ============================================================================
+
+export type CommentReplyData = z.infer<typeof CommentReplyDataSchema>;
+export type CommentData = z.infer<typeof CommentDataSchema>;
+export type GetCommentsOptions = z.infer<typeof GetCommentsOptionsSchema>;
+export type GetCommentsRequest = z.infer<typeof GetCommentsRequestSchema>;
+export type GetCommentsResult = z.infer<typeof GetCommentsResultSchema>;
+export type GetCommentsResponse = z.infer<typeof GetCommentsResponseSchema>;
+export type InsertCommentTarget = z.infer<typeof InsertCommentTargetSchema>;
+export type InsertCommentRequest = z.infer<typeof InsertCommentRequestSchema>;
+export type InsertCommentResult = z.infer<typeof InsertCommentResultSchema>;
+export type InsertCommentResponse = z.infer<typeof InsertCommentResponseSchema>;
+export type DeleteCommentRequest = z.infer<typeof DeleteCommentRequestSchema>;
+export type DeleteCommentResult = z.infer<typeof DeleteCommentResultSchema>;
+export type DeleteCommentResponse = z.infer<typeof DeleteCommentResponseSchema>;
+export type ReplyCommentRequest = z.infer<typeof ReplyCommentRequestSchema>;
+export type ReplyCommentResult = z.infer<typeof ReplyCommentResultSchema>;
+export type ReplyCommentResponse = z.infer<typeof ReplyCommentResponseSchema>;
+export type ResolveCommentRequest = z.infer<typeof ResolveCommentRequestSchema>;
+export type ResolveCommentResult = z.infer<typeof ResolveCommentResultSchema>;
+export type ResolveCommentResponse = z.infer<typeof ResolveCommentResponseSchema>;

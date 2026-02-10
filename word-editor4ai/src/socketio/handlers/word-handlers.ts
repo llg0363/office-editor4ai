@@ -28,6 +28,11 @@ import { insertTable } from "@/word-tools";
 import { insertEquation } from "@/word-tools";
 import { insertTableOfContents } from "@/word-tools";
 import { exportContent } from "@/word-tools";
+import { getComments } from "@/word-tools";
+import { insertComment } from "@/word-tools";
+import { deleteComment } from "@/word-tools";
+import { replyComment } from "@/word-tools";
+import { resolveComment } from "@/word-tools";
 import type { TextFormatExtended, ProtocolImageData, StyleInfo, WrapType } from "@/word-tools";
 import {
   GetSelectedContentRequestSchema,
@@ -49,6 +54,11 @@ import {
   InsertEquationRequestSchema,
   InsertTOCRequestSchema,
   ExportContentRequestSchema,
+  GetCommentsRequestSchema,
+  InsertCommentRequestSchema,
+  DeleteCommentRequestSchema,
+  ReplyCommentRequestSchema,
+  ResolveCommentRequestSchema,
 } from "../schemas/word-schemas";
 import type { ZodError } from "zod";
 
@@ -1376,6 +1386,270 @@ export class ExportContentHandler extends BaseHandler<WordProtocol.ExportContent
 }
 
 /**
+ * Handler for word:get:comments event
+ */
+export class GetCommentsHandler extends BaseHandler<WordProtocol.GetCommentsRequest> {
+  constructor(logger?: Logger) {
+    super("GetComments", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.GetCommentsRequest {
+    try {
+      return GetCommentsRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.GetCommentsRequest): Promise<{
+    comments: WordProtocol.CommentData[];
+  }> {
+    this.log("debug", `Getting comments (requestId: ${request.requestId})`);
+
+    const comments = await getComments(request.options);
+
+    // Map CommentInfo (Date) → CommentData (ISO string)
+    const commentDataList: WordProtocol.CommentData[] = comments.map((c) => ({
+      id: c.id,
+      content: c.content,
+      authorName: c.authorName,
+      authorEmail: c.authorEmail,
+      creationDate: c.creationDate instanceof Date ? c.creationDate.toISOString() : undefined,
+      resolved: c.resolved ?? false,
+      associatedText: c.associatedText,
+      replies: c.replies?.map((r) => ({
+        id: r.id,
+        content: r.content,
+        authorName: r.authorName,
+        authorEmail: r.authorEmail,
+        creationDate: r.creationDate instanceof Date ? r.creationDate.toISOString() : undefined,
+      })),
+    }));
+
+    this.log("debug", `Retrieved ${commentDataList.length} comments`);
+
+    return { comments: commentDataList };
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:insert:comment event
+ */
+export class InsertCommentHandler extends BaseHandler<WordProtocol.InsertCommentRequest> {
+  constructor(logger?: Logger) {
+    super("InsertComment", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.InsertCommentRequest {
+    try {
+      return InsertCommentRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.InsertCommentRequest): Promise<{
+    commentId: string;
+  }> {
+    const { text, target } = request;
+
+    this.log(
+      "debug",
+      `Inserting comment (requestId: ${request.requestId}, target: ${target?.type ?? "selection"})`
+    );
+
+    const result = await insertComment({ text, target });
+
+    this.log("debug", `Comment inserted: ${result.commentId}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+      if (message.includes("selection") && message.includes("empty")) {
+        return ErrorCodes.SELECTION_EMPTY;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:delete:comment event
+ */
+export class DeleteCommentHandler extends BaseHandler<WordProtocol.DeleteCommentRequest> {
+  constructor(logger?: Logger) {
+    super("DeleteComment", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.DeleteCommentRequest {
+    try {
+      return DeleteCommentRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.DeleteCommentRequest): Promise<{
+    deleted: boolean;
+  }> {
+    const { commentId } = request;
+
+    this.log("debug", `Deleting comment ${commentId} (requestId: ${request.requestId})`);
+
+    const result = await deleteComment({ commentId });
+
+    this.log("debug", `Comment deleted: ${commentId}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+      if (message.includes("not found")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:reply:comment event
+ */
+export class ReplyCommentHandler extends BaseHandler<WordProtocol.ReplyCommentRequest> {
+  constructor(logger?: Logger) {
+    super("ReplyComment", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.ReplyCommentRequest {
+    try {
+      return ReplyCommentRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.ReplyCommentRequest): Promise<{
+    replyId: string;
+  }> {
+    const { commentId, text } = request;
+
+    this.log("debug", `Replying to comment ${commentId} (requestId: ${request.requestId})`);
+
+    const result = await replyComment({ commentId, text });
+
+    this.log("debug", `Reply added: ${result.replyId}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+      if (message.includes("not found")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
+ * Handler for word:resolve:comment event
+ */
+export class ResolveCommentHandler extends BaseHandler<WordProtocol.ResolveCommentRequest> {
+  constructor(logger?: Logger) {
+    super("ResolveComment", logger);
+  }
+
+  protected validateRequest(request: unknown): WordProtocol.ResolveCommentRequest {
+    try {
+      return ResolveCommentRequestSchema.parse(request);
+    } catch (error) {
+      const zodError = error as ZodError;
+      const issues = zodError.issues.map((issue) => ({
+        path: issue.path.join("."),
+        message: issue.message,
+      }));
+      throw new Error(`Validation failed: ${JSON.stringify(issues)}`);
+    }
+  }
+
+  protected async execute(request: WordProtocol.ResolveCommentRequest): Promise<{
+    resolved: boolean;
+  }> {
+    const { commentId, resolved } = request;
+
+    this.log(
+      "debug",
+      `${resolved ? "Resolving" : "Unresolving"} comment ${commentId} (requestId: ${request.requestId})`
+    );
+
+    const result = await resolveComment({ commentId, resolved });
+
+    this.log("debug", `Comment ${resolved ? "resolved" : "unresolved"}: ${commentId}`);
+
+    return result;
+  }
+
+  protected getErrorCode(error: unknown): ErrorCode {
+    if (error instanceof Error) {
+      const message = error.message.toLowerCase();
+      if (message.includes("validation failed")) {
+        return ErrorCodes.VALIDATION_ERROR;
+      }
+      if (message.includes("not found")) {
+        return ErrorCodes.OFFICE_API_ERROR;
+      }
+    }
+    return ErrorCodes.OFFICE_API_ERROR;
+  }
+}
+
+/**
  * Collection of all Word handlers
  */
 export class WordHandlers {
@@ -1398,6 +1672,11 @@ export class WordHandlers {
   private insertEquation: InsertEquationHandler;
   private insertTOC: InsertTOCHandler;
   private exportContent: ExportContentHandler;
+  private getComments: GetCommentsHandler;
+  private insertComment: InsertCommentHandler;
+  private deleteComment: DeleteCommentHandler;
+  private replyComment: ReplyCommentHandler;
+  private resolveComment: ResolveCommentHandler;
 
   constructor(logger?: Logger) {
     this.getSelectedContent = new GetSelectedContentHandler(logger);
@@ -1419,6 +1698,11 @@ export class WordHandlers {
     this.insertEquation = new InsertEquationHandler(logger);
     this.insertTOC = new InsertTOCHandler(logger);
     this.exportContent = new ExportContentHandler(logger);
+    this.getComments = new GetCommentsHandler(logger);
+    this.insertComment = new InsertCommentHandler(logger);
+    this.deleteComment = new DeleteCommentHandler(logger);
+    this.replyComment = new ReplyCommentHandler(logger);
+    this.resolveComment = new ResolveCommentHandler(logger);
   }
 
   /**
@@ -1445,6 +1729,11 @@ export class WordHandlers {
       ["word:insert:equation", this.insertEquation],
       ["word:insert:toc", this.insertTOC],
       ["word:export:content", this.exportContent],
+      ["word:get:comments", this.getComments],
+      ["word:insert:comment", this.insertComment],
+      ["word:delete:comment", this.deleteComment],
+      ["word:reply:comment", this.replyComment],
+      ["word:resolve:comment", this.resolveComment],
     ]);
   }
 

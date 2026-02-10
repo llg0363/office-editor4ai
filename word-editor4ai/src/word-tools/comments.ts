@@ -7,7 +7,19 @@
  * 描述: 获取批注内容的工具核心逻辑，与 Word API 交互
  */
 
-import type { CommentInfo, CommentReplyInfo, GetCommentsOptions } from "./types";
+import type {
+  CommentInfo,
+  CommentReplyInfo,
+  GetCommentsOptions,
+  InsertCommentOptions,
+  InsertCommentResult,
+  DeleteCommentOptions,
+  DeleteCommentResult,
+  ReplyCommentOptions,
+  ReplyCommentResult,
+  ResolveCommentOptions,
+  ResolveCommentResult,
+} from "./types";
 
 /**
  * 生成文本的简单哈希值 / Generate simple hash for text
@@ -507,4 +519,159 @@ export function findDuplicateReferences(
   });
 
   return duplicates;
+}
+
+/**
+ * 在当前选区或搜索文本上插入批注
+ * Insert a comment on the current selection or searched text
+ *
+ * @param options - 插入选项 / Insert options
+ * @returns Promise<InsertCommentResult> 插入结果 / Insert result
+ *
+ * @remarks
+ * 支持两种目标模式：
+ * - selection（默认）：在当前选区上插入批注
+ * - searchText：通过 body.search() 查找文本，在第一个匹配的 Range 上插入批注
+ *
+ * Supports two target modes:
+ * - selection (default): Insert comment on current selection
+ * - searchText: Search text via body.search(), insert comment on first matching Range
+ */
+export async function insertComment(options: InsertCommentOptions): Promise<InsertCommentResult> {
+  const { text, target } = options;
+
+  try {
+    return await Word.run(async (context) => {
+      let range: Word.Range;
+
+      if (target?.type === "searchText") {
+        // searchText 模式：搜索文本并在第一个匹配上插入批注
+        const searchResults = context.document.body.search(target.searchText, {
+          matchCase: target.searchOptions?.matchCase ?? false,
+          matchWholeWord: target.searchOptions?.matchWholeWord ?? false,
+        });
+        searchResults.load("items");
+        await context.sync();
+
+        if (searchResults.items.length === 0) {
+          throw new Error(`Text not found: "${target.searchText}"`);
+        }
+
+        range = searchResults.items[0];
+      } else {
+        // selection 模式（默认）：使用当前选区
+        range = context.document.getSelection();
+      }
+
+      const comment = range.insertComment(text);
+      comment.load("id");
+      await context.sync();
+
+      return {
+        commentId: comment.id,
+      };
+    });
+  } catch (error) {
+    console.error("插入批注失败 / Failed to insert comment:", error);
+    throw error;
+  }
+}
+
+/**
+ * 按 ID 删除批注
+ * Delete a comment by ID
+ *
+ * @param options - 删除选项 / Delete options
+ * @returns Promise<DeleteCommentResult> 删除结果 / Delete result
+ */
+export async function deleteComment(options: DeleteCommentOptions): Promise<DeleteCommentResult> {
+  const { commentId } = options;
+
+  try {
+    return await Word.run(async (context) => {
+      const comments = context.document.body.getComments();
+      comments.load("items");
+      await context.sync();
+
+      const target = comments.items.find((c) => c.id === commentId);
+      if (!target) {
+        throw new Error(`Comment not found: ${commentId}`);
+      }
+
+      target.delete();
+      await context.sync();
+
+      return { deleted: true };
+    });
+  } catch (error) {
+    console.error("删除批注失败 / Failed to delete comment:", error);
+    throw error;
+  }
+}
+
+/**
+ * 回复已有批注
+ * Reply to an existing comment
+ *
+ * @param options - 回复选项 / Reply options
+ * @returns Promise<ReplyCommentResult> 回复结果 / Reply result
+ */
+export async function replyComment(options: ReplyCommentOptions): Promise<ReplyCommentResult> {
+  const { commentId, text } = options;
+
+  try {
+    return await Word.run(async (context) => {
+      const comments = context.document.body.getComments();
+      comments.load("items");
+      await context.sync();
+
+      const target = comments.items.find((c) => c.id === commentId);
+      if (!target) {
+        throw new Error(`Comment not found: ${commentId}`);
+      }
+
+      const reply = target.reply(text);
+      reply.load("id");
+      await context.sync();
+
+      return { replyId: reply.id };
+    });
+  } catch (error) {
+    console.error("回复批注失败 / Failed to reply to comment:", error);
+    throw error;
+  }
+}
+
+/**
+ * 解决或取消解决批注
+ * Resolve or unresolve a comment
+ *
+ * @param options - 解决选项 / Resolve options
+ * @returns Promise<ResolveCommentResult> 解决结果 / Resolve result
+ */
+export async function resolveComment(
+  options: ResolveCommentOptions
+): Promise<ResolveCommentResult> {
+  const { commentId, resolved } = options;
+
+  try {
+    return await Word.run(async (context) => {
+      const comments = context.document.body.getComments();
+      comments.load("items");
+      await context.sync();
+
+      const target = comments.items.find((c) => c.id === commentId);
+      if (!target) {
+        throw new Error(`Comment not found: ${commentId}`);
+      }
+
+      target.resolved = resolved;
+      await context.sync();
+
+      return { resolved };
+    });
+  } catch (error) {
+    console.error("解决批注失败 / Failed to resolve comment:", error);
+    throw error;
+  }
 }

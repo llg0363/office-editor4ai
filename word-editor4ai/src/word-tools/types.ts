@@ -627,3 +627,91 @@ export type WrapType =
   | "TopBottom" // 上下型环绕 / Top and bottom wrapping
   | "Behind" // 衬于文字下方 / Behind text
   | "Front"; // 浮于文字上方 / In front of text
+
+// ============================================================================
+// Comment Operation Types
+// ============================================================================
+
+/**
+ * 插入批注的目标范围 / Insert Comment Target
+ */
+export type InsertCommentTarget =
+  | { type: "selection" }
+  | {
+      type: "searchText";
+      searchText: string;
+      searchOptions?: {
+        matchCase?: boolean;
+        matchWholeWord?: boolean;
+      };
+    };
+
+/**
+ * 插入批注选项 / Insert Comment Options
+ */
+export interface InsertCommentOptions {
+  /** 批注文本 / Comment text */
+  text: string;
+  /** 目标范围（默认当前选区）/ Target range (default: current selection) */
+  target?: InsertCommentTarget;
+}
+
+/**
+ * 插入批注结果 / Insert Comment Result
+ */
+export interface InsertCommentResult {
+  /** 新批注 ID / New comment ID */
+  commentId: string;
+}
+
+/**
+ * 删除批注选项 / Delete Comment Options
+ */
+export interface DeleteCommentOptions {
+  /** 批注 ID / Comment ID */
+  commentId: string;
+}
+
+/**
+ * 删除批注结果 / Delete Comment Result
+ */
+export interface DeleteCommentResult {
+  /** 是否删除成功 / Whether deletion succeeded */
+  deleted: boolean;
+}
+
+/**
+ * 回复批注选项 / Reply Comment Options
+ */
+export interface ReplyCommentOptions {
+  /** 批注 ID / Comment ID */
+  commentId: string;
+  /** 回复文本 / Reply text */
+  text: string;
+}
+
+/**
+ * 回复批注结果 / Reply Comment Result
+ */
+export interface ReplyCommentResult {
+  /** 新回复 ID / New reply ID */
+  replyId: string;
+}
+
+/**
+ * 解决批注选项 / Resolve Comment Options
+ */
+export interface ResolveCommentOptions {
+  /** 批注 ID / Comment ID */
+  commentId: string;
+  /** 是否解决 (true) 或取消解决 (false) / Resolve (true) or unresolve (false) */
+  resolved: boolean;
+}
+
+/**
+ * 解决批注结果 / Resolve Comment Result
+ */
+export interface ResolveCommentResult {
+  /** 当前解决状态 / Current resolved state */
+  resolved: boolean;
+}

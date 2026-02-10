@@ -76,6 +76,25 @@ import {
   SelectTextRequestSchema,
   SelectTextResultSchema,
   SelectTextResponseSchema,
+  CommentReplyDataSchema,
+  CommentDataSchema,
+  GetCommentsOptionsSchema,
+  GetCommentsRequestSchema,
+  GetCommentsResultSchema,
+  GetCommentsResponseSchema,
+  InsertCommentTargetSchema,
+  InsertCommentRequestSchema,
+  InsertCommentResultSchema,
+  InsertCommentResponseSchema,
+  DeleteCommentRequestSchema,
+  DeleteCommentResultSchema,
+  DeleteCommentResponseSchema,
+  ReplyCommentRequestSchema,
+  ReplyCommentResultSchema,
+  ReplyCommentResponseSchema,
+  ResolveCommentRequestSchema,
+  ResolveCommentResultSchema,
+  ResolveCommentResponseSchema,
 } from "../schemas/word-schemas";
 
 /**
@@ -209,6 +228,35 @@ export namespace WordProtocol {
   export type SelectTextRequest = z.infer<typeof SelectTextRequestSchema>;
   export type SelectTextResult = z.infer<typeof SelectTextResultSchema>;
   export type SelectTextResponse = z.infer<typeof SelectTextResponseSchema>;
+
+  // word:get:comments
+  export type CommentReplyData = z.infer<typeof CommentReplyDataSchema>;
+  export type CommentData = z.infer<typeof CommentDataSchema>;
+  export type GetCommentsOptions = z.infer<typeof GetCommentsOptionsSchema>;
+  export type GetCommentsRequest = z.infer<typeof GetCommentsRequestSchema>;
+  export type GetCommentsResult = z.infer<typeof GetCommentsResultSchema>;
+  export type GetCommentsResponse = z.infer<typeof GetCommentsResponseSchema>;
+
+  // word:insert:comment
+  export type InsertCommentTarget = z.infer<typeof InsertCommentTargetSchema>;
+  export type InsertCommentRequest = z.infer<typeof InsertCommentRequestSchema>;
+  export type InsertCommentResult = z.infer<typeof InsertCommentResultSchema>;
+  export type InsertCommentResponse = z.infer<typeof InsertCommentResponseSchema>;
+
+  // word:delete:comment
+  export type DeleteCommentRequest = z.infer<typeof DeleteCommentRequestSchema>;
+  export type DeleteCommentResult = z.infer<typeof DeleteCommentResultSchema>;
+  export type DeleteCommentResponse = z.infer<typeof DeleteCommentResponseSchema>;
+
+  // word:reply:comment
+  export type ReplyCommentRequest = z.infer<typeof ReplyCommentRequestSchema>;
+  export type ReplyCommentResult = z.infer<typeof ReplyCommentResultSchema>;
+  export type ReplyCommentResponse = z.infer<typeof ReplyCommentResponseSchema>;
+
+  // word:resolve:comment
+  export type ResolveCommentRequest = z.infer<typeof ResolveCommentRequestSchema>;
+  export type ResolveCommentResult = z.infer<typeof ResolveCommentResultSchema>;
+  export type ResolveCommentResponse = z.infer<typeof ResolveCommentResponseSchema>;
 }
 
 // ============================================================================
@@ -255,5 +303,24 @@ export type SelectTextSearchOptions = z.infer<typeof SelectTextSearchOptionsSche
 export type SelectTextRequest = z.infer<typeof SelectTextRequestSchema>;
 export type SelectTextResult = z.infer<typeof SelectTextResultSchema>;
 export type SelectTextResponse = z.infer<typeof SelectTextResponseSchema>;
+export type CommentReplyData = z.infer<typeof CommentReplyDataSchema>;
+export type CommentData = z.infer<typeof CommentDataSchema>;
+export type GetCommentsOptions = z.infer<typeof GetCommentsOptionsSchema>;
+export type GetCommentsRequest = z.infer<typeof GetCommentsRequestSchema>;
+export type GetCommentsResult = z.infer<typeof GetCommentsResultSchema>;
+export type GetCommentsResponse = z.infer<typeof GetCommentsResponseSchema>;
+export type InsertCommentTarget = z.infer<typeof InsertCommentTargetSchema>;
+export type InsertCommentRequest = z.infer<typeof InsertCommentRequestSchema>;
+export type InsertCommentResult = z.infer<typeof InsertCommentResultSchema>;
+export type InsertCommentResponse = z.infer<typeof InsertCommentResponseSchema>;
+export type DeleteCommentRequest = z.infer<typeof DeleteCommentRequestSchema>;
+export type DeleteCommentResult = z.infer<typeof DeleteCommentResultSchema>;
+export type DeleteCommentResponse = z.infer<typeof DeleteCommentResponseSchema>;
+export type ReplyCommentRequest = z.infer<typeof ReplyCommentRequestSchema>;
+export type ReplyCommentResult = z.infer<typeof ReplyCommentResultSchema>;
+export type ReplyCommentResponse = z.infer<typeof ReplyCommentResponseSchema>;
+export type ResolveCommentRequest = z.infer<typeof ResolveCommentRequestSchema>;
+export type ResolveCommentResult = z.infer<typeof ResolveCommentResultSchema>;
+export type ResolveCommentResponse = z.infer<typeof ResolveCommentResponseSchema>;
 
 export default WordProtocol;
