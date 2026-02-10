@@ -1,5 +1,6 @@
 /* eslint-disable no-undef */
 
+const path = require("path");
 const devCerts = require("office-addin-dev-certs");
 const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
@@ -7,7 +8,6 @@ const webpack = require("webpack");
 const Dotenv = require("dotenv-webpack");
 
 const urlDev = "https://localhost:3001/";
-const urlProd = "https://www.contoso.com/"; // CHANGE THIS TO YOUR PRODUCTION DEPLOYMENT LOCATION
 
 async function getHttpsOptions() {
   const httpsOptions = await devCerts.getHttpsServerOptions();
@@ -16,6 +16,12 @@ async function getHttpsOptions() {
 
 module.exports = async (env, options) => {
   const dev = options.mode === "development";
+
+  // 加载对应环境的 .env 文件，供 webpack config 层面使用
+  const envFile = dev ? ".env.development" : ".env.production";
+  require("dotenv").config({ path: path.resolve(__dirname, envFile) });
+
+  const urlProd = process.env.DEPLOY_URL || "https://office4ai.turingfocus.cn/excel/";
   const config = {
     devtool: "source-map",
     entry: {
@@ -29,6 +35,7 @@ module.exports = async (env, options) => {
     },
     output: {
       clean: true,
+      publicPath: dev ? "/" : (process.env.PUBLIC_PATH || "/excel/"),
     },
     resolve: {
       extensions: [".ts", ".tsx", ".html", ".js"],

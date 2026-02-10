@@ -23,7 +23,8 @@
       "Bash(pnpm test:*)",
       "Skill(testing-checklist)",
       "Skill(create-socketio-event)",
-      "WebFetch(domain:doc.turingfocus.cn)"
+      "WebFetch(domain:doc.turingfocus.cn)",
+      "mcp__ssh-mcp-server__execute-command"
     ]
   }
 }

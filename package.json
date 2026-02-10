@@ -46,7 +46,14 @@
     "test:contract:excel": "pnpm --filter excel-editor4ai test:contract",
     "test:ui": "pnpm --filter ppt-editor4ai test:ui",
     "deploy:word": "tsx scripts/deploy.ts word",
-    "deploy:rollback:word": "tsx scripts/deploy.ts word --rollback"
+    "deploy:excel": "tsx scripts/deploy.ts excel",
+    "deploy:ppt": "tsx scripts/deploy.ts ppt",
+    "deploy:rollback:word": "tsx scripts/deploy.ts word --rollback",
+    "deploy:rollback:excel": "tsx scripts/deploy.ts excel --rollback",
+    "deploy:rollback:ppt": "tsx scripts/deploy.ts ppt --rollback",
+    "deploy:list:word": "tsx scripts/deploy.ts word --list",
+    "deploy:list:excel": "tsx scripts/deploy.ts excel --list",
+    "deploy:list:ppt": "tsx scripts/deploy.ts ppt --list"
   },
   "devDependencies": {
     "@pact-foundation/pact": "^16.0.4",

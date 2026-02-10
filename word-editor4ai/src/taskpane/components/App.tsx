@@ -62,6 +62,7 @@ const App: React.FC = () => {
   const startXRef = useRef<number>(0);
   const startWidthRef = useRef<number>(180);
   const rafRef = useRef<number | null>(null);
+  const isResizingRef = useRef<boolean>(false);
 
   // 处理导航 / Handle navigation
   const handleNavigate = (page: string, tool?: string) => {
@@ -99,23 +100,28 @@ const App: React.FC = () => {
   }, []);
 
   // 结束拖拽 / Stop resizing - 同步到 React 状态
+  // 使用 ref 而非 state 判断，避免闭包过期导致交替失败
   const handleMouseUp = useCallback(() => {
-    if (isResizing) {
-      // 获取最终的宽度并同步到状态
-      if (sidebarRef.current) {
-        const finalWidth = parseInt(sidebarRef.current.style.width, 10);
-        setSidebarWidth(finalWidth);
-      }
+    if (!isResizingRef.current) return;
 
-      setIsResizing(false);
-
-      // 清理 RAF
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
+    // 获取最终的宽度并同步到状态
+    if (sidebarRef.current) {
+      const finalWidth = parseInt(sidebarRef.current.style.width, 10);
+      setSidebarWidth(finalWidth);
     }
-  }, [isResizing]);
+
+    isResizingRef.current = false;
+    setIsResizing(false);
+
+    // 清理 mousemove 监听器
+    document.removeEventListener("mousemove", handleMouseMove);
+
+    // 清理 RAF
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, [handleMouseMove]);
 
   // 开始拖拽 / Start resizing
   const handleMouseDown = useCallback(
@@ -123,6 +129,7 @@ const App: React.FC = () => {
       e.preventDefault();
       e.stopPropagation();
 
+      isResizingRef.current = true;
       setIsResizing(true);
       startXRef.current = e.clientX;
       startWidthRef.current = sidebarWidth;

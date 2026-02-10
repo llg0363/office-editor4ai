@@ -2,6 +2,9 @@
  * 部署配置 - 从环境变量读取
  */
 
+import * as fs from "fs";
+import * as path from "path";
+
 export interface DeployConfig {
   server: {
     host: string;
@@ -11,7 +14,7 @@ export interface DeployConfig {
     privateKeyPath?: string;
   };
   deployPath: string;
-  maxReleases: number;
+  maxVersions: number;
 }
 
 export interface ProjectConfig {
@@ -19,9 +22,11 @@ export interface ProjectConfig {
   distPath: string;
   remotePath: string;
   manifestName: string;
+  version: string;
+  packageJsonPath: string;
 }
 
-const PROJECTS: Record<string, ProjectConfig> = {
+const PROJECTS: Record<string, Omit<ProjectConfig, "version" | "packageJsonPath">> = {
   word: {
     name: "word-editor4ai",
     distPath: "word-editor4ai/dist",
@@ -41,6 +46,32 @@ const PROJECTS: Record<string, ProjectConfig> = {
     manifestName: "ppt-manifest.xml",
   },
 };
+
+/**
+ * 从 package.json 读取并校验 SemVer 版本号
+ */
+export function getProjectVersion(projectDir: string): string {
+  const pkgPath = path.resolve(projectDir, "package.json");
+  if (!fs.existsSync(pkgPath)) {
+    throw new Error(`package.json not found: ${pkgPath}`);
+  }
+
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8"));
+  const version = pkg.version;
+  if (!version) {
+    throw new Error(`No version field in ${pkgPath}`);
+  }
+
+  // 校验 SemVer 格式
+  const semverRegex = /^\d+\.\d+\.\d+$/;
+  if (!semverRegex.test(version)) {
+    throw new Error(
+      `Invalid SemVer version "${version}" in ${pkgPath}. Expected format: X.Y.Z`
+    );
+  }
+
+  return version;
+}
 
 export function getDeployConfig(): DeployConfig {
   const host = process.env.DOCS_SERVER_HOST;
@@ -65,15 +96,23 @@ export function getDeployConfig(): DeployConfig {
       privateKeyPath,
     },
     deployPath: process.env.DOCS_DEPLOY_PATH || "/var/www/office4ai",
-    maxReleases: 3,
+    maxVersions: 3,
   };
 }
 
-export function getProjectConfig(project: string): ProjectConfig {
-  const config = PROJECTS[project];
-  if (!config) {
+export function getProjectConfig(project: string, rootDir: string): ProjectConfig {
+  const base = PROJECTS[project];
+  if (!base) {
     const valid = Object.keys(PROJECTS).join(", ");
     throw new Error(`Unknown project: ${project}. Valid options: ${valid}`);
   }
-  return config;
+
+  const projectDir = path.resolve(rootDir, base.name);
+  const version = getProjectVersion(projectDir);
+
+  return {
+    ...base,
+    version,
+    packageJsonPath: path.resolve(projectDir, "package.json"),
+  };
 }

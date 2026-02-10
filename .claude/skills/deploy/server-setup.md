@@ -29,31 +29,32 @@ ssh $DOCS_SERVER_HOST "chmod 644 /etc/ssl/office4ai.turingfocus.cn_other/*.crt &
 ## Step 2: 创建目录结构
 
 ```bash
-ssh $DOCS_SERVER_HOST "mkdir -p /var/www/office4ai/{word/releases,excel/releases,ppt/releases,manifests}"
+ssh $DOCS_SERVER_HOST "mkdir -p /var/www/office4ai/{word,excel,ppt,manifests}"
 ```
+
+> 注意：不再需要 `releases/` 子目录。版本目录直接以 `v{version}/` 形式存在于各项目目录下。
 
 ---
 
 ## Step 3: 配置 Nginx
 
-将 `docs/DEPLOY_PLAN.md` 中 Section 4 的 Nginx 配置写入服务器：
+Nginx 配置文件路径: `/etc/nginx/conf.d/office4ai.turingfocus.cn.conf`
+
+**关键配置要点**:
+- 每个项目有两个 location 块：版本化路径（`/word/v0.0.1/`）和 latest 路径（`/word/`）
+- 版本化路径使用 `root` + `try_files`，latest 使用 `alias` 指向 `current` 符号链接
+- `/manifests/` 目录开启 autoindex + CORS
+- `/versions.html` 路由指向版本落地页
+- HTML/XML 设置 `no-cache`，静态资源设置 30 天缓存
+- 独立 SSL session cache（`Office4AISSL`），不影响其他站点
 
 ```bash
-# 上传配置（或手动创建）
-# 文件路径: /etc/nginx/conf.d/office4ai.turingfocus.cn.conf
-
 # 验证配置
 ssh $DOCS_SERVER_HOST "nginx -t"
 
 # 重载 Nginx
-ssh $DOCS_SERVER_HOST "systemctl reload nginx"
+ssh $DOCS_SERVER_HOST "nginx -s reload"
 ```
-
-**关键 Nginx 配置要点**:
-- `/word/` alias 指向 `/var/www/office4ai/word/current/`
-- `/manifests/` 目录开启 autoindex + CORS
-- HTML/manifest 设置 `no-cache`，静态资源设置 30 天缓存
-- 独立 SSL session cache（`Office4AISSL`），不影响其他站点
 
 ---
 
@@ -74,7 +75,7 @@ curl -sI https://office4ai.turingfocus.cn/
 ## 验证清单
 
 - [ ] SSL 证书已上传且权限正确（key: 600, crt: 644）
-- [ ] 目录结构已创建（word/releases, manifests 等）
+- [ ] 目录结构已创建（word/, excel/, ppt/, manifests/）
 - [ ] Nginx 配置已部署且 `nginx -t` 通过
 - [ ] Nginx 已重载
 - [ ] DNS 解析正确

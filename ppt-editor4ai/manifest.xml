@@ -2,15 +2,16 @@
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="TaskPaneApp">
   <Id>6c4aa0a6-5bf9-404b-b90d-e921bf600649</Id>
   <Version>1.0.0.0</Version>
-  <ProviderName>Contoso</ProviderName>
+  <ProviderName>TuringFocus</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="ppt-editor4ai"/>
-  <Description DefaultValue="A template to get started."/>
+  <DisplayName DefaultValue="Office4AI for PowerPoint"/>
+  <Description DefaultValue="AI-powered presentation editing assistant for Microsoft PowerPoint"/>
   <IconUrl DefaultValue="https://localhost:3003/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://localhost:3003/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="https://www.contoso.com/help"/>
+  <SupportUrl DefaultValue="https://office4ai.turingfocus.cn/"/>
   <AppDomains>
-    <AppDomain>https://www.contoso.com</AppDomain>
+    <AppDomain>https://office4ai.turingfocus.cn</AppDomain>
+    <AppDomain>https://127.0.0.1:4443</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Presentation"/>
@@ -87,14 +88,14 @@
         <bt:Url id="Taskpane.Url" DefaultValue="https://localhost:3003/taskpane.html"/>
       </bt:Urls>
       <bt:ShortStrings>
-        <bt:String id="GetStarted.Title" DefaultValue="Get started with your sample add-in!"/>
-        <bt:String id="CommandsGroup.Label" DefaultValue="Commands Group"/>
-        <bt:String id="TaskpaneButton.Label" DefaultValue="Show Task Pane"/>
+        <bt:String id="GetStarted.Title" DefaultValue="Get started with Office4AI!"/>
+        <bt:String id="CommandsGroup.Label" DefaultValue="Office4AI"/>
+        <bt:String id="TaskpaneButton.Label" DefaultValue="Office4AI"/>
         <bt:String id="TestCommand.Label" DefaultValue="测试通知"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="Your sample add-in loaded successfully. Go to the HOME tab and click the 'Show Task Pane' button to get started."/>
-        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Click to Show a Taskpane"/>
+        <bt:String id="GetStarted.Description" DefaultValue="Office4AI loaded successfully. Go to the HOME tab and click the 'Office4AI' button to get started."/>
+        <bt:String id="TaskpaneButton.Tooltip" DefaultValue="Open Office4AI panel"/>
         <bt:String id="TestCommand.Tooltip" DefaultValue="点击测试通知功能"/>
       </bt:LongStrings>
     </Resources>

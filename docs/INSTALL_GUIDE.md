@@ -1,8 +1,18 @@
-# Office4AI for Word - 内测安装指南
+# Office4AI - 内测安装指南
+
+## 支持的应用
+
+| 应用 | Latest Manifest | 版本列表 |
+|------|----------------|---------|
+| **Word** | [word-manifest.xml](https://office4ai.turingfocus.cn/manifests/word-manifest.xml) | [查看](https://office4ai.turingfocus.cn/versions.html) |
+| **Excel** | [excel-manifest.xml](https://office4ai.turingfocus.cn/manifests/excel-manifest.xml) | [查看](https://office4ai.turingfocus.cn/versions.html) |
+| **PowerPoint** | [ppt-manifest.xml](https://office4ai.turingfocus.cn/manifests/ppt-manifest.xml) | [查看](https://office4ai.turingfocus.cn/versions.html) |
+
+> 以下以 Word 为例说明安装步骤，Excel 和 PowerPoint 操作相同，只需替换对应的 manifest 文件。
 
 ## 前置条件
 
-- Microsoft Word（桌面版，Microsoft 365 或 Office 2019+）
+- Microsoft Word / Excel / PowerPoint（桌面版，Microsoft 365 或 Office 2019+）
 - 本地需运行 Office4AI 后端服务（`https://127.0.0.1:4443`）
 
 ### 信任本地 HTTPS 证书
@@ -15,17 +25,47 @@
 
 ---
 
+## 版本选择
+
+Office4AI 支持多版本共存。每个版本的加载项对应特定的后端 AI 客户端版本，请根据后端要求选择对应版本。
+
+- **Latest（推荐）**：始终指向最新版本，适合大多数用户
+- **指定版本**：安装特定版本（如 v0.0.1），适合需要与特定后端版本配合的场景
+
+### 查看可用版本
+
+访问 [版本列表页](https://office4ai.turingfocus.cn/versions.html) 查看所有已部署版本，并下载对应的 manifest 文件。
+
+### 版本化 Manifest 命名规则
+
+| 类型 | URL 格式 | 示例 |
+|------|---------|------|
+| Latest | `word-manifest.xml` | [下载](https://office4ai.turingfocus.cn/manifests/word-manifest.xml) |
+| 指定版本 | `word-manifest-v{版本号}.xml` | [v0.0.1](https://office4ai.turingfocus.cn/manifests/word-manifest-v0.0.1.xml) |
+
+---
+
 ## 方式一：手动上传 Manifest（推荐）
 
-最简单的安装方式，适合快速体验。
+最简单的安装方式，适合快速体验。**支持安装指定版本。**
 
 ### 第 1 步：下载 Manifest 文件
 
+**安装最新版本：**
+
 点击下载：[word-manifest.xml](https://office4ai.turingfocus.cn/manifests/word-manifest.xml)
+
+**安装指定版本（如 v0.0.1）：**
+
+访问 [版本列表页](https://office4ai.turingfocus.cn/versions.html)，点击对应版本的 Manifest 下载链接。
 
 或在终端中执行：
 ```bash
+# Latest
 curl -O https://office4ai.turingfocus.cn/manifests/word-manifest.xml
+
+# 指定版本
+curl -O https://office4ai.turingfocus.cn/manifests/word-manifest-v0.0.1.xml
 ```
 
 ### 第 2 步：安装到 Word
@@ -35,7 +75,7 @@ curl -O https://office4ai.turingfocus.cn/manifests/word-manifest.xml
 1. 打开 **Word**
 2. 点击菜单栏 **插入** → **加载项** → **我的加载项**
 3. 点击左下角 **上传我的加载项**
-4. 选择刚下载的 `word-manifest.xml` 文件
+4. 选择刚下载的 manifest 文件
 5. 点击 **上传**
 
 #### Windows
@@ -43,20 +83,22 @@ curl -O https://office4ai.turingfocus.cn/manifests/word-manifest.xml
 1. 打开 **Word**
 2. 点击 **插入** → **获取加载项**（或 **Office 加载项**）
 3. 点击左上角 **上传我的加载项**
-4. 选择 **浏览**，找到下载的 `word-manifest.xml` 文件
+4. 选择 **浏览**，找到下载的 manifest 文件
 5. 点击 **上传**
 
 ### 第 3 步：使用
 
 安装成功后，在 **开始** 选项卡中会出现 **Office4AI** 按钮，点击即可打开侧边栏。
 
-> **注意**：每次 manifest 更新后需要重新下载并上传。
+> **切换版本**：下载目标版本的 manifest，重新上传即可覆盖。
 
 ---
 
 ## 方式二：Trusted Catalog（推荐长期使用）
 
 配置一次后，Word 会自动加载最新版本的加载项，无需反复下载。
+
+> **注意**：Trusted Catalog 始终加载 **latest 版本**。如需安装指定版本，请使用方式一（手动上传）。
 
 ### macOS
 
@@ -75,6 +117,10 @@ defaults write com.microsoft.Word SharedCatalogs -array-add '{
 > ```bash
 > defaults delete com.microsoft.Word SharedCatalogs
 > ```
+
+> **Excel / PowerPoint** 同理，将 `com.microsoft.Word` 替换为：
+> - Excel: `com.microsoft.Excel`
+> - PowerPoint: `com.microsoft.Powerpoint`
 
 #### 第 2 步：安装加载项
 
@@ -98,6 +144,8 @@ defaults write com.microsoft.Word SharedCatalogs -array-add '{
 6. 勾选新添加目录旁边的 **在菜单中显示** 复选框
 7. 点击 **确定** → **确定**
 8. **关闭并重新打开 Word**
+
+> 此 Catalog 同时包含 Word、Excel、PowerPoint 的 manifest，在各应用中都能看到对应的加载项。
 
 #### 第 2 步：安装加载项
 
@@ -140,12 +188,19 @@ defaults write com.microsoft.Word SharedCatalogs -array-add '{
 - 这是正常的内测提示，点击 **信任此加载项** 继续
 - 上架 Office 应用商店后此提示会消失
 
+### 如何确认当前安装的版本
+
+- 打开侧边栏后，查看页面底部或关于信息中的版本号
+- 或对比 manifest 中的 URL 路径：`/word/v0.0.1/` 表示 v0.0.1 版本，`/word/` 表示 latest
+
 ---
 
 ## 相关链接
 
 | 资源 | 地址 |
 |------|------|
-| Manifest 下载 | https://office4ai.turingfocus.cn/manifests/word-manifest.xml |
+| 版本列表 | https://office4ai.turingfocus.cn/versions.html |
+| Word Manifest (latest) | https://office4ai.turingfocus.cn/manifests/word-manifest.xml |
+| Excel Manifest (latest) | https://office4ai.turingfocus.cn/manifests/excel-manifest.xml |
+| PPT Manifest (latest) | https://office4ai.turingfocus.cn/manifests/ppt-manifest.xml |
 | Trusted Catalog URL | https://office4ai.turingfocus.cn/manifests/ |
-| Add-in 首页 | https://office4ai.turingfocus.cn/word/taskpane.html |
