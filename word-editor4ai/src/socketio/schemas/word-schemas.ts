@@ -458,6 +458,7 @@ export const ReplaceTextRequestSchema = BaseRequestSchema.extend({
     .max(255, "searchText length cannot exceed 255 characters (Word API limit)"),
   replaceText: z.string(),
   options: ReplaceOptionsSchema.optional(),
+  format: TextFormatSchema.optional(),
 });
 
 /**

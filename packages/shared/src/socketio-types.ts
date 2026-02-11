@@ -360,6 +360,7 @@ export namespace WordEvents {
     searchText: string;
     replaceText: string;
     options?: ReplaceOptions;
+    format?: TextFormat;
   }
 
   /**

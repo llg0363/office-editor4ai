@@ -303,7 +303,7 @@ export class ReplaceTextHandler extends BaseHandler<WordProtocol.ReplaceTextRequ
   protected async execute(request: WordProtocol.ReplaceTextRequest): Promise<{
     replaceCount: number;
   }> {
-    const { searchText, replaceText: replacementText, options } = request;
+    const { searchText, replaceText: replacementText, options, format } = request;
 
     this.log(
       "debug",
@@ -323,6 +323,7 @@ export class ReplaceTextHandler extends BaseHandler<WordProtocol.ReplaceTextRequ
       },
       newText: replacementText, // Map protocol's 'replaceText' to word-tools' 'newText'
       replaceAll: options?.replaceAll ?? false,
+      format: format as TextFormatExtended,
     });
 
     if (!result.success) {

@@ -229,6 +229,30 @@ describe("replaceText", () => {
       expect(result.count).toBe(1);
       expect(mockContext.document.getSelection).toHaveBeenCalled();
     });
+
+    it("应该在替换时应用文本格式", async () => {
+      const { mockContext } = createMockContextForSearch(1);
+      global.Word.run = vi.fn((callback) => Promise.resolve(callback(mockContext)));
+
+      const result = await replaceText({
+        locator: {
+          type: "search",
+          searchText: "test",
+          searchOptions: { matchCase: false, matchWholeWord: false },
+        },
+        newText: "replacement",
+        replaceAll: false,
+        format: { bold: true, fontSize: 14, color: "#FF0000" },
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.count).toBe(1);
+      // 验证格式已应用到替换后的 range
+      const replacedRange = mockContext.document.body.search.mock.results[0].value.items[0];
+      expect(replacedRange.font.bold).toBe(true);
+      expect(replacedRange.font.size).toBe(14);
+      expect(replacedRange.font.color).toBe("#FF0000");
+    });
   });
 
   describe("边界情况", () => {
