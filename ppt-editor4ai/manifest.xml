@@ -11,7 +11,6 @@
   <SupportUrl DefaultValue="https://office4ai.turingfocus.cn/"/>
   <AppDomains>
     <AppDomain>https://office4ai.turingfocus.cn</AppDomain>
-    <AppDomain>https://127.0.0.1:4443</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Presentation"/>

@@ -15,14 +15,6 @@
 - Microsoft Word / Excel / PowerPoint（桌面版，Microsoft 365 或 Office 2019+）
 - 本地需运行 Office4AI 后端服务（`https://127.0.0.1:4443`）
 
-### 信任本地 HTTPS 证书
-
-首次使用前，需要让系统信任本地后端的自签名证书：
-
-1. 用浏览器打开 `https://127.0.0.1:4443`
-2. 浏览器会提示"连接不安全"，点击 **高级** → **继续前往**
-3. 或者将本地服务的 CA 证书添加到系统信任存储（一劳永逸）
-
 ---
 
 ## 版本选择
@@ -45,7 +37,7 @@ Office4AI 支持多版本共存。每个版本的加载项对应特定的后端 
 
 ---
 
-## 方式一：手动上传 Manifest（推荐）
+## 方式一：手动安装 Manifest（推荐）
 
 最简单的安装方式，适合快速体验。**支持安装指定版本。**
 
@@ -59,24 +51,25 @@ Office4AI 支持多版本共存。每个版本的加载项对应特定的后端 
 
 访问 [版本列表页](https://office4ai.turingfocus.cn/versions.html)，点击对应版本的 Manifest 下载链接。
 
-或在终端中执行：
-```bash
-# Latest
-curl -O https://office4ai.turingfocus.cn/manifests/word-manifest.xml
-
-# 指定版本
-curl -O https://office4ai.turingfocus.cn/manifests/word-manifest-v0.0.1.xml
-```
-
 ### 第 2 步：安装到 Word
 
 #### macOS
 
-1. 打开 **Word**
-2. 点击菜单栏 **插入** → **加载项** → **我的加载项**
-3. 点击左下角 **上传我的加载项**
-4. 选择刚下载的 manifest 文件
-5. 点击 **上传**
+将 manifest 文件复制到 Office 的 sideload 目录（如目录不存在会自动创建）：
+
+```bash
+# 创建 sideload 目录（如不存在）
+mkdir -p ~/Library/Containers/com.microsoft.Word/Data/Documents/wef
+
+# 复制 manifest（以 Latest 为例，指定版本替换文件名即可）
+cp word-manifest.xml ~/Library/Containers/com.microsoft.Word/Data/Documents/wef/
+```
+
+> **Excel / PowerPoint** 同理，将路径中的 `com.microsoft.Word` 替换为：
+> - Excel: `com.microsoft.Excel`
+> - PowerPoint: `com.microsoft.Powerpoint`
+
+完成后，**完全退出 Word（Cmd+Q）再重新打开**。
 
 #### Windows
 
@@ -90,7 +83,7 @@ curl -O https://office4ai.turingfocus.cn/manifests/word-manifest-v0.0.1.xml
 
 安装成功后，在 **开始** 选项卡中会出现 **Office4AI** 按钮，点击即可打开侧边栏。
 
-> **切换版本**：下载目标版本的 manifest，重新上传即可覆盖。
+> **切换版本**：下载目标版本的 manifest，重新复制到 sideload 目录覆盖即可。
 
 ---
 
@@ -124,10 +117,13 @@ defaults write com.microsoft.Word SharedCatalogs -array-add '{
 
 #### 第 2 步：安装加载项
 
-1. 打开 **Word**
-2. 点击 **插入** → **加载项** → **我的加载项**
-3. 点击右上角 **共享文件夹** 标签
-4. 找到 **Office4AI for Word**，点击 **添加**
+1. **完全退出 Word**（Cmd+Q，确保进程结束）
+2. 重新打开 **Word**
+3. 点击 **插入** → **加载项** → **我的加载项**
+4. 点击右上角 **共享文件夹** 标签
+5. 找到 **Office4AI for Word**，点击 **添加**
+
+> 如果看不到「共享文件夹」标签，请确认已完全退出 Word 后重新打开，而不是仅关闭窗口。
 
 ### Windows
 
@@ -174,7 +170,7 @@ defaults write com.microsoft.Word SharedCatalogs -array-add '{
 ### 侧边栏打开后显示空白
 
 - 确认本地后端服务已启动（`https://127.0.0.1:4443`）
-- 检查是否已信任本地 HTTPS 证书（见前置条件）
+- 如证书问题导致连接失败，重新运行 `office4ai-mcp setup` 即可自动修复
 - 打开 Word 开发者工具（F12 或右键侧边栏 → 检查元素）查看控制台错误
 
 ### Trusted Catalog 中看不到加载项
