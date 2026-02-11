@@ -36,6 +36,11 @@ const useStyles = makeStyles({
     justifyContent: 'space-between',
     padding: '12px 16px',
     flexShrink: 0,
+    flexGrow: 0,
+  },
+  divider: {
+    flexShrink: 0,
+    flexGrow: 0,
   },
   title: {
     fontSize: tokens.fontSizeBase400,
@@ -53,6 +58,7 @@ const useStyles = makeStyles({
     flex: 1,
     overflowY: 'auto',
     overflowX: 'hidden',
+    minHeight: 0,
   },
   listItem: {
     display: 'flex',
@@ -175,7 +181,7 @@ export const CallRecordList: React.FC<CallRecordListProps> = ({
         </div>
       </div>
 
-      <Divider />
+      <Divider className={styles.divider} />
 
       {/* Records list */}
       <div className={styles.list}>

@@ -33,6 +33,11 @@ const useStyles = makeStyles({
     gap: '8px',
     padding: '12px 16px',
     flexShrink: 0,
+    flexGrow: 0,
+  },
+  divider: {
+    flexShrink: 0,
+    flexGrow: 0,
   },
   backButton: {
     minWidth: 'unset',
@@ -49,13 +54,12 @@ const useStyles = makeStyles({
   content: {
     flex: 1,
     overflowY: 'auto',
-    padding: '0 16px 16px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '12px',
+    padding: '12px 16px 16px',
+    minHeight: 0,
   },
   card: {
     padding: '12px',
+    marginBottom: '12px',
   },
   sectionTitle: {
     fontSize: tokens.fontSizeBase300,
@@ -289,7 +293,7 @@ export const CallRecordDetail: React.FC<CallRecordDetailProps> = ({
         <Text className={styles.headerTitle}>{record.event}</Text>
       </div>
 
-      <Divider />
+      <Divider className={styles.divider} />
 
       <div className={styles.content}>
         {/* Basic Info */}
