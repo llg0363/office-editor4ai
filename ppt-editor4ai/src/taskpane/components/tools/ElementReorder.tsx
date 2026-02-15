@@ -235,11 +235,23 @@ export const ElementReorder: React.FC = () => {
             borderRadius: "4px",
             fontSize: "14px",
             backgroundColor:
-              messageType === "success" ? "#dff6dd" : messageType === "error" ? "#fde7e9" : "#e1f5fe",
+              messageType === "success"
+                ? "#dff6dd"
+                : messageType === "error"
+                  ? "#fde7e9"
+                  : "#e1f5fe",
             color:
-              messageType === "success" ? "#107c10" : messageType === "error" ? "#a80000" : "#014361",
+              messageType === "success"
+                ? "#107c10"
+                : messageType === "error"
+                  ? "#a80000"
+                  : "#014361",
             border: `1px solid ${
-              messageType === "success" ? "#107c10" : messageType === "error" ? "#a80000" : "#014361"
+              messageType === "success"
+                ? "#107c10"
+                : messageType === "error"
+                  ? "#a80000"
+                  : "#014361"
             }`,
           }}
         >
@@ -258,7 +270,14 @@ export const ElementReorder: React.FC = () => {
           <h4 style={{ marginTop: 0, marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
             元素列表 ({elements.length}) — 按层叠顺序:
           </h4>
-          <div style={{ maxHeight: "300px", overflowY: "auto", border: "1px solid #ccc", borderRadius: "4px" }}>
+          <div
+            style={{
+              maxHeight: "300px",
+              overflowY: "auto",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+            }}
+          >
             {elements.map((element, index) => (
               <div
                 key={element.id}
@@ -271,16 +290,21 @@ export const ElementReorder: React.FC = () => {
                   transition: "background-color 0.2s",
                 }}
                 onMouseEnter={(e) => {
-                  if (selectedElementId !== element.id) e.currentTarget.style.backgroundColor = "#f5f5f5";
+                  if (selectedElementId !== element.id)
+                    e.currentTarget.style.backgroundColor = "#f5f5f5";
                 }}
                 onMouseLeave={(e) => {
-                  if (selectedElementId !== element.id) e.currentTarget.style.backgroundColor = "white";
+                  if (selectedElementId !== element.id)
+                    e.currentTarget.style.backgroundColor = "white";
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}
+                >
                   <div>
                     <div style={{ fontSize: "12px", fontWeight: 600, color: "#333" }}>
-                      {element.type}{element.name && ` - ${element.name}`}
+                      {element.type}
+                      {element.name && ` - ${element.name}`}
                     </div>
                     <div style={{ fontSize: "11px", color: "#666", fontFamily: "monospace" }}>
                       ID: {element.id}
@@ -307,13 +331,22 @@ export const ElementReorder: React.FC = () => {
       )}
 
       {/* 使用说明 */}
-      <div style={{ marginTop: "16px", padding: "12px", backgroundColor: "#f5f5f5", borderRadius: "4px", fontSize: "12px", color: "#666" }}>
+      <div
+        style={{
+          marginTop: "16px",
+          padding: "12px",
+          backgroundColor: "#f5f5f5",
+          borderRadius: "4px",
+          fontSize: "12px",
+          color: "#666",
+        }}
+      >
         <strong>使用说明:</strong>
         <ol style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
           <li>获取元素列表或选中PPT中的元素</li>
           <li>选择要调整的元素</li>
           <li>选择调整方式（置顶/置底/上移/下移）</li>
-          <li>点击"调整层叠顺序"执行操作</li>
+          <li>点击&ldquo;调整层叠顺序&rdquo;执行操作</li>
         </ol>
         <div style={{ marginTop: "8px", fontSize: "11px", color: "#999" }}>
           需要 PowerPointApi 1.8 支持（shape.setZOrder）

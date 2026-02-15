@@ -210,27 +210,66 @@ export const ElementUpdate: React.FC = () => {
       </div>
 
       {/* 属性输入 */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px", marginBottom: "12px" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "1fr 1fr",
+          gap: "8px",
+          marginBottom: "12px",
+        }}
+      >
         <div>
           <label style={labelStyle}>Left (磅):</label>
-          <input type="number" value={left} onChange={(e) => setLeft(e.target.value)} placeholder="X 坐标" style={inputStyle} />
+          <input
+            type="number"
+            value={left}
+            onChange={(e) => setLeft(e.target.value)}
+            placeholder="X 坐标"
+            style={inputStyle}
+          />
         </div>
         <div>
           <label style={labelStyle}>Top (磅):</label>
-          <input type="number" value={top} onChange={(e) => setTop(e.target.value)} placeholder="Y 坐标" style={inputStyle} />
+          <input
+            type="number"
+            value={top}
+            onChange={(e) => setTop(e.target.value)}
+            placeholder="Y 坐标"
+            style={inputStyle}
+          />
         </div>
         <div>
           <label style={labelStyle}>Width (磅):</label>
-          <input type="number" value={width} onChange={(e) => setWidth(e.target.value)} placeholder="宽度" style={inputStyle} />
+          <input
+            type="number"
+            value={width}
+            onChange={(e) => setWidth(e.target.value)}
+            placeholder="宽度"
+            style={inputStyle}
+          />
         </div>
         <div>
           <label style={labelStyle}>Height (磅):</label>
-          <input type="number" value={height} onChange={(e) => setHeight(e.target.value)} placeholder="高度" style={inputStyle} />
+          <input
+            type="number"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+            placeholder="高度"
+            style={inputStyle}
+          />
         </div>
       </div>
       <div style={{ marginBottom: "16px" }}>
         <label style={labelStyle}>Rotation (度, 0-360):</label>
-        <input type="number" min="0" max="360" value={rotation} onChange={(e) => setRotation(e.target.value)} placeholder="旋转角度（可选）" style={inputStyle} />
+        <input
+          type="number"
+          min="0"
+          max="360"
+          value={rotation}
+          onChange={(e) => setRotation(e.target.value)}
+          placeholder="旋转角度（可选）"
+          style={inputStyle}
+        />
       </div>
 
       {/* 执行按钮 */}
@@ -261,11 +300,23 @@ export const ElementUpdate: React.FC = () => {
             borderRadius: "4px",
             fontSize: "14px",
             backgroundColor:
-              messageType === "success" ? "#dff6dd" : messageType === "error" ? "#fde7e9" : "#e1f5fe",
+              messageType === "success"
+                ? "#dff6dd"
+                : messageType === "error"
+                  ? "#fde7e9"
+                  : "#e1f5fe",
             color:
-              messageType === "success" ? "#107c10" : messageType === "error" ? "#a80000" : "#014361",
+              messageType === "success"
+                ? "#107c10"
+                : messageType === "error"
+                  ? "#a80000"
+                  : "#014361",
             border: `1px solid ${
-              messageType === "success" ? "#107c10" : messageType === "error" ? "#a80000" : "#014361"
+              messageType === "success"
+                ? "#107c10"
+                : messageType === "error"
+                  ? "#a80000"
+                  : "#014361"
             }`,
           }}
         >
@@ -300,7 +351,14 @@ export const ElementUpdate: React.FC = () => {
           <h4 style={{ marginTop: 0, marginBottom: "8px", fontSize: "14px", fontWeight: 600 }}>
             元素列表 ({elements.length}):
           </h4>
-          <div style={{ maxHeight: "300px", overflowY: "auto", border: "1px solid #ccc", borderRadius: "4px" }}>
+          <div
+            style={{
+              maxHeight: "300px",
+              overflowY: "auto",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+            }}
+          >
             {elements.map((element, index) => (
               <div
                 key={element.id}
@@ -313,20 +371,24 @@ export const ElementUpdate: React.FC = () => {
                   transition: "background-color 0.2s",
                 }}
                 onMouseEnter={(e) => {
-                  if (selectedElementId !== element.id) e.currentTarget.style.backgroundColor = "#f5f5f5";
+                  if (selectedElementId !== element.id)
+                    e.currentTarget.style.backgroundColor = "#f5f5f5";
                 }}
                 onMouseLeave={(e) => {
-                  if (selectedElementId !== element.id) e.currentTarget.style.backgroundColor = "white";
+                  if (selectedElementId !== element.id)
+                    e.currentTarget.style.backgroundColor = "white";
                 }}
               >
                 <div style={{ fontSize: "12px", fontWeight: 600, color: "#333" }}>
-                  {element.type}{element.name && ` - ${element.name}`}
+                  {element.type}
+                  {element.name && ` - ${element.name}`}
                 </div>
                 <div style={{ fontSize: "11px", color: "#666", fontFamily: "monospace" }}>
                   ID: {element.id}
                 </div>
                 <div style={{ fontSize: "11px", color: "#999" }}>
-                  ({Math.round(element.left)}, {Math.round(element.top)}) | {Math.round(element.width)} x {Math.round(element.height)}
+                  ({Math.round(element.left)}, {Math.round(element.top)}) |{" "}
+                  {Math.round(element.width)} x {Math.round(element.height)}
                 </div>
               </div>
             ))}
@@ -335,13 +397,22 @@ export const ElementUpdate: React.FC = () => {
       )}
 
       {/* 使用说明 */}
-      <div style={{ marginTop: "16px", padding: "12px", backgroundColor: "#f5f5f5", borderRadius: "4px", fontSize: "12px", color: "#666" }}>
+      <div
+        style={{
+          marginTop: "16px",
+          padding: "12px",
+          backgroundColor: "#f5f5f5",
+          borderRadius: "4px",
+          fontSize: "12px",
+          color: "#666",
+        }}
+      >
         <strong>使用说明:</strong>
         <ol style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
           <li>获取元素列表或选中PPT中的元素</li>
           <li>点击列表中的元素自动填充当前位置/尺寸</li>
           <li>修改需要更新的数值（留空的字段不会改变）</li>
-          <li>点击"更新元素"执行操作</li>
+          <li>点击&ldquo;更新元素&rdquo;执行操作</li>
         </ol>
         <div style={{ marginTop: "8px", fontSize: "11px", color: "#999" }}>
           Rotation 需要 PowerPointApi 1.10 支持

@@ -58,10 +58,7 @@ export const SlideAdd: React.FC = () => {
       </h3>
 
       <div style={{ marginBottom: "12px" }}>
-        <label
-          htmlFor="layout"
-          style={{ display: "block", marginBottom: "4px", fontSize: "12px" }}
-        >
+        <label htmlFor="layout" style={{ display: "block", marginBottom: "4px", fontSize: "12px" }}>
           版式名称（可选）:
         </label>
         <input
