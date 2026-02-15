@@ -9,8 +9,13 @@
  */
 
 import * as React from "react";
-import { Image, tokens, makeStyles } from "@fluentui/react-components";
-import { Ribbon24Regular, LockOpen24Regular, DesignIdeas24Regular } from "@fluentui/react-icons";
+import { Image, tokens, makeStyles, Text } from "@fluentui/react-components";
+import {
+  Ribbon24Regular,
+  LockOpen24Regular,
+  DesignIdeas24Regular,
+  Dismiss24Regular,
+} from "@fluentui/react-icons";
 
 const useStyles = makeStyles({
   container: {
@@ -78,6 +83,23 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     lineHeight: "1.4",
   },
+  connectionStatusBase: {
+    width: "100%",
+    padding: "12px 16px",
+    marginBottom: "16px",
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground1,
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+  },
+  statusIcon: {
+    flexShrink: 0,
+  },
+  statusText: {
+    fontSize: tokens.fontSizeBase300,
+    fontWeight: tokens.fontWeightSemibold,
+  },
 });
 
 const HomePage: React.FC = () => {
@@ -91,6 +113,20 @@ const HomePage: React.FC = () => {
       </section>
 
       <div className={styles.mainContent}>
+        {/* Connection Status - static "Not Connected" until Socket.IO is implemented */}
+        <div
+          className={styles.connectionStatusBase}
+          style={{
+            border: "2px solid #D13438",
+            backgroundColor: "#FFF9F9",
+          }}
+        >
+          <i className={styles.statusIcon}>
+            <Dismiss24Regular />
+          </i>
+          <Text className={styles.statusText}>Socket.IO: Not Connected</Text>
+        </div>
+
         <p className={styles.description}>
           欢迎使用 PPT Editor for AI！
           <br />

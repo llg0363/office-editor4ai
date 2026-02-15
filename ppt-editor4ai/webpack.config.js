@@ -44,6 +44,7 @@ module.exports = async (env, options) => {
       publicPath: dev ? "/" : (process.env.PUBLIC_PATH || "/ppt/"),
     },
     optimization: {
+      runtimeChunk: 'single',
       splitChunks: {
         chunks: 'all',
         maxInitialRequests: 20,
@@ -180,6 +181,18 @@ module.exports = async (env, options) => {
         options: env.WEBPACK_BUILD || options.https !== undefined ? options.https : await getHttpsOptions(),
       },
       port: process.env.npm_package_config_dev_server_port || 3000,
+      client: {
+        overlay: {
+          errors: true,
+          warnings: false,
+          runtimeErrors: (error) => {
+            if (error?.message?.includes('ResizeObserver loop')) {
+              return false;
+            }
+            return true;
+          },
+        },
+      },
     },
   };
 

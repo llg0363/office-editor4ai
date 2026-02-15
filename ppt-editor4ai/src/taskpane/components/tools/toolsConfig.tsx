@@ -25,6 +25,8 @@ import ImageReplace from "./ImageReplace";
 import { TableCellUpdate } from "./TableCellUpdate";
 import { TableRowColumnUpdate } from "./TableRowColumnUpdate";
 import { TableFormatUpdate } from "./TableFormatUpdate";
+import { SlideAdd } from "./SlideAdd";
+import { SlideGoto } from "./SlideGoto";
 
 export interface ToolConfig {
   id: string;
@@ -139,6 +141,18 @@ export const toolsConfig: Record<string, ToolConfig> = {
     title: "表格格式更新工具",
     subtitle: "修改表格单元格、行或列的格式属性（背景色、字体、边框、对齐等）",
     component: <TableFormatUpdate />,
+  },
+  "slide-add": {
+    id: "slide-add",
+    title: "幻灯片添加工具",
+    subtitle: "添加新幻灯片，支持指定版式和插入位置",
+    component: <SlideAdd />,
+  },
+  "slide-goto": {
+    id: "slide-goto",
+    title: "幻灯片跳转工具",
+    subtitle: "跳转到指定索引的幻灯片",
+    component: <SlideGoto />,
   },
 };
 

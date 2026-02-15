@@ -963,6 +963,10 @@ export namespace PptEvents {
   export interface InsertTextResponse extends BaseResponse<{
     elementId: string;
     slideIndex: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
   }> {}
 
   /**
@@ -980,6 +984,10 @@ export namespace PptEvents {
   export interface InsertImageResponse extends BaseResponse<{
     imageId: string;
     slideIndex: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
   }> {}
 
   /**
@@ -989,6 +997,19 @@ export namespace PptEvents {
   export interface InsertTableRequest extends BaseRequest {
     options: SlideTableInsertOptions;
   }
+
+  /**
+   * Response: Insert table
+   */
+  export interface InsertTableResponse extends BaseResponse<{
+    elementId: string;
+    rowCount: number;
+    columnCount: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }> {}
 
   /**
    * Request: Insert shape
@@ -1014,6 +1035,10 @@ export namespace PptEvents {
   export interface InsertShapeResponse extends BaseResponse<{
     shapeId: string;
     slideIndex: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
   }> {}
 
   // ------------------------------------------------------------------------
@@ -1029,6 +1054,35 @@ export namespace PptEvents {
   }
 
   /**
+   * Request: Add slide
+   * Event: ppt:add:slide
+   */
+  export interface AddSlideRequest extends BaseRequest {
+    options?: {
+      /** Insert position (0-based), default: append to end */
+      insertIndex?: number;
+      /** Layout name */
+      layout?: string;
+    };
+  }
+
+  /**
+   * Response: Add slide
+   */
+  export interface AddSlideResponse extends BaseResponse<{
+    slideIndex: number;
+    slideId: string;
+  }> {}
+
+  /**
+   * Response: Delete slide
+   */
+  export interface DeleteSlideResponse extends BaseResponse<{
+    deleted: boolean;
+    totalSlides: number;
+  }> {}
+
+  /**
    * Request: Move slide
    * Event: ppt:move:slide
    */
@@ -1036,6 +1090,31 @@ export namespace PptEvents {
     fromIndex: number;
     toIndex: number;
   }
+
+  /**
+   * Response: Move slide
+   */
+  export interface MoveSlideResponse extends BaseResponse<{
+    fromIndex: number;
+    toIndex: number;
+    totalSlides: number;
+  }> {}
+
+  /**
+   * Request: Go to slide
+   * Event: ppt:goto:slide
+   */
+  export interface GotoSlideRequest extends BaseRequest {
+    /** Target slide index (0-based) */
+    slideIndex: number;
+  }
+
+  /**
+   * Response: Go to slide
+   */
+  export interface GotoSlideResponse extends BaseResponse<{
+    slideIndex: number;
+  }> {}
 
   // ------------------------------------------------------------------------
   // Update Operations
@@ -1049,6 +1128,225 @@ export namespace PptEvents {
     elementId: string;
     updates: TextBoxUpdates;
   }
+
+  /**
+   * Response: Update text box
+   */
+  export interface UpdateTextBoxResponse extends BaseResponse<{
+    elementId: string;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }> {}
+
+  // ------------------------------------------------------------------------
+  // Content Retrieval (additional)
+  // ------------------------------------------------------------------------
+
+  /**
+   * Request: Get slide info
+   * Event: ppt:get:slideInfo
+   */
+  export interface GetSlideInfoRequest extends BaseRequest {
+    slideIndex?: number;
+  }
+
+  /**
+   * Response: Get slide info
+   */
+  export interface GetSlideInfoResponse extends BaseResponse<{
+    slideCount: number;
+    dimensions: { width: number; height: number };
+    currentSlideIndex: number;
+    slideInfo?: {
+      slideIndex: number;
+      slideId: string;
+      layout: { name: string };
+    };
+  }> {}
+
+  // ------------------------------------------------------------------------
+  // Content Operations (additional)
+  // ------------------------------------------------------------------------
+
+  /**
+   * Request: Delete element
+   * Event: ppt:delete:element
+   */
+  export interface DeleteElementRequest extends BaseRequest {
+    elementId?: string;
+    elementIds?: string[];
+    slideIndex?: number;
+  }
+
+  /**
+   * Response: Delete element
+   */
+  export interface DeleteElementResponse extends BaseResponse<{
+    deletedCount: number;
+    slideIndex: number;
+  }> {}
+
+  /**
+   * Request: Update image
+   * Event: ppt:update:image
+   */
+  export interface UpdateImageRequest extends BaseRequest {
+    elementId: string;
+    image: SlideImageData;
+    options?: {
+      keepDimensions?: boolean;
+      width?: number;
+      height?: number;
+    };
+  }
+
+  /**
+   * Response: Update image
+   */
+  export interface UpdateImageResponse extends BaseResponse<{
+    elementId: string;
+    slideIndex: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  }> {}
+
+  /**
+   * Request: Update table cell
+   * Event: ppt:update:tableCell
+   */
+  export interface UpdateTableCellRequest extends BaseRequest {
+    elementId: string;
+    cells: Array<{
+      rowIndex: number;
+      columnIndex: number;
+      text: string;
+    }>;
+  }
+
+  /**
+   * Response: Update table cell
+   */
+  export interface UpdateTableCellResponse extends BaseResponse<{
+    elementId: string;
+    cellsUpdated: number;
+    rowCount: number;
+    columnCount: number;
+  }> {}
+
+  /**
+   * Request: Update table row/column
+   * Event: ppt:update:tableRowColumn
+   */
+  export interface UpdateTableRowColumnRequest extends BaseRequest {
+    elementId: string;
+    rows?: Array<{ rowIndex: number; values: string[] }>;
+    columns?: Array<{ columnIndex: number; values: string[] }>;
+  }
+
+  /**
+   * Response: Update table row/column
+   */
+  export interface UpdateTableRowColumnResponse extends BaseResponse<{
+    elementId: string;
+    cellsUpdated: number;
+    rowCount: number;
+    columnCount: number;
+  }> {}
+
+  /**
+   * Request: Update table format
+   * Event: ppt:update:tableFormat
+   */
+  export interface UpdateTableFormatRequest extends BaseRequest {
+    elementId: string;
+    cellFormats?: Array<{
+      rowIndex: number;
+      columnIndex: number;
+      backgroundColor?: string;
+      fontSize?: number;
+      fontColor?: string;
+      bold?: boolean;
+      italic?: boolean;
+      horizontalAlignment?: string;
+      verticalAlignment?: string;
+    }>;
+    rowFormats?: Array<{
+      rowIndex: number;
+      height?: number;
+      backgroundColor?: string;
+      fontSize?: number;
+    }>;
+    columnFormats?: Array<{
+      columnIndex: number;
+      width?: number;
+      backgroundColor?: string;
+      fontSize?: number;
+    }>;
+  }
+
+  /**
+   * Response: Update table format
+   */
+  export interface UpdateTableFormatResponse extends BaseResponse<{
+    elementId: string;
+    cellsFormatted: number;
+  }> {}
+
+  // ------------------------------------------------------------------------
+  // Layout Operations
+  // ------------------------------------------------------------------------
+
+  /**
+   * Request: Update element position/size
+   * Event: ppt:update:element
+   */
+  export interface UpdateElementRequest extends BaseRequest {
+    elementId: string;
+    slideIndex?: number;
+    updates: {
+      left?: number;
+      top?: number;
+      width?: number;
+      height?: number;
+      rotation?: number;
+    };
+  }
+
+  /**
+   * Response: Update element position/size
+   */
+  export interface UpdateElementResponse extends BaseResponse<{
+    elementId: string;
+    slideIndex: number;
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+    rotation: number;
+  }> {}
+
+  /**
+   * Request: Reorder element z-order
+   * Event: ppt:reorder:element
+   */
+  export interface ReorderElementRequest extends BaseRequest {
+    elementId: string;
+    slideIndex?: number;
+    action: "bringToFront" | "sendToBack" | "bringForward" | "sendBackward";
+  }
+
+  /**
+   * Response: Reorder element z-order
+   */
+  export interface ReorderElementResponse extends BaseResponse<{
+    elementId: string;
+    slideIndex: number;
+    zOrder: number;
+  }> {}
 }
 
 // ============================================================================
@@ -1151,9 +1449,17 @@ export interface TextBoxUpdates {
  * Generic slide element
  */
 export interface SlideElement {
+  id: string;
   type: string;
-  id?: string;
-  [key: string]: unknown;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  name?: string;
+  text?: string;
+  placeholderType?: string;
+  rotation?: number;
+  zOrder?: number;
 }
 
 // ============================================================================

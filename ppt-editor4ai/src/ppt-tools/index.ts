@@ -100,6 +100,14 @@ export type { DeleteSlideOptions, DeleteSlideResult } from "./slideDeletion";
 export { updateTextBox, updateTextBoxes, getTextBoxStyle } from "./textUpdate";
 export type { TextUpdateOptions, TextUpdateResult } from "./textUpdate";
 
+// 幻灯片添加工具
+export { addSlide } from "./slideAdd";
+export type { AddSlideOptions, AddSlideResult } from "./slideAdd";
+
+// 幻灯片跳转工具
+export { gotoSlide } from "./slideGoto";
+export type { GotoSlideResult } from "./slideGoto";
+
 // 幻灯片移动工具
 export { moveSlide, moveCurrentSlide, moveSlides, swapSlides, getAllSlidesInfo } from "./slideMove";
 export type { SlideMoveOptions, SlideMoveResult, SlideInfo } from "./slideMove";
