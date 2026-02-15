@@ -23,6 +23,8 @@ import {
   Wrench24Regular,
   History24Regular,
   SlidePlay24Regular,
+  ArrowMove24Regular,
+  Layer24Regular,
 } from "@fluentui/react-icons";
 import type { NavigationTreeConfig } from "@office4ai/shared";
 
@@ -154,6 +156,18 @@ export const pptNavigationConfig: NavigationTreeConfig = {
               id: "slide-goto",
               label: "幻灯片跳转工具",
               icon: SlidePlay24Regular,
+              type: "item",
+            },
+            {
+              id: "element-update",
+              label: "元素位置/尺寸更新",
+              icon: ArrowMove24Regular,
+              type: "item",
+            },
+            {
+              id: "element-reorder",
+              label: "元素层叠顺序",
+              icon: Layer24Regular,
               type: "item",
             },
           ],

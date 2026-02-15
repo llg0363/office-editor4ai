@@ -27,6 +27,8 @@ import { TableRowColumnUpdate } from "./TableRowColumnUpdate";
 import { TableFormatUpdate } from "./TableFormatUpdate";
 import { SlideAdd } from "./SlideAdd";
 import { SlideGoto } from "./SlideGoto";
+import { ElementUpdate } from "./ElementUpdate";
+import { ElementReorder } from "./ElementReorder";
 
 export interface ToolConfig {
   id: string;
@@ -153,6 +155,18 @@ export const toolsConfig: Record<string, ToolConfig> = {
     title: "幻灯片跳转工具",
     subtitle: "跳转到指定索引的幻灯片",
     component: <SlideGoto />,
+  },
+  "element-update": {
+    id: "element-update",
+    title: "元素位置/尺寸更新工具",
+    subtitle: "更新元素的位置、尺寸和旋转角度（对应 ppt:update:element）",
+    component: <ElementUpdate />,
+  },
+  "element-reorder": {
+    id: "element-reorder",
+    title: "元素层叠顺序工具",
+    subtitle: "调整元素的 Z 轴层叠顺序：置顶、置底、上移、下移（对应 ppt:reorder:element）",
+    component: <ElementReorder />,
   },
 };
 

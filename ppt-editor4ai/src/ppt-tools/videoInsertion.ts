@@ -20,6 +20,9 @@
  * 1. 使用 PowerPoint 桌面版手动插入视频
  * 2. 使用在线视频嵌入（YouTube, Microsoft Stream）
  * 3. 等待 Microsoft 官方 API 支持
+ *
+ * OASP 协议状态：Not Feasible — 不定义 Socket.IO 事件，不通过 Socket.IO 暴露。
+ * 仅作为 UI 调试工具保留。
  */
 
 /**

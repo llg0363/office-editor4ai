@@ -141,6 +141,14 @@ export type {
   BatchColumnUpdateOptions,
 } from "./tableRowColumnUpdate";
 
+// 元素位置/尺寸/旋转更新工具
+export { updateElement } from "./elementUpdate";
+export type { ElementUpdateOptions, ElementUpdateResult } from "./elementUpdate";
+
+// 元素层叠顺序调整工具
+export { reorderElement } from "./elementReorder";
+export type { ElementReorderOptions, ElementReorderResult, ReorderAction } from "./elementReorder";
+
 // 表格格式更新工具
 export {
   updateCellFormat,

@@ -1157,13 +1157,37 @@ export namespace PptEvents {
    */
   export interface GetSlideInfoResponse extends BaseResponse<{
     slideCount: number;
-    dimensions: { width: number; height: number };
+    dimensions: {
+      width: number;
+      height: number;
+      aspectRatio: string;
+      isFromAPI: boolean;
+    };
     currentSlideIndex: number;
     slideInfo?: {
       slideIndex: number;
       slideId: string;
-      layout: { name: string };
+      layout: { name: string; type: string };
+      elements: SlideElement[];
+      background?: SlideBackgroundInfo;
     };
+  }> {}
+
+  /**
+   * Request: Get slide layouts
+   * Event: ppt:get:slideLayouts
+   */
+  export interface GetSlideLayoutsRequest extends BaseRequest {
+    options?: {
+      includePlaceholders?: boolean;
+    };
+  }
+
+  /**
+   * Response: Get slide layouts
+   */
+  export interface GetSlideLayoutsResponse extends BaseResponse<{
+    layouts: SlideLayoutTemplate[];
   }> {}
 
   // ------------------------------------------------------------------------
@@ -1446,6 +1470,65 @@ export interface TextBoxUpdates {
 }
 
 /**
+ * Relative position (percentage of slide dimensions)
+ */
+export interface RelativePosition {
+  leftPercent: number;
+  topPercent: number;
+  widthPercent: number;
+  heightPercent: number;
+}
+
+/**
+ * Structured text info for slide elements
+ */
+export interface SlideTextInfo {
+  content: string;
+  fontSize?: number;
+  fontFamily?: string;
+  color?: string;
+  alignment?: string;
+}
+
+/**
+ * Image info for slide elements
+ */
+export interface SlideImageInfo {
+  format: "picture" | "picture-placeholder" | "picture-fill";
+  data?: string;
+  url?: string;
+}
+
+/**
+ * Fill info for slide elements
+ */
+export interface SlideFillInfo {
+  type: "solid" | "gradient" | "image" | "none" | "unknown";
+  color?: string;
+}
+
+/**
+ * Background info for slides
+ */
+export interface SlideBackgroundInfo {
+  type: "solid" | "gradient" | "image" | "pattern" | "none" | "unknown";
+  color?: string;
+  imageData?: string;
+}
+
+/**
+ * Slide layout template info
+ */
+export interface SlideLayoutTemplate {
+  id: string;
+  name: string;
+  type: string;
+  placeholderCount: number;
+  placeholderTypes: string[];
+  isCustom: boolean;
+}
+
+/**
  * Generic slide element
  */
 export interface SlideElement {
@@ -1460,6 +1543,10 @@ export interface SlideElement {
   placeholderType?: string;
   rotation?: number;
   zOrder?: number;
+  relativePosition?: RelativePosition;
+  textInfo?: SlideTextInfo;
+  imageInfo?: SlideImageInfo;
+  fillInfo?: SlideFillInfo;
 }
 
 // ============================================================================

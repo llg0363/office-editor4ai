@@ -50,6 +50,12 @@ export type {
   ShapeInsertOptions,
   TextBoxUpdates,
   SlideElement,
+  RelativePosition,
+  SlideTextInfo,
+  SlideImageInfo,
+  SlideFillInfo,
+  SlideBackgroundInfo,
+  SlideLayoutTemplate,
   ExcelTableInsertOptions,
   RequestHandler,
 } from "./socketio-types";
