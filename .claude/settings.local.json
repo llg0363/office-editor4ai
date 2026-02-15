@@ -24,7 +24,9 @@
       "Skill(testing-checklist)",
       "Skill(create-socketio-event)",
       "WebFetch(domain:doc.turingfocus.cn)",
-      "mcp__ssh-mcp-server__execute-command"
+      "mcp__ssh-mcp-server__execute-command",
+      "WebFetch(domain:github.com)",
+      "Bash(npx tsc:*)"
     ]
   }
 }
