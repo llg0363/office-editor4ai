@@ -33,9 +33,10 @@ module.exports = async (env, options) => {
         'core-js/features/array/flat-map',
       ],
       react: ["react", "react-dom"],
+      socketio: "./src/socketio/client.ts",
       taskpane: {
         import: ["./src/taskpane/index.tsx"],
-        dependOn: "react",
+        dependOn: ["react", "socketio"],
       },
       commands: "./src/commands/commands.ts",
     },
@@ -55,6 +56,13 @@ module.exports = async (env, options) => {
             test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
             name: 'react-vendor',
             priority: 40,
+            reuseExistingChunk: true,
+          },
+          // Socket.IO 库
+          'socketio-vendor': {
+            test: /[\\/]node_modules[\\/](socket\.io-client|engine\.io-client)[\\/]/,
+            name: 'socketio-vendor',
+            priority: 35,
             reuseExistingChunk: true,
           },
           // FluentUI 核心组件（不包括图标）
@@ -98,6 +106,9 @@ module.exports = async (env, options) => {
     resolve: {
       extensions: [".ts", ".tsx", ".html", ".js"],
       symlinks: true,
+      alias: {
+        '@': path.resolve(__dirname, 'src'),
+      },
       fallback: {
         "es6-promise": require.resolve("es6-promise"),
       },
@@ -141,7 +152,7 @@ module.exports = async (env, options) => {
       new HtmlWebpackPlugin({
         filename: "taskpane.html",
         template: "./src/taskpane/taskpane.html",
-        chunks: ["polyfill-modern", "react", "taskpane"],
+        chunks: ["polyfill-modern", "react", "socketio", "taskpane"],
       }),
       new CopyWebpackPlugin({
         patterns: [

@@ -76,5 +76,12 @@ export default tseslint.config(
         }
       ]
     }
+  },
+  {
+    files: ["src/socketio/types/**/*.ts"],
+    rules: {
+      "@typescript-eslint/no-namespace": "off",
+      "@typescript-eslint/no-empty-object-type": "off",
+    }
   }
 );
