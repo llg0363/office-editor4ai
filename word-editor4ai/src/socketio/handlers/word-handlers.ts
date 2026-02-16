@@ -9,8 +9,8 @@
 import type { ErrorCode } from "@office4ai/shared";
 import { ErrorCodes } from "@office4ai/shared";
 import type { WordProtocol } from "@/socketio/types";
-import type { Logger } from "../types";
-import { BaseHandler } from "./base-handler";
+import { BaseHandler } from "@office4ai/shared/socketio";
+import type { Logger } from "@office4ai/shared/socketio";
 import { getSelectedContent } from "@/word-tools";
 import { insertText } from "@/word-tools";
 import { replaceSelection } from "@/word-tools";

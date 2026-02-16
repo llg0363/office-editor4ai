@@ -8,6 +8,15 @@
  */
 
 import { io, Socket } from "socket.io-client";
+import {
+  HandlerRegistry,
+  RequestQueue,
+  RequestPriority,
+  TimeoutManager,
+  DiagnosticLogger,
+  EnhancedErrorHandler,
+  generateClientId,
+} from "@office4ai/shared/socketio";
 import type {
   SocketIOConfig,
   ConnectionState,
@@ -15,16 +24,10 @@ import type {
   RequestHandler,
   Logger,
   StatusChangeListener,
-} from "./types";
-import { mergeConfig } from "./config";
-import { HandlerRegistry } from "./handlers";
-import { WordHandlers } from "./handlers";
-import { generateClientId } from "./utils";
-import { RequestQueue, RequestPriority } from "./queue";
-import { TimeoutManager } from "./timeout";
-import { DiagnosticLogger } from "./diagnostic";
-import { EnhancedErrorHandler } from "./error";
+} from "@office4ai/shared/socketio";
 import type { BaseRequest, BaseResponse } from "@office4ai/shared";
+import { WordHandlers } from "./handlers";
+import { mergeWordConfig } from "./config";
 
 /**
  * Word Socket.IO Client
@@ -47,9 +50,9 @@ export class WordSocketClient {
   private errorHandler: EnhancedErrorHandler;
 
   constructor(config?: Partial<SocketIOConfig>, logger?: Logger) {
-    this.config = mergeConfig(config);
+    this.config = mergeWordConfig(config);
     this.logger = logger;
-    this.clientId = this.config.clientId || generateClientId();
+    this.clientId = this.config.clientId || generateClientId("word-client");
 
     // Initial state
     this.state = {
@@ -70,16 +73,14 @@ export class WordSocketClient {
         defaultTimeout: this.config.queueConfig?.defaultTimeout ?? 30000,
         queueFullStrategy: this.config.queueConfig?.queueFullStrategy ?? "reject",
       },
-      logger,
-      {
-        onProcessingStarted: (request) => {
-          this.diagnosticLogger.logProcessingStarted(request.id);
-        },
-        onProcessingCompleted: (requestId, success, error) => {
-          this.diagnosticLogger.logCompleted(requestId, success, error);
-        },
-      }
+      logger
     );
+    this.requestQueue.onProcessingStarted = (requestId) => {
+      this.diagnosticLogger.logProcessingStarted(requestId);
+    };
+    this.requestQueue.onProcessingCompleted = (requestId, success, error) => {
+      this.diagnosticLogger.logCompleted(requestId, success, error);
+    };
 
     // Register Word handlers
     this.registerWordHandlers();

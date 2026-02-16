@@ -1,87 +1,18 @@
 /**
- * Socket.IO Configuration
+ * Word Socket.IO Configuration
  *
- * Configuration management for Word Socket.IO client.
+ * Word-specific configuration defaults for Socket.IO client.
  *
  * @module socketio/config
  */
 
-/**
- * Request queue configuration
- */
-export interface QueueConfig {
-  /** Maximum number of requests in queue (default: 50) */
-  maxSize: number;
-
-  /** Number of concurrent requests (default: 1 = serial execution) */
-  concurrency: number;
-
-  /** Default timeout for requests in milliseconds (default: 30000) */
-  defaultTimeout: number;
-
-  /** Strategy when queue is full (default: 'reject') */
-  queueFullStrategy: "reject" | "drop_oldest" | "wait";
-}
+import type { SocketIOConfig } from "@office4ai/shared/socketio";
+import { mergeConfig } from "@office4ai/shared/socketio";
 
 /**
- * Diagnostic logging configuration
+ * Default configuration for Word development environment
  */
-export interface DiagnosticConfig {
-  /** Whether diagnostic logging is enabled (default: true) */
-  enabled: boolean;
-
-  /** Maximum number of lifecycle histories to keep (default: 100) */
-  maxLifecycleHistory: number;
-
-  /** Log level for diagnostic messages (default: 'debug') */
-  logLevel: "debug" | "info" | "warn" | "error";
-}
-
-/**
- * Socket.IO client configuration options
- */
-export interface SocketIOConfig {
-  /** Server URL (default: http://127.0.0.1:3000) */
-  serverUrl: string;
-
-  /** Namespace path (default: /word) */
-  namespace: string;
-
-  /** Enable detailed logging (default: false in production) */
-  enableLogging: boolean;
-
-  /** Connection timeout in milliseconds (default: 10000) */
-  connectionTimeout: number;
-
-  /** Reconnection attempts (default: 5) */
-  reconnectionAttempts: number;
-
-  /** Reconnection delay in milliseconds (default: 1000) */
-  reconnectionDelay: number;
-
-  /** Reconnection delay max in milliseconds (default: 5000) */
-  reconnectionDelayMax: number;
-
-  /** Enable automatic reconnection (default: true) */
-  autoReconnect: boolean;
-
-  /** Request timeout in milliseconds (default: 30000) */
-  requestTimeout: number;
-
-  /** Client ID (auto-generated if not provided) */
-  clientId?: string;
-
-  /** Request queue configuration (optional) */
-  queueConfig?: QueueConfig;
-
-  /** Diagnostic logging configuration (optional) */
-  diagnosticConfig?: DiagnosticConfig;
-}
-
-/**
- * Default configuration for development environment
- */
-export const defaultConfig: SocketIOConfig = {
+export const wordDefaultConfig: SocketIOConfig = {
   serverUrl:
     (typeof process !== "undefined" && process.env.SOCKET_IO_URL) || "https://127.0.0.1:4443",
   namespace: "/word",
@@ -106,10 +37,10 @@ export const defaultConfig: SocketIOConfig = {
 };
 
 /**
- * Default configuration for production environment
+ * Default configuration for Word production environment
  */
-export const productionConfig: SocketIOConfig = {
-  ...defaultConfig,
+export const wordProductionConfig: SocketIOConfig = {
+  ...wordDefaultConfig,
   enableLogging: false,
   reconnectionAttempts: 3,
   queueConfig: {
@@ -126,16 +57,17 @@ export const productionConfig: SocketIOConfig = {
 };
 
 /**
- * Merge user config with defaults
+ * Merge user config with Word defaults
  */
-export function mergeConfig(userConfig?: Partial<SocketIOConfig>): SocketIOConfig {
+export function mergeWordConfig(userConfig?: Partial<SocketIOConfig>): SocketIOConfig {
   const baseConfig =
     typeof process !== "undefined" && process.env.NODE_ENV === "production"
-      ? productionConfig
-      : defaultConfig;
+      ? wordProductionConfig
+      : wordDefaultConfig;
 
-  return {
-    ...baseConfig,
-    ...userConfig,
-  };
+  return mergeConfig(baseConfig, userConfig);
 }
+
+// Backward compatibility aliases
+export { wordDefaultConfig as defaultConfig };
+export { wordProductionConfig as productionConfig };

@@ -9,7 +9,7 @@
 
 import React, { createContext, useContext, ReactNode, useEffect, useState, useRef } from "react";
 import type { WordSocketClient } from "../socketio/client";
-import type { ConnectionState } from "../socketio/types";
+import type { ConnectionState } from "@office4ai/shared/socketio";
 import { getSocketClient } from "./socket-instance";
 
 /**

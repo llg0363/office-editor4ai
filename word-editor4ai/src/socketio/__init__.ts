@@ -8,14 +8,18 @@
  */
 
 export { WordSocketClient } from "./client";
-export { SocketIOConfig, defaultConfig } from "./config";
+export { wordDefaultConfig as defaultConfig, mergeWordConfig } from "./config";
+export type { SocketIOConfig } from "@office4ai/shared/socketio";
 
-// Export types and utilities (handle duplicates by selective re-export)
+// Export types
 export * from "./types";
 
-// Export utilities that are not already exported from types
-export { generateClientId } from "./utils/request-id";
-export { createErrorHandler, mapErrorToErrorCode } from "./utils/error-handler";
-export { validateHandshakeData } from "./utils/validators";
+// Export Word-specific utilities
+export { getStableDocumentUri } from "./utils";
 
-export * from "./handlers";
+// Export Word handlers
+export { WordHandlers } from "./handlers";
+
+// Re-export shared utilities for backward compatibility
+export { generateClientId, validateHandshakeData } from "@office4ai/shared/socketio";
+export { createErrorHandler, mapErrorToErrorCode } from "@office4ai/shared/socketio";
