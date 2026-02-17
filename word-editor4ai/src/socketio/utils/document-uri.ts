@@ -352,23 +352,34 @@ function generateSessionUri(): string {
  * 将文件路径转换为 file:/// URI
  *
  * 转换规则 / Conversion Rules:
+ * - 已经是 file:/// 格式 → 原样返回
+ * - 已经是 http(s):// 格式（OneDrive URL）→ 原样返回
  * - Windows: `C:\Users\xxx\doc.docx` → `file:///C:/Users/xxx/doc.docx`
  * - macOS/Linux: `/Users/xxx/doc.docx` → `file:///Users/xxx/doc.docx`
- * - 使用 encodeURIComponent 编码特殊字符（空格、中文等）
  *
- * 示例 / Examples:
- * - Windows: `C:\Documents\测试.docx` → `file:///C:/Documents/%E6%B5%8B%E8%AF%95.docx`
- * - macOS: `/Users/test/My Document.docx` → `file:///Users/test/My%20Document.docx`
+ * 注意: 不做 URI 编码，documentUri 仅用作服务端匹配 key，无需浏览器解析。
  *
  * @param filePath - 文件路径 / File path
  * @returns file:/// 格式的 URI / file:/// format URI
  */
 function filePathToFileUri(filePath: string): string {
-  // 编码文件路径中的特殊字符
-  // Encode special characters in file path
-  const encodedPath = encodeURIComponent(filePath);
+  // 已经是 URI 格式，原样返回
+  if (
+    filePath.startsWith("file:///") ||
+    filePath.startsWith("http://") ||
+    filePath.startsWith("https://")
+  ) {
+    return filePath;
+  }
 
-  // 添加 file:/// 前缀
-  // Add file:/// prefix
-  return `file:///${encodedPath}`;
+  // 将 Windows 反斜线替换为正斜线
+  const normalized = filePath.replace(/\\/g, "/");
+
+  // 绝对路径: /Users/... → file:///Users/...
+  if (normalized.startsWith("/")) {
+    return `file://${normalized}`;
+  }
+
+  // Windows 盘符路径: C:/... → file:///C:/...
+  return `file:///${normalized}`;
 }

@@ -118,10 +118,9 @@ describe('getStableDocumentUri', () => {
       const { getStableDocumentUri } = await import('@/socketio/utils/document-uri');
       const uri = await getStableDocumentUri();
 
-      // 验证 URI 格式
-      // Verify URI format
-      expect(uri).toMatch(/^file:\/\//);
-      expect(uri).toContain('document.docx');
+      // 验证 URI 格式：file:// + 原始路径
+      // Verify URI format: file:// + original path
+      expect(uri).toBe('file:///Users/test/document.docx');
 
       // 验证已缓存到 sessionStorage
       // Verify cached to sessionStorage
@@ -132,7 +131,7 @@ describe('getStableDocumentUri', () => {
       expect(parsedCache.source).toBe('file');
     });
 
-    it('应正确编码特殊字符 / Should encode special characters correctly', async () => {
+    it('应保留特殊字符原样（不编码）/ Should preserve special characters as-is (no encoding)', async () => {
       // 模拟包含特殊字符的文件名
       // Mock filename with special characters
       mockContext.document.fullName = '/Users/test/测试文档.docx';
@@ -140,10 +139,9 @@ describe('getStableDocumentUri', () => {
       const { getStableDocumentUri } = await import('@/socketio/utils/document-uri');
       const uri = await getStableDocumentUri();
 
-      // 验证 URI 包含编码的字符
-      // Verify URI contains encoded characters
-      expect(uri).toMatch(/^file:\/\//);
-      expect(uri).toContain('%E6%B5%8B%E8%AF%95'); // UTF-8 编码的"测试"
+      // documentUri 仅用作服务端匹配 key，不做 URI 编码
+      // documentUri is only used as server-side matching key, no URI encoding
+      expect(uri).toBe('file:///Users/test/测试文档.docx');
     });
 
     it('应缓存到 sessionStorage / Should cache to sessionStorage', async () => {
@@ -294,10 +292,8 @@ describe('getStableDocumentUri', () => {
       const { getStableDocumentUri } = await import('@/socketio/utils/document-uri');
       const uri = await getStableDocumentUri();
 
-      // 应正确处理空格
-      // Should handle spaces correctly
-      expect(uri).toMatch(/^file:\/\//);
-      expect(uri).toContain('doc.docx');
+      // trim 后再转换
+      expect(uri).toBe('file:///Users/test/doc.docx');
     });
 
     it('sessionStorage 抛异常时应生成新 URI / Should generate new URI when sessionStorage throws', async () => {
@@ -412,8 +408,8 @@ describe('getStableDocumentUri', () => {
       const { getStableDocumentUri } = await import('@/socketio/utils/document-uri');
       const uri = await getStableDocumentUri();
 
-      expect(uri).toMatch(/^file:\/\//);
-      expect(uri).toContain('document.docx');
+      // Windows 反斜线应转换为正斜线
+      expect(uri).toBe('file:///C:/Users/test/document.docx');
     });
 
     it('file:/// URI 应正确处理 Unix 路径 / Should handle Unix paths correctly for file:/// URIs', async () => {
@@ -422,8 +418,7 @@ describe('getStableDocumentUri', () => {
       const { getStableDocumentUri } = await import('@/socketio/utils/document-uri');
       const uri = await getStableDocumentUri();
 
-      expect(uri).toMatch(/^file:\/\//);
-      expect(uri).toContain('document.docx');
+      expect(uri).toBe('file:///Users/test/document.docx');
     });
 
     it('word:session- URI 应包含有效 UUID / word:session- URI should contain valid UUID', async () => {

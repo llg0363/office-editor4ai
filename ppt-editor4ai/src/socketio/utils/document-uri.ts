@@ -33,8 +33,9 @@ export async function getStableDocumentUri(): Promise<string> {
   const documentUrl = getDocumentUrl();
 
   if (documentUrl) {
-    cacheDocumentUri(documentUrl, "url");
-    return documentUrl;
+    const uri = filePathToFileUri(documentUrl);
+    cacheDocumentUri(uri, "url");
+    return uri;
   }
 
   // 步骤 2: 尝试从 sessionStorage 读取缓存
@@ -115,6 +116,37 @@ function cacheDocumentUri(uri: string, source: "url" | "session"): void {
   } catch (error) {
     console.debug("Failed to cache to sessionStorage:", error);
   }
+}
+
+/**
+ * 将文件路径转换为 file:/// URI
+ *
+ * 转换规则:
+ * - 已经是 file:/// 格式 → 原样返回
+ * - 已经是 http(s):// 格式（OneDrive URL）→ 原样返回
+ * - Windows: C:\Users\xxx\doc.pptx → file:///C:/Users/xxx/doc.pptx
+ * - macOS/Linux: /Users/xxx/doc.pptx → file:///Users/xxx/doc.pptx
+ */
+function filePathToFileUri(filePath: string): string {
+  // 已经是 URI 格式，原样返回
+  if (
+    filePath.startsWith("file:///") ||
+    filePath.startsWith("http://") ||
+    filePath.startsWith("https://")
+  ) {
+    return filePath;
+  }
+
+  // 将 Windows 反斜线替换为正斜线
+  const normalized = filePath.replace(/\\/g, "/");
+
+  // 绝对路径: /Users/... → file:///Users/...
+  if (normalized.startsWith("/")) {
+    return `file://${normalized}`;
+  }
+
+  // Windows 盘符路径: C:/... → file:///C:/...
+  return `file:///${normalized}`;
 }
 
 /**
