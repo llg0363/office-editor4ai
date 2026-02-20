@@ -8,6 +8,7 @@
  */
 
 import type { TextFormatExtended, RangeLocator } from "./types";
+import { applyStyleToRange } from "./styleUtils";
 
 /**
  * Word API 搜索字符串长度限制 / Word API search string length limit
@@ -110,11 +111,6 @@ function applyTextFormat(range: Word.Range, format: TextFormatExtended): void {
   }
   if (format.subscript !== undefined) {
     font.subscript = format.subscript;
-  }
-
-  // 应用 Word 样式（如果提供） / Apply Word style if provided
-  if (format.styleName) {
-    range.style = format.styleName;
   }
 }
 
@@ -355,6 +351,9 @@ export async function replaceText(options: ReplaceTextOptions): Promise<ReplaceR
           if (format) {
             applyTextFormat(newRange, format);
           }
+          if (format?.styleName) {
+            applyStyleToRange(newRange, format.styleName);
+          }
           await context.sync();
 
           count = 1;
@@ -385,6 +384,9 @@ export async function replaceText(options: ReplaceTextOptions): Promise<ReplaceR
             if (format) {
               applyTextFormat(newRange, format);
             }
+            if (format?.styleName) {
+              applyStyleToRange(newRange, format.styleName);
+            }
             count++;
           }
 
@@ -397,6 +399,9 @@ export async function replaceText(options: ReplaceTextOptions): Promise<ReplaceR
           const newRange = range.insertText(newText, "Replace");
           if (format) {
             applyTextFormat(newRange, format);
+          }
+          if (format?.styleName) {
+            applyStyleToRange(newRange, format.styleName);
           }
           await context.sync();
 

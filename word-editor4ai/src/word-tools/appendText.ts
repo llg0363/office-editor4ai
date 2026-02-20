@@ -8,6 +8,7 @@
  */
 
 import type { TextFormat, ImageData } from "./types";
+import { applyStyleToRange } from "./styleUtils";
 
 export interface AppendOptions {
   text?: string;
@@ -45,9 +46,9 @@ export async function appendText(options: AppendOptions): Promise<void> {
           if (format.italic) font.italic = format.italic;
           if (format.color) font.color = format.color;
 
-          // 应用 Word 样式（如果提供） / Apply Word style if provided
+          // 应用样式（使用 styleBuiltIn 或 style，见 styleUtils.ts）
           if (format.styleName) {
-            insertedRange.style = format.styleName;
+            applyStyleToRange(insertedRange, format.styleName);
           }
         }
       }

@@ -8,6 +8,7 @@
  */
 
 import type { TextFormat } from "./types";
+import { applyStyleToRange } from "./styleUtils";
 
 export interface InsertTextOptions {
   /** 要插入的文本内容 / Text content to insert */
@@ -108,11 +109,11 @@ export async function insertText(options: InsertTextOptions): Promise<InsertText
         if (format.color !== undefined) {
           font.color = format.color;
         }
+      }
 
-        // 应用 Word 样式（如果提供） / Apply Word style if provided
-        if (format.styleName) {
-          insertedRange.style = format.styleName;
-        }
+      // 应用样式（使用 styleBuiltIn 或 style，见 styleUtils.ts）
+      if (format?.styleName) {
+        applyStyleToRange(insertedRange, format.styleName);
       }
 
       await context.sync();

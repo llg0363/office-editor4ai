@@ -8,6 +8,7 @@
  */
 
 import type { ReplaceSelectionOptions, TextFormatExtended, ProtocolImageData } from "./types";
+import { applyStyleToRange } from "./styleUtils";
 
 // 重新导出类型供外部使用 / Re-export types for external use
 export type { ReplaceSelectionOptions, TextFormatExtended, ProtocolImageData };
@@ -54,11 +55,6 @@ function applyTextFormat(range: Word.Range, format: TextFormatExtended): void {
   }
   if (format.subscript !== undefined) {
     font.subscript = format.subscript;
-  }
-
-  // 应用 Word 样式（如果提供） / Apply Word style if provided
-  if (format.styleName) {
-    range.style = format.styleName;
   }
 }
 
@@ -237,6 +233,11 @@ export async function replaceSelection(options: ReplaceSelectionOptions): Promis
         // 应用格式 / Apply format
         if (formatToApply) {
           applyTextFormat(insertedRange, formatToApply);
+        }
+
+        // 应用样式（使用 styleBuiltIn 或 style，见 styleUtils.ts）
+        if (formatToApply?.styleName) {
+          applyStyleToRange(insertedRange, formatToApply.styleName);
         }
 
         await context.sync();

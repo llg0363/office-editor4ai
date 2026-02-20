@@ -310,7 +310,7 @@ describe("replaceSelection - 替换选中内容工具", () => {
         styleName: "Heading 1",
       });
 
-      expect(mockContext.insertedRange.style).toBe("Heading 1");
+      expect(mockContext.insertedRange.styleBuiltIn).toBe("Heading1");
     });
 
     it("应该优先使用 format 而不是 styleName | Should prioritize format over styleName", async () => {
@@ -328,7 +328,7 @@ describe("replaceSelection - 替换选中内容工具", () => {
       });
 
       // format.styleName 优先
-      expect(mockContext.insertedRange.style).toBe("Heading 2");
+      expect(mockContext.insertedRange.styleBuiltIn).toBe("Heading2");
       expect(mockContext.insertedRange.font.bold).toBe(true);
     });
 
@@ -342,7 +342,7 @@ describe("replaceSelection - 替换选中内容工具", () => {
         styleName: "Title",
       });
 
-      expect(mockContext.insertedRange.style).toBe("Title");
+      expect(mockContext.insertedRange.styleBuiltIn).toBe("Title");
     });
 
     it("应该使用原始格式当两者都没有提供时 | Should use original format when neither is provided", async () => {
@@ -369,7 +369,7 @@ describe("replaceSelection - 替换选中内容工具", () => {
         styleName: "Heading 1",
       });
 
-      expect(mockContext.insertedRange.style).toBe("Heading 1");
+      expect(mockContext.insertedRange.styleBuiltIn).toBe("Heading1");
     });
 
     it("应该支持通过 options 传递 format | Should support format via options", async () => {
@@ -400,7 +400,7 @@ describe("replaceSelection - 替换选中内容工具", () => {
         },
       });
 
-      expect(mockContext.insertedRange.style).toBe("Heading 2");
+      expect(mockContext.insertedRange.styleBuiltIn).toBe("Heading2");
     });
   });
 });
@@ -442,9 +442,14 @@ function createMockContextForInsertWithSpy(hasSelection: boolean, insertPictureS
     load: vi.fn().mockReturnThis(),
   };
 
+  const mockParagraph: any = {
+    style: undefined,
+  };
+
   const mockInsertedRange: any = {
     font: mockFont,
     style: undefined,
+    paragraphs: { getFirst: vi.fn(() => mockParagraph) },
     insertInlinePictureFromBase64: vi.fn((_base64, _location) => {
       if (insertPictureSpy) insertPictureSpy(_base64, _location);
       return mockInlinePicture;
@@ -485,13 +490,23 @@ function createMockContextForInsertWithSpy(hasSelection: boolean, insertPictureS
     load: vi.fn().mockReturnThis(),
   };
 
+  const createMockStyles = (styleType = "Paragraph") => ({
+    getByNameOrNullObject: vi.fn(() => ({
+      isNullObject: false,
+      type: styleType,
+      load: vi.fn(),
+    })),
+  });
+
   return {
     document: {
       getSelection: vi.fn().mockReturnValue(mockSelection),
+      getStyles: vi.fn(() => createMockStyles()),
     },
     sync: vi.fn().mockResolvedValue(undefined),
     selection: mockSelection,
     insertedRange: mockInsertedRange,
+    paragraph: mockParagraph,
     inlinePicture: mockInlinePicture,
   };
 }
@@ -532,9 +547,14 @@ function createMockContextForInsert(hasSelection: boolean) {
     load: vi.fn().mockReturnThis(),
   };
 
-  const mockInsertedRange = {
+  const mockParagraph: any = {
+    style: undefined,
+  };
+
+  const mockInsertedRange: any = {
     font: mockFont,
     style: undefined,
+    paragraphs: { getFirst: vi.fn(() => mockParagraph) },
     insertInlinePictureFromBase64: vi.fn((_base64, _location) => {
       return mockInlinePicture;
     }),
@@ -544,7 +564,7 @@ function createMockContextForInsert(hasSelection: boolean) {
     getRange: vi.fn().mockReturnThis(),
   };
 
-  const mockSelection = {
+  const mockSelection: any = {
     isEmpty: !hasSelection,
     text: hasSelection ? "选中的文本" : "",
     font: {
@@ -573,13 +593,23 @@ function createMockContextForInsert(hasSelection: boolean) {
     load: vi.fn().mockReturnThis(),
   };
 
+  const createMockStyles = (styleType = "Paragraph") => ({
+    getByNameOrNullObject: vi.fn(() => ({
+      isNullObject: false,
+      type: styleType,
+      load: vi.fn(),
+    })),
+  });
+
   return {
     document: {
       getSelection: vi.fn().mockReturnValue(mockSelection),
+      getStyles: vi.fn(() => createMockStyles()),
     },
     sync: vi.fn().mockResolvedValue(undefined),
     selection: mockSelection,
     insertedRange: mockInsertedRange,
+    paragraph: mockParagraph,
     inlinePicture: mockInlinePicture,
   };
 }

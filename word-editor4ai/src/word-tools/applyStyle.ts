@@ -15,6 +15,7 @@ import type {
   SectionLocator,
   TextFormatExtended,
 } from "./types";
+import { applyStyleToRange, applyStyleToParagraph } from "./styleUtils";
 
 /**
  * Options for applying a style or format
@@ -127,7 +128,7 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
             if (format) {
               await applyFormatToRange(paragraph.getRange(), format);
             } else if (styleName) {
-              paragraph.style = styleName;
+              applyStyleToParagraph(paragraph, styleName);
             }
             appliedCount++;
           }
@@ -136,7 +137,7 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
           if (format) {
             await applyFormatToRange(range, format);
           } else if (styleName) {
-            range.style = styleName;
+            applyStyleToRange(range, styleName);
           }
           appliedCount = 1;
         }
@@ -147,7 +148,7 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
         if (format) {
           await applyFormatToRange(selection, format);
         } else if (styleName) {
-          selection.style = styleName;
+          applyStyleToRange(selection, styleName);
         }
         appliedCount = 1;
       } else if (target === "paragraph") {
@@ -158,7 +159,7 @@ export async function applyStyle(options: ApplyStyleOptions): Promise<ApplyStyle
         if (format) {
           await applyFormatToRange(paragraph.getRange(), format);
         } else if (styleName) {
-          paragraph.style = styleName;
+          applyStyleToParagraph(paragraph, styleName);
         }
         appliedCount = 1;
       }

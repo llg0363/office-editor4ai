@@ -44,5 +44,6 @@ export * from "./exportContent";
 export * from "./styles";
 export * from "./addStyle";
 export * from "./applyStyle";
+export * from "./styleUtils";
 export * from "./selectText";
 export * from "./wordHtmlRules";
