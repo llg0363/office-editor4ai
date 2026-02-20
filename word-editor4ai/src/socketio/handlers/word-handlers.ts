@@ -27,7 +27,7 @@ import { insertImage } from "@/word-tools";
 import { insertTable } from "@/word-tools";
 import { insertEquation } from "@/word-tools";
 import { insertTableOfContents } from "@/word-tools";
-import { exportContent } from "@/word-tools";
+import { exportContent, wordHtmlToMarkdown } from "@/word-tools";
 import { getComments } from "@/word-tools";
 import { insertComment } from "@/word-tools";
 import { deleteComment } from "@/word-tools";
@@ -1332,9 +1332,9 @@ export class ExportContentHandler extends BaseHandler<WordProtocol.ExportContent
       const result = await exportContent({ scope: "document", format: "html" });
       content = result.content;
     } else {
-      // markdown: get HTML and do basic conversion
+      // markdown: get HTML and convert via Turndown with Word-specific rules
       const result = await exportContent({ scope: "document", format: "html" });
-      content = this.htmlToBasicMarkdown(result.content);
+      content = wordHtmlToMarkdown(result.content);
     }
 
     this.log("debug", `Content exported: ${content.length} chars`);
@@ -1343,36 +1343,6 @@ export class ExportContentHandler extends BaseHandler<WordProtocol.ExportContent
       content,
       format,
     };
-  }
-
-  private htmlToBasicMarkdown(html: string): string {
-    let md = html;
-    // Convert headings
-    md = md.replace(/<h1[^>]*>(.*?)<\/h1>/gi, "# $1\n\n");
-    md = md.replace(/<h2[^>]*>(.*?)<\/h2>/gi, "## $1\n\n");
-    md = md.replace(/<h3[^>]*>(.*?)<\/h3>/gi, "### $1\n\n");
-    md = md.replace(/<h4[^>]*>(.*?)<\/h4>/gi, "#### $1\n\n");
-    md = md.replace(/<h5[^>]*>(.*?)<\/h5>/gi, "##### $1\n\n");
-    md = md.replace(/<h6[^>]*>(.*?)<\/h6>/gi, "###### $1\n\n");
-    // Convert paragraphs
-    md = md.replace(/<p[^>]*>(.*?)<\/p>/gi, "$1\n\n");
-    // Convert bold and italic
-    md = md.replace(/<strong[^>]*>(.*?)<\/strong>/gi, "**$1**");
-    md = md.replace(/<em[^>]*>(.*?)<\/em>/gi, "*$1*");
-    md = md.replace(/<b[^>]*>(.*?)<\/b>/gi, "**$1**");
-    md = md.replace(/<i[^>]*>(.*?)<\/i>/gi, "*$1*");
-    // Convert line breaks
-    md = md.replace(/<br\s*\/?>/gi, "\n");
-    // Strip remaining HTML tags
-    md = md.replace(/<[^>]+>/g, "");
-    // Decode HTML entities
-    md = md.replace(/&amp;/g, "&");
-    md = md.replace(/&lt;/g, "<");
-    md = md.replace(/&gt;/g, ">");
-    md = md.replace(/&quot;/g, '"');
-    md = md.replace(/&#39;/g, "'");
-    md = md.replace(/&nbsp;/g, " ");
-    return md.trim();
   }
 
   protected getErrorCode(error: unknown): ErrorCode {
