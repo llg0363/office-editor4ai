@@ -7,6 +7,9 @@
  * 描述: 幻灯片截图工具核心逻辑，与 Office API 交互
  */
 
+import { convertImageIfNeeded } from "./imageConversion";
+import type { ImageFormat } from "./imageConversion";
+
 /**
  * 截图选项
  */
@@ -17,18 +20,24 @@ export interface SlideScreenshotOptions {
   width?: number;
   /** 图片高度（像素），可选 */
   height?: number;
+  /** 图片格式，默认 "png" */
+  format?: ImageFormat;
+  /** JPEG 质量 (0-100)，仅在 format="jpeg" 时生效，默认 85 */
+  quality?: number;
 }
 
 /**
  * 截图结果
  */
 export interface SlideScreenshotResult {
-  /** Base64 编码的 PNG 图片数据（不包含 data URL 前缀） */
+  /** Base64 编码的图片数据（不包含 data URL 前缀） */
   imageBase64: string;
   /** 幻灯片索引 */
   slideIndex: number;
   /** 幻灯片 ID */
   slideId: string;
+  /** 图片格式 */
+  format: ImageFormat;
   /** 图片宽度（像素） */
   width?: number;
   /** 图片高度（像素） */
@@ -63,12 +72,13 @@ export interface SlideScreenshotResult {
 export async function getSlideScreenshot(
   options: SlideScreenshotOptions = {}
 ): Promise<SlideScreenshotResult> {
-  const { slideIndex, width, height } = options;
+  const { slideIndex, width, height, format, quality } = options;
 
   console.log("[getSlideScreenshot] 开始获取幻灯片截图", options);
 
   try {
-    return await PowerPoint.run(async (context) => {
+    // 1. 从 PowerPoint API 获取 PNG 格式截图
+    const pngResult = await PowerPoint.run(async (context) => {
       let slide: PowerPoint.Slide;
 
       // 获取指定幻灯片或当前选中的幻灯片
@@ -96,7 +106,7 @@ export async function getSlideScreenshot(
         imageOptions.height = height;
       }
 
-      // 获取截图
+      // 获取截图（PowerPoint API 固定返回 PNG）
       const imageResult = slide.getImageAsBase64(imageOptions);
 
       // 同步以获取结果
@@ -106,13 +116,23 @@ export async function getSlideScreenshot(
       console.log(`[getSlideScreenshot] 幻灯片索引: ${slide.index}, ID: ${slide.id}`);
 
       return {
-        imageBase64: imageResult.value,
+        pngBase64: imageResult.value,
         slideIndex: slide.index,
         slideId: slide.id,
-        width,
-        height,
       };
     });
+
+    // 2. 根据 format 选项决定是否转换格式
+    const converted = await convertImageIfNeeded(pngResult.pngBase64, { format, quality });
+
+    return {
+      imageBase64: converted.imageBase64,
+      slideIndex: pngResult.slideIndex,
+      slideId: pngResult.slideId,
+      format: converted.format,
+      width,
+      height,
+    };
   } catch (error) {
     console.error("[getSlideScreenshot] 获取截图失败");
     console.error("[getSlideScreenshot] 错误名称:", (error as Error).name);
@@ -128,13 +148,17 @@ export async function getSlideScreenshot(
  *
  * @param width 图片宽度（像素），可选
  * @param height 图片高度（像素），可选
+ * @param format 图片格式，可选
+ * @param quality JPEG 质量 (0-100)，可选
  * @returns Promise<SlideScreenshotResult> 截图结果
  */
 export async function getCurrentSlideScreenshot(
   width?: number,
-  height?: number
+  height?: number,
+  format?: ImageFormat,
+  quality?: number
 ): Promise<SlideScreenshotResult> {
-  return getSlideScreenshot({ width, height });
+  return getSlideScreenshot({ width, height, format, quality });
 }
 
 /**
@@ -143,17 +167,21 @@ export async function getCurrentSlideScreenshot(
  * @param pageNumber 页码（从 1 开始）
  * @param width 图片宽度（像素），可选
  * @param height 图片高度（像素），可选
+ * @param format 图片格式，可选
+ * @param quality JPEG 质量 (0-100)，可选
  * @returns Promise<SlideScreenshotResult> 截图结果
  */
 export async function getSlideScreenshotByPageNumber(
   pageNumber: number,
   width?: number,
-  height?: number
+  height?: number,
+  format?: ImageFormat,
+  quality?: number
 ): Promise<SlideScreenshotResult> {
   if (pageNumber < 1) {
     throw new Error("页码必须从 1 开始");
   }
-  return getSlideScreenshot({ slideIndex: pageNumber - 1, width, height });
+  return getSlideScreenshot({ slideIndex: pageNumber - 1, width, height, format, quality });
 }
 
 /**
@@ -161,11 +189,15 @@ export async function getSlideScreenshotByPageNumber(
  *
  * @param width 图片宽度（像素），可选
  * @param height 图片高度（像素），可选
+ * @param format 图片格式，可选
+ * @param quality JPEG 质量 (0-100)，可选
  * @returns Promise<SlideScreenshotResult[]> 所有幻灯片的截图结果数组
  */
 export async function getAllSlidesScreenshots(
   width?: number,
-  height?: number
+  height?: number,
+  format?: ImageFormat,
+  quality?: number
 ): Promise<SlideScreenshotResult[]> {
   console.log("[getAllSlidesScreenshots] 开始获取所有幻灯片截图");
 
@@ -182,7 +214,7 @@ export async function getAllSlidesScreenshots(
 
       // 逐个获取每张幻灯片的截图
       for (let i = 0; i < slideCount; i++) {
-        const result = await getSlideScreenshot({ slideIndex: i, width, height });
+        const result = await getSlideScreenshot({ slideIndex: i, width, height, format, quality });
         results.push(result);
       }
 

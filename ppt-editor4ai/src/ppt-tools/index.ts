@@ -56,6 +56,10 @@ export {
 } from "./imageInsertion";
 export type { ImageInsertionOptions, ImageInsertionResult } from "./imageInsertion";
 
+// 图片格式转换工具
+export { convertPngBase64ToJpeg, convertImageIfNeeded } from "./imageConversion";
+export type { ImageFormat, ImageConversionOptions } from "./imageConversion";
+
 // 幻灯片截图工具
 export {
   getSlideScreenshot,

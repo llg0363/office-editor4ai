@@ -52,7 +52,7 @@ export const GetSlideScreenshotRequestSchema = BaseRequestSchema.extend({
   options: z
     .object({
       format: z.enum(["png", "jpeg"]).optional(),
-      quality: z.number().min(0).max(1).optional(),
+      quality: z.number().min(0).max(100).optional(),
     })
     .optional(),
 });

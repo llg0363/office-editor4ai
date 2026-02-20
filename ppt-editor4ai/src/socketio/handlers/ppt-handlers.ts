@@ -179,19 +179,21 @@ export class GetSlideScreenshotHandler extends BaseHandler<PptProtocol.GetSlideS
     request: PptProtocol.GetSlideScreenshotRequest
   ): Promise<{ base64: string; format: string }> {
     const { slideIndex } = request;
+    const format = request.options?.format;
+    const quality = request.options?.quality;
 
     this.log(
       "debug",
-      `Getting screenshot for slide ${slideIndex} (requestId: ${request.requestId})`
+      `Getting screenshot for slide ${slideIndex} (format: ${format ?? "png"}, requestId: ${request.requestId})`
     );
 
-    const result = await getSlideScreenshot({ slideIndex });
+    const result = await getSlideScreenshot({ slideIndex, format, quality });
 
-    this.log("debug", `Screenshot captured for slide ${slideIndex}`);
+    this.log("debug", `Screenshot captured for slide ${slideIndex} (format: ${result.format})`);
 
     return {
       base64: result.imageBase64,
-      format: "png",
+      format: result.format,
     };
   }
 

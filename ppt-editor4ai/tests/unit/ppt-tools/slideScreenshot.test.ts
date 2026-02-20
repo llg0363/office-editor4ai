@@ -13,6 +13,18 @@ import {
   getAllSlidesScreenshots,
 } from "../../../src/ppt-tools";
 
+// Mock imageConversion module to avoid Canvas dependency
+vi.mock("../../../src/ppt-tools/imageConversion", () => ({
+  convertImageIfNeeded: vi.fn(async (pngBase64: string, options?: { format?: string; quality?: number }) => {
+    const format = options?.format ?? "png";
+    if (format === "jpeg") {
+      return { imageBase64: `jpeg-converted-${pngBase64}`, format: "jpeg" };
+    }
+    return { imageBase64: pngBase64, format: "png" };
+  }),
+  convertPngBase64ToJpeg: vi.fn(async (pngBase64: string) => `jpeg-converted-${pngBase64}`),
+}));
+
 // Mock PowerPoint context
 const createMockPowerPointContext = () => {
   const mockSlide = {
@@ -68,6 +80,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: undefined,
         height: undefined,
       });
@@ -81,6 +94,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: undefined,
         height: undefined,
       });
@@ -101,6 +115,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: 800,
         height: 600,
       });
@@ -167,6 +182,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: 1920,
         height: 1080,
       });
@@ -193,6 +209,37 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
 
       await expect(getSlideScreenshot({})).rejects.toThrow("获取截图失败");
     });
+
+    it("应该在 format=jpeg 时返回转换后的数据 | should return converted data when format=jpeg", async () => {
+      const result = await getSlideScreenshot({ format: "jpeg", quality: 75 });
+
+      expect(result.format).toBe("jpeg");
+      expect(result.imageBase64).toBe("jpeg-converted-mockBase64ImageData");
+    });
+
+    it("应该在 format=png 时直接返回原始数据 | should return original data when format=png", async () => {
+      const result = await getSlideScreenshot({ format: "png" });
+
+      expect(result.format).toBe("png");
+      expect(result.imageBase64).toBe("mockBase64ImageData");
+    });
+
+    it("应该在未指定 format 时默认返回 png | should default to png when format not specified", async () => {
+      const result = await getSlideScreenshot({});
+
+      expect(result.format).toBe("png");
+    });
+
+    it("应该将 format 和 quality 透传给 convertImageIfNeeded | should pass format and quality to convertImageIfNeeded", async () => {
+      const { convertImageIfNeeded } = await import("../../../src/ppt-tools/imageConversion");
+
+      await getSlideScreenshot({ format: "jpeg", quality: 50 });
+
+      expect(convertImageIfNeeded).toHaveBeenCalledWith("mockBase64ImageData", {
+        format: "jpeg",
+        quality: 50,
+      });
+    });
   });
 
   describe("getCurrentSlideScreenshot", () => {
@@ -204,6 +251,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: undefined,
         height: undefined,
       });
@@ -216,6 +264,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: 640,
         height: 480,
       });
@@ -230,6 +279,13 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
       expect(result.width).toBe(width);
       expect(result.height).toBe(height);
     });
+
+    it("应该透传 format 和 quality 参数 | should pass through format and quality", async () => {
+      const result = await getCurrentSlideScreenshot(800, 600, "jpeg", 90);
+
+      expect(result.format).toBe("jpeg");
+      expect(result.imageBase64).toBe("jpeg-converted-mockBase64ImageData");
+    });
   });
 
   describe("getSlideScreenshotByPageNumber", () => {
@@ -240,6 +296,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: undefined,
         height: undefined,
       });
@@ -252,6 +309,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
         imageBase64: "mockBase64ImageData",
         slideIndex: 0,
         slideId: "slide-123",
+        format: "png",
         width: 1024,
         height: 768,
       });
@@ -272,6 +330,13 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
     it("应该在页码小于 1 时抛出错误 | should throw error when page number is less than 1", async () => {
       await expect(getSlideScreenshotByPageNumber(0)).rejects.toThrow("页码必须从 1 开始");
       await expect(getSlideScreenshotByPageNumber(-1)).rejects.toThrow("页码必须从 1 开始");
+    });
+
+    it("应该透传 format 和 quality 参数 | should pass through format and quality", async () => {
+      const result = await getSlideScreenshotByPageNumber(1, undefined, undefined, "jpeg", 60);
+
+      expect(result.format).toBe("jpeg");
+      expect(result.imageBase64).toBe("jpeg-converted-mockBase64ImageData");
     });
   });
 
@@ -427,6 +492,39 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
 
       await expect(getAllSlidesScreenshots()).rejects.toThrow("获取幻灯片列表失败");
     });
+
+    it("应该透传 format 和 quality 到每张幻灯片 | should pass format and quality to each slide", async () => {
+      const mockSlide1 = {
+        id: "slide-1",
+        index: 0,
+        load: vi.fn(),
+        getImageAsBase64: vi.fn().mockReturnValue({ value: "base64-1" }),
+      };
+
+      const mockSlides = {
+        items: [mockSlide1],
+        load: vi.fn(),
+        getItemAt: vi.fn().mockReturnValue(mockSlide1),
+      };
+
+      const mockContext = {
+        presentation: {
+          slides: mockSlides,
+          getSelectedSlides: vi.fn(),
+        },
+        sync: vi.fn().mockResolvedValue(undefined),
+      };
+
+      global.PowerPoint.run = vi.fn((callback) => {
+        return Promise.resolve(callback(mockContext as any));
+      }) as any;
+
+      const results = await getAllSlidesScreenshots(undefined, undefined, "jpeg", 70);
+
+      expect(results).toHaveLength(1);
+      expect(results[0].format).toBe("jpeg");
+      expect(results[0].imageBase64).toBe("jpeg-converted-base64-1");
+    });
   });
 
   describe("边界情况测试 | Edge Cases", () => {
@@ -466,11 +564,12 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
 
       expect(result).toBeDefined();
       expect(result.imageBase64).toBe("mockBase64ImageData");
+      expect(result.format).toBe("png");
     });
 
     it("应该返回正确的 Base64 数据格式 | should return correct Base64 data format", async () => {
       const mockBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-      
+
       const mockSlide = {
         id: "slide-test",
         index: 0,
@@ -501,7 +600,7 @@ describe("slideScreenshot 工具测试 | slideScreenshot Tool Tests", () => {
 
     it("应该处理包含特殊字符的幻灯片 ID | should handle slide ID with special characters", async () => {
       const specialId = "slide-{123-abc-456}";
-      
+
       const mockSlide = {
         id: specialId,
         index: 0,
