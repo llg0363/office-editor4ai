@@ -27,6 +27,9 @@
       "mcp__ssh-mcp-server__execute-command",
       "WebFetch(domain:github.com)",
       "Bash(npx tsc:*)"
+    ],
+    "additionalDirectories": [
+      "/Users/jqq/A2C-SMCP/oasp-protocol"
     ]
   }
 }
