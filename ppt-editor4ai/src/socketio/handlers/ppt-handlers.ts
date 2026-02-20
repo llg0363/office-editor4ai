@@ -229,7 +229,8 @@ export class GetSlideInfoHandler extends BaseHandler<PptProtocol.GetSlideInfoReq
 
     this.log("debug", `Slide info retrieved: ${layoutInfo.elements.length} elements`);
 
-    return {
+    const result: Record<string, unknown> = {
+      slideCount: layoutInfo.slideCount,
       dimensions: {
         width: dimensions.width,
         height: dimensions.height,
@@ -237,14 +238,20 @@ export class GetSlideInfoHandler extends BaseHandler<PptProtocol.GetSlideInfoReq
         isFromAPI: dimensions.isFromAPI,
       },
       currentSlideIndex: layoutInfo.slideNumber - 1,
-      slideInfo: {
+    };
+
+    // 仅当请求中指定 slideIndex 时返回 slideInfo
+    if (slideIndex !== undefined) {
+      result.slideInfo = {
         slideIndex: layoutInfo.slideNumber - 1,
         slideId: layoutInfo.slideId,
         layout: layoutInfo.layout,
         elements: layoutInfo.elements,
         background: layoutInfo.background,
-      },
-    };
+      };
+    }
+
+    return result;
   }
 
   protected getErrorCode(error: unknown): ErrorCode {

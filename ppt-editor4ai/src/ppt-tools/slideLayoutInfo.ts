@@ -111,6 +111,8 @@ export interface SlideLayoutInfo {
   // 页面基础信息
   slideNumber: number;
   slideId: string;
+  /** 幻灯片总数 */
+  slideCount: number;
 
   // 尺寸信息
   dimensions: SlideDimensions;
@@ -261,6 +263,7 @@ export async function getSlideLayoutInfo(
     const layoutInfo: SlideLayoutInfo = {
       slideNumber: 0,
       slideId: "",
+      slideCount: 0,
       dimensions: { width: 0, height: 0, aspectRatio: "", isFromAPI: false },
       layout: { name: "", type: "" },
       elements: [],
@@ -353,6 +356,7 @@ export async function getSlideLayoutInfo(
 
       layoutInfo.slideNumber = actualSlideNumber;
       layoutInfo.slideId = targetSlide.id;
+      layoutInfo.slideCount = slides.items.length;
       layoutInfo.dimensions = {
         width: slideWidth,
         height: slideHeight,
