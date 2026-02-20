@@ -84,6 +84,8 @@ export type ShapeType =
 export interface ShapeInsertionOptions {
   /** 形状类型 */
   shapeType: ShapeType;
+  /** 目标幻灯片索引（从 0 开始），不指定则使用当前选中的幻灯片 */
+  slideIndex?: number;
   /** X 坐标（可选，单位：磅） */
   left?: number;
   /** Y 坐标（可选，单位：磅） */
@@ -227,6 +229,7 @@ export async function insertShapeToSlide(
 ): Promise<ShapeInsertionResult> {
   const {
     shapeType,
+    slideIndex,
     left,
     top,
     width = 100,
@@ -239,7 +242,11 @@ export async function insertShapeToSlide(
 
   try {
     return await PowerPoint.run(async (context) => {
-      const slide = context.presentation.getSelectedSlides().getItemAt(0);
+      // 获取目标幻灯片：指定索引或当前选中
+      const slide =
+        slideIndex !== undefined
+          ? context.presentation.slides.getItemAt(slideIndex)
+          : context.presentation.getSelectedSlides().getItemAt(0);
 
       // 映射形状类型
       const geometricShapeType = mapShapeType(shapeType);

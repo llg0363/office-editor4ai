@@ -17,6 +17,8 @@ export interface TableInsertionOptions {
   rowCount: number;
   /** 列数 */
   columnCount: number;
+  /** 目标幻灯片索引（从 0 开始），不指定则使用当前选中的幻灯片 */
+  slideIndex?: number;
   /** X 坐标（可选，单位：磅） */
   left?: number;
   /** Y 坐标（可选，单位：磅） */
@@ -89,6 +91,7 @@ export async function insertTableToSlide(
   const {
     rowCount,
     columnCount,
+    slideIndex,
     left,
     top,
     width = 400,
@@ -124,7 +127,11 @@ export async function insertTableToSlide(
 
   try {
     return await PowerPoint.run(async (context) => {
-      const slide = context.presentation.getSelectedSlides().getItemAt(0);
+      // 获取目标幻灯片：指定索引或当前选中
+      const slide =
+        slideIndex !== undefined
+          ? context.presentation.slides.getItemAt(slideIndex)
+          : context.presentation.getSelectedSlides().getItemAt(0);
 
       // 计算默认高度（如果未指定）
       const defaultRowHeight = 30;

@@ -320,6 +320,7 @@ export class InsertTextHandler extends BaseHandler<PptProtocol.InsertTextRequest
 
     await insertTextToSlide({
       text,
+      slideIndex: options?.slideIndex,
       left: options?.left,
       top: options?.top,
       width: options?.width,
@@ -424,6 +425,7 @@ export class InsertTableHandler extends BaseHandler<PptProtocol.InsertTableReque
     const result = await insertTableToSlide({
       rowCount: options.rows,
       columnCount: options.columns,
+      slideIndex: options.slideIndex,
       left: options.left,
       top: options.top,
       values: options.data,
@@ -488,6 +490,7 @@ export class InsertShapeHandler extends BaseHandler<PptProtocol.InsertShapeReque
       shapeType: (shapeTypeMap[shapeType] || "rectangle") as Parameters<
         typeof insertShapeToSlide
       >[0]["shapeType"],
+      slideIndex: options?.slideIndex,
       left: options?.left,
       top: options?.top,
       width: options?.width,

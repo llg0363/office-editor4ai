@@ -9,6 +9,8 @@
 
 export interface TextInsertionOptions {
   text: string;
+  /** 目标幻灯片索引（从 0 开始），不指定则使用当前选中的幻灯片 */
+  slideIndex?: number;
   left?: number;
   top?: number;
   width?: number;
@@ -26,6 +28,7 @@ export interface TextInsertionOptions {
 export async function insertTextToSlide(options: TextInsertionOptions): Promise<void> {
   const {
     text,
+    slideIndex,
     left,
     top,
     width = 300,
@@ -37,7 +40,11 @@ export async function insertTextToSlide(options: TextInsertionOptions): Promise<
 
   try {
     await PowerPoint.run(async (context) => {
-      const slide = context.presentation.getSelectedSlides().getItemAt(0);
+      // 获取目标幻灯片：指定索引或当前选中
+      const slide =
+        slideIndex !== undefined
+          ? context.presentation.slides.getItemAt(slideIndex)
+          : context.presentation.getSelectedSlides().getItemAt(0);
 
       // 如果指定了位置参数，使用指定位置；否则使用默认位置
       let textBox;
