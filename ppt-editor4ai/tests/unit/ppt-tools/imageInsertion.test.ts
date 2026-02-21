@@ -36,6 +36,37 @@ const createMockOfficeContext = () => {
   };
 };
 
+// Helper: create mock PowerPoint context for slide navigation tests
+const createMockPowerPointContext = (options?: {
+  totalSlides?: number;
+  currentSlideIndex?: number;
+}) => {
+  const totalSlides = options?.totalSlides ?? 3;
+  const currentSlideIndex = options?.currentSlideIndex ?? 0;
+
+  const slideItems = Array.from({ length: totalSlides }, (_, i) => ({
+    id: `slide-${i}`,
+    load: vi.fn(),
+  }));
+
+  const selectedSlideItems = [slideItems[currentSlideIndex]];
+
+  return {
+    presentation: {
+      getSelectedSlides: vi.fn(() => ({
+        items: selectedSlideItems,
+        load: vi.fn(),
+      })),
+      slides: {
+        items: slideItems,
+        load: vi.fn(),
+      },
+      setSelectedSlides: vi.fn(),
+    },
+    sync: vi.fn().mockResolvedValue(undefined),
+  };
+};
+
 describe("imageInsertion 工具测试 | imageInsertion Tool Tests", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -63,6 +94,114 @@ describe("imageInsertion 工具测试 | imageInsertion Tool Tests", () => {
         Image: "image",
       } as unknown as typeof Office.CoercionType;
     }
+  });
+
+  describe("insertImageToSlide with slideIndex", () => {
+    it("应该在指定 slideIndex 时导航到目标幻灯片再插入 | should navigate to target slide when slideIndex is specified", async () => {
+      const mockContext = createMockPowerPointContext({ totalSlides: 3, currentSlideIndex: 0 });
+      (global as Record<string, unknown>).PowerPoint = {
+        run: vi.fn(async (callback: (context: typeof mockContext) => Promise<unknown>) => {
+          return callback(mockContext);
+        }),
+      };
+
+      await insertImageToSlide({
+        imageSource: "base64data",
+        slideIndex: 2,
+      });
+
+      // Should have called PowerPoint.run for navigation (navigate to + navigate back)
+      expect((global as Record<string, unknown>).PowerPoint).toBeDefined();
+      const ppRun = vi.mocked((global as { PowerPoint: { run: ReturnType<typeof vi.fn> } }).PowerPoint.run);
+      // 2 calls: navigateToSlide + navigateBackToSlide
+      expect(ppRun).toHaveBeenCalledTimes(2);
+
+      // Should have called setSelectedSlides to navigate to target slide
+      expect(mockContext.presentation.setSelectedSlides).toHaveBeenCalledWith(["slide-2"]);
+    });
+
+    it("不指定 slideIndex 时不应该导航 | should not navigate when slideIndex is not specified", async () => {
+      const ppRun = vi.fn();
+      (global as Record<string, unknown>).PowerPoint = { run: ppRun };
+
+      await insertImageToSlide({
+        imageSource: "base64data",
+      });
+
+      expect(ppRun).not.toHaveBeenCalled();
+    });
+
+    it("应该在 slideIndex 超出范围时抛出错误 | should throw when slideIndex is out of range", async () => {
+      const mockContext = createMockPowerPointContext({ totalSlides: 3, currentSlideIndex: 0 });
+      (global as Record<string, unknown>).PowerPoint = {
+        run: vi.fn(async (callback: (context: typeof mockContext) => Promise<unknown>) => {
+          return callback(mockContext);
+        }),
+      };
+
+      await expect(
+        insertImageToSlide({
+          imageSource: "base64data",
+          slideIndex: 5,
+        })
+      ).rejects.toThrow("slideIndex 5 超出范围");
+    });
+
+    it("应该在插入失败后仍然导航回原始幻灯片 | should navigate back even when insertion fails", async () => {
+      const mockContext = createMockPowerPointContext({ totalSlides: 3, currentSlideIndex: 0 });
+      const ppRun = vi.fn(async (callback: (context: typeof mockContext) => Promise<unknown>) => {
+        return callback(mockContext);
+      });
+      (global as Record<string, unknown>).PowerPoint = { run: ppRun };
+
+      // Make setSelectedDataAsync fail
+      global.Office.context.document.setSelectedDataAsync = vi.fn((_data, _options, callback) => {
+        callback({
+          status: Office.AsyncResultStatus.Failed,
+          value: undefined,
+          error: { message: "插入失败", name: "Error", code: 0 },
+          asyncContext: undefined,
+          diagnostics: undefined,
+        } as Office.AsyncResult<void>);
+      }) as unknown as Office.Document["setSelectedDataAsync"];
+
+      await expect(
+        insertImageToSlide({
+          imageSource: "base64data",
+          slideIndex: 1,
+        })
+      ).rejects.toThrow("插入失败");
+
+      // Should still have called PowerPoint.run twice (navigate to + navigate back)
+      expect(ppRun).toHaveBeenCalledTimes(2);
+    });
+
+    it("应该在导航回失败时不影响插入结果 | should not affect insertion result when navigate back fails", async () => {
+      let callCount = 0;
+      const mockContext = createMockPowerPointContext({ totalSlides: 3, currentSlideIndex: 0 });
+      (global as Record<string, unknown>).PowerPoint = {
+        run: vi.fn(async (callback: (context: typeof mockContext) => Promise<unknown>) => {
+          callCount++;
+          if (callCount === 2) {
+            // Second call (navigate back) fails
+            throw new Error("导航回失败");
+          }
+          return callback(mockContext);
+        }),
+      };
+
+      // Insertion should still succeed
+      const result = await insertImageToSlide({
+        imageSource: "base64data",
+        slideIndex: 1,
+      });
+
+      expect(result).toEqual({
+        imageId: "",
+        width: 200,
+        height: 150,
+      });
+    });
   });
 
   describe("insertImageToSlide", () => {

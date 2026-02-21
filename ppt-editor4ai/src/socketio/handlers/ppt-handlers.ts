@@ -371,6 +371,7 @@ export class InsertImageHandler extends BaseHandler<PptProtocol.InsertImageReque
 
     const result = await insertImageToSlide({
       imageSource: image.base64,
+      slideIndex: options?.slideIndex,
       left: options?.left,
       top: options?.top,
       width: options?.width,
