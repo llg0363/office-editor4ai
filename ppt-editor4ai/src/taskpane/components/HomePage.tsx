@@ -15,7 +15,9 @@ import {
   LockOpen24Regular,
   DesignIdeas24Regular,
   Dismiss24Regular,
+  Checkmark24Regular,
 } from "@fluentui/react-icons";
+import { useSocketClient } from "../SocketContext";
 
 const useStyles = makeStyles({
   container: {
@@ -104,6 +106,9 @@ const useStyles = makeStyles({
 
 const HomePage: React.FC = () => {
   const styles = useStyles();
+  const { connectionState } = useSocketClient();
+
+  const isConnected = connectionState.status === "connected";
 
   return (
     <div className={styles.container}>
@@ -113,18 +118,24 @@ const HomePage: React.FC = () => {
       </section>
 
       <div className={styles.mainContent}>
-        {/* Connection Status - static "Not Connected" until Socket.IO is implemented */}
+        {/* Connection Status */}
         <div
           className={styles.connectionStatusBase}
           style={{
-            border: "2px solid #D13438",
-            backgroundColor: "#FFF9F9",
+            border: `2px solid ${isConnected ? "#107C10" : "#D13438"}`,
+            backgroundColor: isConnected ? "#F6FFF6" : "#FFF9F9",
           }}
         >
           <i className={styles.statusIcon}>
-            <Dismiss24Regular />
+            {isConnected ? <Checkmark24Regular /> : <Dismiss24Regular />}
           </i>
-          <Text className={styles.statusText}>Socket.IO: Not Connected</Text>
+          <Text className={styles.statusText}>
+            Socket.IO: {isConnected ? "Connected" : "Disconnected"}
+            {connectionState.status === "connecting" && " (Connecting...)"}
+            {connectionState.status === "reconnecting" &&
+              ` (Reconnecting... ${connectionState.reconnectAttempts || 0})`}
+            {connectionState.status === "failed" && " (Connection Failed)"}
+          </Text>
         </div>
 
         <p className={styles.description}>
